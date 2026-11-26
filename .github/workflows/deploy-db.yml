@@ -1,0 +1,43 @@
+name: Nâng cấp database (có sao lưu trước)
+
+# Chỉ chạy thủ công. Luôn sao lưu + khôi phục thử TRƯỚC, thành công mới áp migration.
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Gõ NANG CAP để xác nhận'
+        required: true
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - if: github.event.inputs.confirm != 'NANG CAP'
+        run: echo "::error::Chưa gõ đúng NANG CAP" && exit 1
+
+  backup:
+    needs: guard
+    uses: ./.github/workflows/backup.yml
+    with:
+      kind: pre_upgrade
+    secrets: inherit
+
+  migrate:
+    needs: backup
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Xem trước các migration sẽ áp
+        run: supabase migration list --db-url "${{ secrets.SUPABASE_DB_URL }}"
+      - name: Áp migration
+        run: supabase db push --db-url "${{ secrets.SUPABASE_DB_URL }}"
+      - name: Triển khai Edge Functions
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          for fn in invite-member recover-mfa emergency-recovery; do
+            supabase functions deploy "$fn" --project-ref "${{ secrets.SUPABASE_PROJECT_REF }}"
+          done

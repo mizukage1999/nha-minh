@@ -1,0 +1,48 @@
+name: Kiểm thử
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  database:
+    name: Database + phân quyền (129 kiểm thử)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - run: scripts/db-test.sh
+      - name: Diễn tập sao lưu → khôi phục
+        run: |
+          psql -q -d postgres -c "create database src" -c "create database dst"
+          psql -q -d src -f tests/db/00_supabase_stub.sql
+          for f in supabase/migrations/*.sql tests/db/1[012]*.sql; do psql -X -q -t -v ON_ERROR_STOP=1 -d src -f "$f" > /dev/null; done
+          scripts/verify-restore.sh "postgresql://postgres:postgres@localhost/src" "postgresql://postgres:postgres@localhost/dst" /tmp/vr
+      - run: node scripts/backup-rotate.test.mjs
+
+  web:
+    name: Giao diện (kiểm tra kiểu, kiểm thử, build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+        env:
+          VITE_SUPABASE_URL: https://example.supabase.co
+          VITE_SUPABASE_ANON_KEY: ci-placeholder

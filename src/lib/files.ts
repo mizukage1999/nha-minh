@@ -1,0 +1,75 @@
+// Tải tệp lên: giữ BẢN GỐC nguyên vẹn + tạo bản xem nhỏ (WebP) ngay trên thiết bị.
+// Quy trình: tính SHA-256 → xin chỗ (core.request_upload kiểm tra quyền + hạn mức + trùng lặp)
+//            → tải lên Storage đúng đường dẫn được cấp → xác nhận (core.confirm_upload).
+import { core, supabase } from './supabase';
+import { unwrap } from './errors';
+import { sha256Hex } from './security';
+
+export const BUCKET = 'family-files';
+const ACCEPT = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif', 'application/pdf'];
+export const ACCEPT_IMAGES = 'image/jpeg,image/png,image/webp,image/heic,image/heif';
+
+interface Reserved { file_id: string; object_path: string; already_exists: boolean }
+
+async function uploadBlob(familyId: string, blob: Blob, name: string, kind: 'original' | 'thumb', parent: string | null,
+  visibility: string): Promise<string> {
+  if (!ACCEPT.includes(blob.type)) throw new Error('Loại tệp chưa được hỗ trợ (chỉ ảnh JPG/PNG/WebP/HEIC hoặc PDF).');
+  if (blob.size > 50 * 1024 * 1024) throw new Error('Tệp lớn hơn 50 MB.');
+  const sha = await sha256Hex(await blob.arrayBuffer());
+  const rows = await unwrap(core().rpc('request_upload', {
+    p_family: familyId, p_name: name, p_mime: blob.type, p_size: blob.size, p_sha256: sha,
+    p_kind: kind, p_parent: parent, p_visibility: visibility,
+  })) as Reserved[];
+  const r = rows[0];
+  if (r.already_exists) return r.file_id;
+  const { error } = await supabase.storage.from(BUCKET).upload(r.object_path, blob, { contentType: blob.type, upsert: false });
+  if (error) throw error;
+  await unwrap(core().rpc('confirm_upload', { p_file: r.file_id }));
+  return r.file_id;
+}
+
+/** Thu nhỏ ảnh thành WebP (cạnh dài tối đa `max`). Trả về null nếu trình duyệt không đọc được định dạng (vd HEIC). */
+export async function makePreview(file: Blob, max = 512): Promise<Blob | null> {
+  try {
+    const bmp = await createImageBitmap(file);
+    const scale = Math.min(1, max / Math.max(bmp.width, bmp.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(bmp.width * scale); canvas.height = Math.round(bmp.height * scale);
+    canvas.getContext('2d')!.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+    bmp.close();
+    return await new Promise((res) => canvas.toBlob((b) => res(b), 'image/webp', 0.85));
+  } catch {
+    return null;
+  }
+}
+
+/** Ảnh đại diện: lưu bản gốc + bản xem 512px. Trả về id bản xem (hoặc bản gốc nếu không tạo được bản xem). */
+export async function uploadAvatar(familyId: string, file: File, visibility = 'family'): Promise<string> {
+  const originalId = await uploadBlob(familyId, file, file.name, 'original', null, visibility);
+  const preview = await makePreview(file, 512);
+  if (!preview) return originalId;
+  return uploadBlob(familyId, preview, file.name.replace(/\.[^.]+$/, '') + '-512.webp', 'thumb', originalId, visibility);
+}
+
+const urlCache = new Map<string, { url: string; exp: number }>();
+
+/** Đường dẫn xem tạm (1 giờ) — chỉ cấp khi người dùng có quyền đọc tệp. */
+export async function fileUrl(fileId: string, download = false): Promise<string | null> {
+  const key = `${fileId}:${download}`;
+  const hit = urlCache.get(key);
+  if (hit && hit.exp > Date.now()) return hit.url;
+  const { data: f } = await core().from('files').select('object_path, original_name').eq('id', fileId).maybeSingle();
+  if (!f) return null;
+  const { data, error } = await supabase.storage.from(BUCKET)
+    .createSignedUrl(f.object_path as string, 3600, download ? { download: f.original_name as string } : undefined);
+  if (error || !data) return null;
+  urlCache.set(key, { url: data.signedUrl, exp: Date.now() + 50 * 60 * 1000 });
+  return data.signedUrl;
+}
+
+/** Tải bản gốc của một ảnh xem trước (nếu có). */
+export async function originalUrl(fileId: string): Promise<string | null> {
+  const { data } = await core().from('files').select('id, parent_file').eq('id', fileId).maybeSingle();
+  if (!data) return null;
+  return fileUrl((data.parent_file as string | null) ?? (data.id as string), true);
+}

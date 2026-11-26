@@ -1,0 +1,48 @@
+# Cấu hình cho Supabase CLI (chạy thử trên máy bằng `supabase start`, và triển khai Edge Functions).
+# Cài đặt trên dự án THẬT làm theo docs/SETUP.md (bước 3) — file này không tự áp lên dự án thật.
+project_id = "nha-minh"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "graphql_public", "core", "people"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 17
+
+[auth]
+enabled = true
+site_url = "http://localhost:5173"
+additional_redirect_urls = ["http://localhost:5173/dat-lai-mat-khau", "http://localhost:5173/chap-nhan-loi-moi"]
+jwt_expiry = 3600
+enable_signup = false
+minimum_password_length = 10
+password_requirements = "letters_digits"
+
+[auth.email]
+enable_signup = false
+double_confirm_changes = true
+enable_confirmations = true
+
+[auth.mfa]
+max_enrolled_factors = 10
+
+[auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true
+
+[storage]
+enabled = true
+file_size_limit = "50MiB"
+
+[functions.invite-member]
+verify_jwt = true
+
+[functions.recover-mfa]
+verify_jwt = true
+
+[functions.emergency-recovery]
+verify_jwt = true

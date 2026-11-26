@@ -1,0 +1,52 @@
+# NHÀ MÌNH – FAMILY HUB
+
+Hệ thống quản lý, lưu giữ và kết nối mọi hoạt động của gia đình. Ứng dụng web cài được lên điện thoại (PWA), giao diện tiếng Việt, tông kem – be – nâu.
+
+**Trạng thái:** Giai đoạn 1 (Nền tảng) — chờ chủ hệ thống kiểm tra và duyệt cổng. Chi tiết: [docs/GIAI-DOAN-1.md](docs/GIAI-DOAN-1.md).
+
+## Công nghệ
+
+| Lớp | Dùng | Ghi chú |
+| --- | --- | --- |
+| Giao diện | React 19 + TypeScript + Vite, CSS thuần | Chỉ 3 thư viện chạy: react, react-dom, @supabase/supabase-js |
+| Máy chủ | Supabase (gói Free): PostgreSQL, Auth, Storage, Edge Functions | Quyền kiểm tra trong database bằng Row Level Security |
+| Triển khai | Cloudflare Pages (tên miền miễn phí `*.pages.dev`) | |
+| Sao lưu | GitHub Actions → kho GitHub riêng tư, mã hóa bằng `age` | Mỗi đêm khôi phục thử trước khi tính là thành công |
+
+## Cấu trúc thư mục
+
+```
+src/                    Giao diện (lib/: dữ liệu, quyền, tệp; pages/: các màn hình; ui/: thành phần)
+supabase/migrations/    Database: 0001 nền tảng · 0002 tài khoản & khôi phục · 0003 hồ sơ thành viên + âm lịch · 0004 kho tệp & việc định kỳ
+supabase/functions/     Edge Functions: invite-member · recover-mfa · emergency-recovery
+tests/db/               Kiểm thử database & phân quyền (chạy trên Postgres thật)
+scripts/                Kiểm thử, sao lưu, khôi phục, dọn tệp
+.github/workflows/      ci (kiểm thử) · backup (sao lưu hằng đêm) · deploy-db (nâng cấp có sao lưu trước)
+docs/                   Hướng dẫn cài đặt, database, sao lưu/khôi phục, bảo mật
+```
+
+## Lệnh thường dùng
+
+```bash
+npm ci              # cài thư viện
+npm run dev         # chạy thử trên máy (cần .env.local, xem .env.example)
+npm run typecheck   # kiểm tra kiểu
+npm test            # kiểm thử đơn vị
+npm run build       # build để triển khai (thư mục dist/)
+scripts/db-test.sh  # kiểm thử database + phân quyền (cần Postgres; PGHOST/PGUSER/PGPASSWORD)
+```
+
+## Tài liệu
+
+1. [Cài đặt & triển khai từng bước](docs/SETUP.md)
+2. [Cấu trúc database](docs/DATABASE.md) · [chi tiết từng cột](docs/DATABASE-COLUMNS.md)
+3. [Sao lưu & khôi phục](docs/BACKUP-RESTORE.md)
+4. [Bảo mật & phân quyền](docs/SECURITY.md)
+5. [Báo cáo Giai đoạn 1 & danh sách kiểm tra cổng](docs/GIAI-DOAN-1.md)
+
+## Nguyên tắc phát triển
+
+- Không có nút giả: module chưa làm thì không hiện (Module Registry `enabled = false`).
+- Migration chỉ **thêm**, không xóa dữ liệu cũ. Mọi nâng cấp database đi qua workflow `deploy-db` (sao lưu + khôi phục thử trước).
+- Quyền luôn kiểm tra ở database; giao diện chỉ ẩn/hiện nút cho dễ dùng.
+- Không phát sinh chi phí: chỉ dùng gói miễn phí cho tới khi chủ hệ thống đồng ý khác.

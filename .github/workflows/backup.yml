@@ -1,0 +1,65 @@
+name: Sao lưu độc lập
+
+on:
+  schedule:
+    - cron: '30 19 * * *'     # 02:30 giờ Việt Nam mỗi ngày
+  workflow_dispatch:
+    inputs:
+      kind:
+        description: 'Loại sao lưu'
+        type: choice
+        options: [manual, pre_upgrade]
+        default: manual
+  workflow_call:
+    inputs:
+      kind:
+        type: string
+        default: pre_upgrade
+
+concurrency: backup
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      verify:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: verify
+        ports: ['5433:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      BACKUP_KIND: ${{ inputs.kind || 'nightly' }}
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      BACKUP_AGE_RECIPIENT: ${{ secrets.BACKUP_AGE_RECIPIENT }}
+      BACKUP_REPO: ${{ secrets.BACKUP_REPO }}
+      GH_TOKEN: ${{ secrets.BACKUP_REPO_TOKEN }}
+      VERIFY_DB_URL: postgresql://postgres:verify@localhost:5433/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - name: Kiểm tra đã cấu hình đủ
+        run: |
+          for v in SUPABASE_DB_URL SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY BACKUP_AGE_RECIPIENT BACKUP_REPO GH_TOKEN; do
+            if [ -z "${!v}" ]; then echo "::error::Chưa đặt secret $v (xem docs/SETUP.md, bước 7)"; exit 1; fi
+          done
+      - name: Cài công cụ (Postgres 17 client, age)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-common age
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y -qq postgresql-client-17
+          echo "/usr/lib/postgresql/17/bin" >> "$GITHUB_PATH"
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Sao lưu + khôi phục thử + mã hóa + đẩy lên kho riêng
+        run: scripts/backup.sh
+      - name: Dọn tệp đã hết hạn trong Storage
+        if: success()
+        run: scripts/storage-purge.sh
