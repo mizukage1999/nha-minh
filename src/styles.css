@@ -78,6 +78,8 @@ small, .muted { color: var(--ink-2); }
 .page-head p { margin: 0; color: var(--ink-2); }
 .card { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px; }
 .card + .card { margin-top: 14px; }
+.grid > .card + .card, .grid > * > .card + .card { margin-top: 0; }
+.stack > .card + .card { margin-top: 0; }
 .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
 .card-head h2 { margin: 0; }
 .grid { display: grid; gap: 14px; align-items: start; }
@@ -101,8 +103,8 @@ small, .muted { color: var(--ink-2); }
 .btn.small { padding: 5px 11px; min-height: 32px; font-size: .88rem; }
 .btn.block { width: 100%; }
 
-label.field { display: flex; flex-direction: column; gap: 5px; font-weight: 550; font-size: .9rem; color: var(--ink); }
-label.field .hint { font-weight: 400; color: var(--ink-3); font-size: .8rem; }
+label.field, div.field { display: flex; flex-direction: column; gap: 5px; font-weight: 550; font-size: .9rem; color: var(--ink); }
+label.field .hint, div.field .hint { font-weight: 400; color: var(--ink-3); font-size: .8rem; }
 input, select, textarea { font: inherit; color: var(--ink); background: #fff; border: 1px solid var(--sand); border-radius: 10px;
   padding: 9px 12px; min-height: 42px; width: 100%; }
 textarea { min-height: 96px; resize: vertical; }
@@ -183,3 +185,28 @@ table.table { width: 100%; border-collapse: collapse; font-size: .9rem; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .center { display: flex; align-items: center; justify-content: center; min-height: 40vh; }
 @media print { .sidebar, .bottom-nav, .topbar, .no-print { display: none !important; } .main { padding: 0; } }
+
+/* ---------- Giai đoạn 2 ---------- */
+.seg { display: inline-flex; background: var(--cream-2); border-radius: 12px; padding: 3px; gap: 2px; flex-wrap: wrap; }
+.seg button { border: none; background: transparent; font: inherit; font-weight: 600; color: var(--ink-2); padding: 7px 14px; border-radius: 9px; cursor: pointer; }
+.seg button.on { background: var(--paper); color: var(--brown-dark); box-shadow: var(--shadow); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.chip { border: 1px solid var(--sand); background: var(--paper); color: var(--ink); border-radius: 99px; padding: 6px 12px; font: inherit; font-size: .88rem;
+  font-weight: 500; cursor: pointer; }
+.chip.on { background: var(--brown); border-color: var(--brown); color: #fff; }
+.chip.off { opacity: .55; }
+.money-input { font-size: 1.6rem !important; font-weight: 700; color: var(--brown-dark); letter-spacing: .02em; }
+.money-preview { color: var(--green); font-weight: 650; font-size: .95rem; }
+.amount { white-space: nowrap; }
+.amount.income { color: var(--green); }
+.amount.expense { color: var(--ink); }
+.amount.transfer { color: var(--ink-2); }
+.list-date { font-size: .78rem; font-weight: 700; color: var(--ink-3); text-transform: uppercase; letter-spacing: .05em; margin: 12px 0 2px; }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: middle; }
+.dot.green { background: var(--green); } .dot.brown { background: var(--brown); }
+.fab { display: none; }
+@media (max-width: 860px) {
+  .fab { display: flex; position: fixed; right: 16px; bottom: calc(80px + env(safe-area-inset-bottom)); width: 56px; height: 56px; border-radius: 50%;
+    background: var(--brown); color: #fff; border: none; font-size: 1.8rem; align-items: center; justify-content: center; box-shadow: 0 6px 20px rgba(94,59,34,.35); z-index: 25; }
+  .bottom-nav a { min-width: 52px; padding: 4px 4px; }
+}

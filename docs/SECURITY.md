@@ -38,15 +38,28 @@ Hồ sơ/thông tin **riêng tư**: chỉ người tạo và chính người tro
 | Trình duyệt | CSP, chống nhúng khung, HSTS (`public/_headers`); service worker không bao giờ lưu đệm dữ liệu | — |
 | Khóa bí mật | `service_role` chỉ ở GitHub Secrets / Edge Functions; giao diện chỉ có khóa anon công khai | — |
 
-Kết quả: **129 kiểm thử database đạt**, gồm kiểm thử từng vai trò cố làm việc không được phép.
+Kết quả Giai đoạn 1: **129 kiểm thử database đạt**, gồm kiểm thử từng vai trò cố làm việc không được phép.
 
-## Chưa có ở Giai đoạn 1 (đã lên lịch)
+## Thêm ở Giai đoạn 2
+
+| Lớp | Cách làm | Kiểm thử |
+| --- | --- | --- |
+| Quyền tài chính | Mặc định chỉ Người lớn, Quản trị dự phòng, Chủ/Quản trị (có 2 lớp) xem được Tài chính & Hóa đơn. **Trẻ em và Khách không thấy**; Trẻ em chỉ dùng được Mua sắm | `tests/db/14_finance.sql` |
+| Riêng tư từng khoản | Tài khoản, giao dịch, mục tiêu, khoản nợ đều có `visibility`; khoản *riêng tư* chỉ người tạo thấy — **cả quản trị cũng không** | có |
+| Không tự động tiêu tiền | Khoản định kỳ chỉ nhắc; hóa đơn chỉ ghi khi bạn bấm “Đã trả”; không có chức năng chuyển tiền | có |
+| Ngân hàng | Không lưu mật khẩu Internet Banking, mã PIN, OTP. Bảng `bank_connections` buộc `read_only = true` | có (ràng buộc CHECK) |
+| Ghi khi mất mạng | Hàng đợi trên máy chỉ chứa giao dịch đang chờ gửi; mỗi giao dịch có mã riêng nên gửi lại không bị ghi trùng | có |
+| Thông báo đẩy | Chỉ gửi cho người **có quyền xem** bản ghi đó (kiểm tra lại quyền từng người trước khi xếp hàng); Edge Function `send-push` chỉ chạy khi có `CRON_SECRET` đúng (so sánh thời gian hằng); khóa riêng VAPID chỉ ở Supabase | có |
+
+Tổng: **179 kiểm thử database đạt**.
+
+## Chưa có (đã lên lịch)
 
 | Việc | Giai đoạn | Ghi chú |
 | --- | --- | --- |
 | Family Vault (mã hóa đầu cuối, mật khẩu kho riêng, mã khôi phục 24 từ) | 4 | Thiết kế đã chốt trong tài liệu kiến trúc |
 | Mã hóa thêm cột nhạy cảm (số CCCD, sức khỏe) | 4 | Cùng lúc với module Giấy tờ, Sức khỏe |
-| Cảnh báo đăng nhập qua email/Telegram | 2 | Hiện cảnh báo trong ứng dụng |
+| Cảnh báo qua email | Khi có tên miền riêng đã xác minh | Đã có cảnh báo trong ứng dụng + thông báo đẩy |
 | Passkey (vân tay/Face ID) | Sau khi Supabase hỗ trợ ổn định | |
 
 ## Lưu ý vận hành

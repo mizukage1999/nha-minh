@@ -41,8 +41,40 @@ const db: Record<string, any[]> = {
   'core.retention_policies': [{ data_kind: 'person', label: 'Hồ sơ thành viên', trash_days: 90 }, { data_kind: 'version', label: 'Phiên bản cũ', trash_days: 30 }, { data_kind: 'activity', label: 'Nhật ký hoạt động', trash_days: 730 }],
   'core.modules': [['people', 1, 'Hồ sơ thành viên', 1, true], ['finance', 2, 'Tài chính gia đình', 2, false], ['album', 4, 'Album và kỷ niệm', 3, false], ['notifications', 10, 'Trung tâm thông báo', 1, true]]
     .map(([key, no, name, phase, enabled]) => ({ key, no, name, phase, enabled, version: enabled ? '1.0.0' : '0.0.0' })),
-  'core.owner_transfers': [], 'core.emergency_requests': [], 'core.files': [],
+  'core.owner_transfers': [], 'core.emergency_requests': [], 'core.files': [], 'core.notification_prefs': [], 'core.push_subscriptions': [],
+  'finance.accounts': [
+    { id: 'a1', family_id: FAM, owner_id: ME, visibility: 'family', name: 'Tiền mặt', kind: 'cash', opening_balance: 2000000, sort_order: 0, archived: false },
+    { id: 'a2', family_id: FAM, owner_id: ME, visibility: 'family', name: 'Vietcombank', kind: 'bank', opening_balance: 25000000, sort_order: 1, archived: false },
+  ],
+  'finance.categories': [
+    ['c1', 'expense', 'an_uong', 'Ăn uống', '🍜'], ['c2', 'expense', 'con_cai', 'Cho bé', '🍼'], ['c3', 'expense', 'dien_nuoc', 'Điện, nước, hóa đơn', '💡'],
+    ['c4', 'expense', 'di_cho', 'Đi chợ', '🥬'], ['c5', 'expense', 'suc_khoe', 'Khám chữa bệnh, thuốc', '🩺'], ['c6', 'income', 'luong', 'Lương', '💼'], ['c7', 'expense', 'vay', 'Vay mượn', '🏦'],
+  ].map(([id, kind, system_key, name, icon], i) => ({ id, family_id: FAM, kind, system_key, name, icon, sort_order: i, archived: false })),
+  'finance.transactions': [
+    { id: 't1', family_id: FAM, owner_id: ME, visibility: 'family', kind: 'expense', amount: 45000, occurred_on: ymd(0), account_id: 'a1', to_account_id: null, category_id: 'c1', person_id: null, paid_by: ME, counterparty: null, note: 'Phở sáng', tags: [], receipt_file_id: null, source: 'manual', source_ref: null, created_at: iso(today), created_by: ME },
+    { id: 't2', family_id: FAM, owner_id: ME, visibility: 'family', kind: 'expense', amount: 890000, occurred_on: ymd(0), account_id: 'a2', to_account_id: null, category_id: 'c2', person_id: 'p2', paid_by: ME, counterparty: null, note: 'Sữa Meiji 2 hộp', tags: [], receipt_file_id: 'f1', source: 'shopping', source_ref: null, created_at: iso(today), created_by: ME },
+    { id: 't3', family_id: FAM, owner_id: ME, visibility: 'family', kind: 'income', amount: 15000000, occurred_on: ymd(-1), account_id: 'a2', to_account_id: null, category_id: 'c6', person_id: null, paid_by: ME, counterparty: null, note: 'Lương tháng', tags: [], receipt_file_id: null, source: 'recurring', source_ref: null, created_at: iso(today), created_by: ME },
+    { id: 't4', family_id: FAM, owner_id: ME, visibility: 'private', kind: 'transfer', amount: 2000000, occurred_on: ymd(-2), account_id: 'a2', to_account_id: 'a1', category_id: null, person_id: null, paid_by: null, counterparty: null, note: null, tags: [], receipt_file_id: null, source: 'manual', source_ref: null, created_at: iso(today), created_by: ME },
+  ],
+  'finance.recurring': [{ id: 'rc1', family_id: FAM, owner_id: ME, visibility: 'family', kind: 'expense', title: 'Tiền nhà', amount: 6000000, category_id: null, account_id: 'a2', frequency: 'monthly', every: 1, next_due: ymd(-1), auto_create: false, active: true }],
+  'finance.budgets': [{ id: 'b1', family_id: FAM, category_id: 'c1', amount: 6000000, valid_from: ymd(-20), valid_to: null }],
+  'finance.savings_goals': [{ id: 'g1', family_id: FAM, owner_id: ME, visibility: 'family', name: 'Quỹ học cho Bin', target_amount: 100000000, target_date: '2031-09-01', note: null }],
+  'finance.goal_entries': [{ id: 'ge1', goal_id: 'g1', amount: 12000000, entry_date: ymd(-10), note: null }],
+  'finance.debts': [{ id: 'd1', family_id: FAM, owner_id: ME, visibility: 'family', direction: 'borrowed', counterparty: 'Chị Hai', principal: 10000000, start_date: ymd(-60), due_date: ymd(120), note: null, status: 'open' }],
+  'finance.debt_payments': [{ id: 'dp1', debt_id: 'd1', amount: 3000000, paid_on: ymd(-5), note: null, transaction_id: null }],
+  'finance.assets': [{ id: 'as1', family_id: FAM, owner_id: ME, visibility: 'admins', name: 'Xe Vision', kind: 'xe', value: 28000000, valued_on: ymd(-30), note: null }],
+  'bills.utility_accounts': [
+    { id: 'u1', family_id: FAM, owner_id: ME, visibility: 'family', kind: 'dien', name: 'Điện nhà', provider: 'EVN HCMC', customer_code: 'PE0400012345', usage_unit: 'kWh', due_day: 20, remind_days_before: 3, default_account_id: 'a2', archived: false },
+    { id: 'u2', family_id: FAM, owner_id: ME, visibility: 'family', kind: 'internet', name: 'Internet FPT', provider: 'FPT', customer_code: null, usage_unit: null, due_day: 5, remind_days_before: 3, default_account_id: 'a2', archived: false },
+  ],
+  'shopping.lists': [{ id: 'l1', family_id: FAM, owner_id: ME, visibility: 'family', name: 'Đi siêu thị cuối tuần', status: 'open', created_at: iso(today) }],
+  'shopping.items': [
+    { id: 'i1', family_id: FAM, list_id: 'l1', name: 'Sữa Meiji', quantity: 2, unit: 'hộp', expected_price: 900000, actual_price: null, for_baby: true, proposed_by: ME, assigned_to: 'u2', bought: false, bought_at: null, bought_by: null, transaction_id: null, note: 'Loại 800g', sort_order: 0 },
+    { id: 'i2', family_id: FAM, list_id: 'l1', name: 'Nước rửa chén', quantity: 1, unit: 'chai', expected_price: 40000, actual_price: null, for_baby: false, proposed_by: 'u2', assigned_to: null, bought: false, bought_at: null, bought_by: null, transaction_id: null, note: null, sort_order: 1 },
+    { id: 'i3', family_id: FAM, list_id: 'l1', name: 'Trứng gà', quantity: 10, unit: 'quả', expected_price: 35000, actual_price: 33000, for_baby: false, proposed_by: ME, assigned_to: null, bought: true, bought_at: iso(today), bought_by: ME, transaction_id: 't9', note: null, sort_order: 2 },
+  ],
 };
+const m = (n: number) => { const d = new Date(today); d.setDate(1); d.setMonth(d.getMonth() - n); return d.toISOString().slice(0, 10); };
 
 const rpcs: Record<string, (a: any) => any> = {
   whoami: () => ({ signed_in: true, user_id: ME, email: 'rose@example.com', aal: 'aal2', has_mfa: true, can_bootstrap: false, installation_ready: true, recovery_codes_left: 9,
@@ -56,6 +88,24 @@ const rpcs: Record<string, (a: any) => any> = {
   my_sessions: () => [{ id: 's1', created_at: iso(today), updated_at: iso(today), user_agent: 'Mozilla/5.0 (Windows NT 10.0) Chrome/140', ip: '113.161.1.2', aal: 'aal2' }],
   storage_used_bytes: () => 12_582_912,
   register_login: () => false,
+  summary: (a: any) => a.p_grain === 'month' && a.p_from === a.p_to?.slice(0, 8) + '01'
+    ? [{ period_start: a.p_from, income: 15000000, expense: 9435000, net: 5565000, tx_count: 24 }]
+    : [5, 4, 3, 2, 1, 0].map((n) => ({ period_start: m(n), income: 15000000 + n * 300000, expense: 8000000 + ((n * 1300000) % 4000000), net: 0, tx_count: 20 })),
+  by_category: () => [{ category_id: 'c1', name: 'Ăn uống', icon: '🍜', total: 4200000, tx_count: 31 }, { category_id: 'c2', name: 'Cho bé', icon: '🍼', total: 2890000, tx_count: 6 },
+    { category_id: 'c3', name: 'Điện, nước, hóa đơn', icon: '💡', total: 1545000, tx_count: 3 }, { category_id: null, name: 'Chưa phân loại', icon: '•', total: 800000, tx_count: 2 }],
+  account_balances: () => [{ account_id: 'a1', name: 'Tiền mặt', kind: 'cash', balance: 1955000 }, { account_id: 'a2', name: 'Vietcombank', kind: 'bank', balance: 31240000 }],
+  budget_status: () => [{ budget_id: 'b1', category_id: 'c1', name: 'Ăn uống', icon: '🍜', budget: 6000000, spent: 5200000 }, { budget_id: 'b2', category_id: null, name: 'Tổng chi cả tháng', icon: 'Σ', budget: 9000000, spent: 9435000 }],
+  month_compare: () => [{ category_id: 'c1', name: 'Ăn uống', icon: '🍜', this_month: 4200000, last_month: 3900000, avg_3m: 4000000, change_pct: 5, is_spike: false },
+    { category_id: 'c5', name: 'Khám chữa bệnh, thuốc', icon: '🩺', this_month: 1800000, last_month: 300000, avg_3m: 400000, change_pct: 350, is_spike: true }],
+  suggest_category: () => [{ category_id: 'c1', score: 3 }],
+  net_worth: () => [{ accounts: 33195000, assets: 28000000, debts_owed: 7000000, loans_receivable: 0, net: 54195000 }],
+  period_trends: () => [
+    { period_id: 'bp1', utility_id: 'u1', utility_name: 'Điện nhà', kind: 'dien', period_month: m(0), amount: 1245000, usage: 412, due_date: ymd(3), paid_on: null, prev_amount: 820000, avg_prev3: 800000, change_pct: 56, is_spike: true, status: 'unpaid' },
+    { period_id: 'bp2', utility_id: 'u1', utility_name: 'Điện nhà', kind: 'dien', period_month: m(1), amount: 820000, usage: 290, due_date: ymd(-27), paid_on: ymd(-29), prev_amount: 790000, avg_prev3: 780000, change_pct: 5, is_spike: false, status: 'paid' },
+    { period_id: 'bp3', utility_id: 'u1', utility_name: 'Điện nhà', kind: 'dien', period_month: m(2), amount: 790000, usage: 281, due_date: ymd(-57), paid_on: ymd(-58), prev_amount: 760000, avg_prev3: null, change_pct: null, is_spike: false, status: 'paid' },
+    { period_id: 'bp4', utility_id: 'u2', utility_name: 'Internet FPT', kind: 'internet', period_month: m(0), amount: 300000, usage: null, due_date: ymd(-2), paid_on: null, prev_amount: 300000, avg_prev3: 300000, change_pct: 0, is_spike: false, status: 'overdue' },
+  ],
+  price_history: () => [{ bought_at: iso(today), quantity: 2, unit: 'hộp', actual_price: 880000, unit_price: 440000, list_name: 'Siêu thị' }, { bought_at: ymd(-30), quantity: 1, unit: 'hộp', actual_price: 465000, unit_price: 465000, list_name: 'Đi chợ' }],
 };
 
 function query(table: string) {

@@ -2,7 +2,7 @@
 
 Hệ thống quản lý, lưu giữ và kết nối mọi hoạt động của gia đình. Ứng dụng web cài được lên điện thoại (PWA), giao diện tiếng Việt, tông kem – be – nâu.
 
-**Trạng thái:** Giai đoạn 1 (Nền tảng) — chờ chủ hệ thống kiểm tra và duyệt cổng. Chi tiết: [docs/GIAI-DOAN-1.md](docs/GIAI-DOAN-1.md).
+**Trạng thái:** Giai đoạn 1 (Nền tảng) + Giai đoạn 2 (Tài chính & sinh hoạt) — chờ chủ hệ thống kiểm tra và duyệt cổng. Chi tiết: [docs/GIAI-DOAN-1.md](docs/GIAI-DOAN-1.md) · [docs/GIAI-DOAN-2.md](docs/GIAI-DOAN-2.md).
 
 ## Công nghệ
 
@@ -17,8 +17,8 @@ Hệ thống quản lý, lưu giữ và kết nối mọi hoạt động của g
 
 ```
 src/                    Giao diện (lib/: dữ liệu, quyền, tệp; pages/: các màn hình; ui/: thành phần)
-supabase/migrations/    Database: 0001 nền tảng · 0002 tài khoản & khôi phục · 0003 hồ sơ thành viên + âm lịch · 0004 kho tệp & việc định kỳ
-supabase/functions/     Edge Functions: invite-member · recover-mfa · emergency-recovery
+supabase/migrations/    Database: 0001 nền tảng · 0002 tài khoản & khôi phục · 0003 hồ sơ thành viên + âm lịch · 0004 kho tệp & việc định kỳ · 0005 tài chính · 0006 hóa đơn & mua sắm · 0007 thông báo đẩy
+supabase/functions/     Edge Functions: invite-member · recover-mfa · emergency-recovery · send-push
 tests/db/               Kiểm thử database & phân quyền (chạy trên Postgres thật)
 scripts/                Kiểm thử, sao lưu, khôi phục, dọn tệp
 .github/workflows/      ci (kiểm thử) · backup (sao lưu hằng đêm) · deploy-db (nâng cấp có sao lưu trước)
@@ -43,6 +43,7 @@ scripts/db-test.sh  # kiểm thử database + phân quyền (cần Postgres; PGH
 3. [Sao lưu & khôi phục](docs/BACKUP-RESTORE.md)
 4. [Bảo mật & phân quyền](docs/SECURITY.md)
 5. [Báo cáo Giai đoạn 1 & danh sách kiểm tra cổng](docs/GIAI-DOAN-1.md)
+6. [Báo cáo Giai đoạn 2 & danh sách kiểm tra cổng](docs/GIAI-DOAN-2.md)
 
 ## Nguyên tắc phát triển
 

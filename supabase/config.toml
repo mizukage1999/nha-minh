@@ -5,7 +5,7 @@ project_id = "nha-minh"
 [api]
 enabled = true
 port = 54321
-schemas = ["public", "graphql_public", "core", "people"]
+schemas = ["public", "graphql_public", "core", "people", "finance", "bills", "shopping"]
 extra_search_path = ["public", "extensions"]
 max_rows = 1000
 
@@ -46,3 +46,6 @@ verify_jwt = true
 
 [functions.emergency-recovery]
 verify_jwt = true
+
+[functions.send-push]
+verify_jwt = false   # pg_cron gọi bằng header x-cron-secret, không có JWT người dùng

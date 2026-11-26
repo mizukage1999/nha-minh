@@ -43,7 +43,7 @@ Sau khi đẩy lên, vào tab **Actions** của kho `nha-minh`: workflow **Kiể
 
 ## Bước 4 — Tạo database
 
-Mở **SQL Editor**, chạy lần lượt **4 tệp** trong `supabase/migrations/` theo đúng thứ tự tên (0100 → 0200 → 0300 → 0400): mở tệp, sao chép toàn bộ, dán, bấm **Run**. Mỗi tệp phải báo *Success*.
+Mở **SQL Editor**, chạy lần lượt **7 tệp** trong `supabase/migrations/` theo đúng thứ tự tên (0100 → 0200 → 0300 → 0400 → 0500 → 0600 → 0700): mở tệp, sao chép toàn bộ, dán, bấm **Run**. Mỗi tệp phải báo *Success*.
 
 Sau đó chạy câu lệnh khai báo chủ hệ thống (thay email của bạn):
 
@@ -115,7 +115,49 @@ Chạy Actions → **Nâng cấp database (có sao lưu trước)** → gõ `NAN
 
 ## Bước 10 — Kiểm tra cổng Giai đoạn 1
 
-Làm theo danh sách trong [GIAI-DOAN-1.md](GIAI-DOAN-1.md#danh-sach-kiem-tra-cong). Xong thì báo Claude để duyệt sang Giai đoạn 2.
+Làm theo danh sách trong [GIAI-DOAN-1.md](GIAI-DOAN-1.md#danh-sach-kiem-tra-cong).
+
+## Bước 11 — Giai đoạn 2: Tài chính, Hóa đơn, Mua sắm, Thông báo đẩy
+
+**Nếu đã cài Giai đoạn 1 từ trước:** chạy thêm 3 tệp `…0500_finance.sql`, `…0600_bills_shopping.sql`, `…0700_push.sql` — tốt nhất qua Actions → **Nâng cấp database (có sao lưu trước)** → gõ `NANG CAP` (tự sao lưu + khôi phục thử trước khi áp). Dữ liệu cũ không bị đổi.
+
+**11a. Mở 3 schema mới cho giao diện:** Supabase → **Project Settings → Data API → Exposed schemas** → thêm `finance`, `bills`, `shopping` → Save.
+
+**11b. Tạo cặp khóa thông báo đẩy (VAPID, miễn phí)** — trên máy có Node:
+
+```bash
+npx web-push generate-vapid-keys
+```
+
+Được *Public Key* và *Private Key*. Khóa riêng (Private) **chỉ** dán vào Supabase, không đưa lên GitHub.
+
+**11c. Supabase → Edge Functions → Secrets**, thêm:
+
+| Tên | Giá trị |
+| --- | --- |
+| `VAPID_PUBLIC_KEY` | Public Key ở 11b |
+| `VAPID_PRIVATE_KEY` | Private Key ở 11b |
+| `VAPID_SUBJECT` | `mailto:email-cua-ban@example.com` |
+| `CRON_SECRET` | Một chuỗi ngẫu nhiên dài (ví dụ chạy `openssl rand -hex 32`) |
+
+**11d. Cho database gọi hàm gửi thông báo** — SQL Editor (thay `xxxx` và chuỗi bí mật giống `CRON_SECRET`):
+
+```sql
+select vault.create_secret('https://xxxx.supabase.co/functions/v1/send-push', 'send_push_url');
+select vault.create_secret('CHUOI-GIONG-CRON_SECRET', 'cron_secret');
+```
+
+Hai giá trị nằm trong Vault (mã hóa), không nằm trong mã nguồn. Job `nha-minh-send-push` chạy mỗi 5 phút; chưa có 2 secret này thì job bỏ qua, không lỗi.
+
+**11e. Cloudflare Pages → Settings → Environment variables**: thêm `VITE_VAPID_PUBLIC_KEY` = Public Key ở 11b → **Retry deployment**.
+
+**11f. Triển khai Edge Function `send-push`**: Actions → **Nâng cấp database** (workflow đã có sẵn bước deploy `send-push`).
+
+**11g. Bật trên từng điện thoại**: mở ứng dụng → **Thông báo → Nhận thông báo trên điện thoại → Bật**. iPhone: phải **Thêm vào Màn hình chính** trước và mở từ biểu tượng (iOS 16.4 trở lên) thì mới nhận được.
+
+## Bước 12 — Kiểm tra cổng Giai đoạn 2
+
+Làm theo [GIAI-DOAN-2.md](GIAI-DOAN-2.md#danh-sach-kiem-tra-cong). Xong thì báo Claude để duyệt sang Giai đoạn 3.
 
 ---
 

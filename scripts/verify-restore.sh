@@ -7,11 +7,12 @@ set -euo pipefail
 SRC=$1; DST=$2; OUT=$3
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 mkdir -p "$OUT"
-pg_dump "$SRC" -Fc -n core -n people --no-owner --no-privileges -f "$OUT/app.dump"
+SCHEMAS="core people finance bills shopping"
+pg_dump "$SRC" -Fc $(printf -- "-n %s " $SCHEMAS) --no-owner --no-privileges -f "$OUT/app.dump"
 psql "$SRC" -X -v ON_ERROR_STOP=1 -q -c "\copy (select id, email from auth.users order by id) to '$OUT/users.csv' csv"
 COUNT_SQL="select string_agg(format('%s.%s=%s', schemaname, relname, n), ',' order by schemaname, relname) from (
   select schemaname, relname, (xpath('/row/c/text()', query_to_xml(format('select count(*) as c from %I.%I', schemaname, relname), false, true, '')))[1]::text::bigint n
-  from pg_stat_user_tables where schemaname in ('core','people')) t"
+  from pg_stat_user_tables where schemaname in ('core','people','finance','bills','shopping')) t"
 SRC_COUNTS=$(psql "$SRC" -X -At -c "$COUNT_SQL")
 psql "$DST" -X -v ON_ERROR_STOP=1 -q -f "$ROOT/tests/db/00_supabase_stub.sql" >/dev/null 2>&1
 psql "$DST" -X -v ON_ERROR_STOP=1 -q -c "\copy auth.users (id, email) from '$OUT/users.csv' csv"

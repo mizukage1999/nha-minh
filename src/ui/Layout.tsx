@@ -6,10 +6,13 @@ import { Link, useRouter } from '../lib/router';
 import { core, supabase } from '../lib/supabase';
 import { ROLE_LABEL, Spinner } from './kit';
 
-interface NavItem { to: string; label: string; icon: string; admin?: boolean; mobile?: boolean }
+interface NavItem { to: string; label: string; icon: string; admin?: boolean; mobile?: boolean; short?: string; need?: 'finance' | 'shopping' }
 const NAV: NavItem[] = [
   { to: '/', label: 'Tổng quan', icon: '🏠', mobile: true },
-  { to: '/thanh-vien', label: 'Hồ sơ thành viên', icon: '👨‍👩‍👧', mobile: true },
+  { to: '/thanh-vien', label: 'Hồ sơ thành viên', icon: '👨‍👩‍👧', mobile: true, short: 'Thành viên' },
+  { to: '/tai-chinh', label: 'Tài chính', icon: '💰', mobile: true, need: 'finance' },
+  { to: '/hoa-don', label: 'Hóa đơn', icon: '🧾', need: 'finance' },
+  { to: '/mua-sam', label: 'Mua sắm', icon: '🛒', mobile: true, need: 'shopping' },
   { to: '/thong-bao', label: 'Thông báo', icon: '🔔', mobile: true },
   { to: '/tai-khoan-gia-dinh', label: 'Tài khoản & vai trò', icon: '🔑' },
   { to: '/thung-rac', label: 'Thùng rác', icon: '🗑️' },
@@ -89,7 +92,8 @@ export function Layout({ children }: { children: ReactNode }) {
   const unread = useUnread();
   const online = useOnline();
   const { locked, unlock } = useIdleLock(me?.membership?.auto_lock_minutes ?? 15);
-  const items = NAV.filter((n) => !n.admin || perms.isAdmin);
+  const allowed = (n: NavItem) => (!n.admin || perms.isAdmin) && (n.need !== 'finance' || perms.canFinance) && (n.need !== 'shopping' || perms.canShopping);
+  const items = NAV.filter(allowed);
   const isActive = (to: string) => (to === '/' ? path === '/' : path.startsWith(to));
 
   if (locked) return <LockScreen onUnlock={unlock} />;
@@ -120,9 +124,9 @@ export function Layout({ children }: { children: ReactNode }) {
         <main className="main">{children}</main>
       </div>
       <nav className="bottom-nav" aria-label="Điều hướng nhanh">
-        {NAV.filter((n) => n.mobile).map((n) => (
+        {items.filter((n) => n.mobile).map((n) => (
           <Link key={n.to} to={n.to} className={isActive(n.to) ? 'active' : ''}>
-            <span className="ico" aria-hidden>{n.icon}</span>{n.label === 'Hồ sơ thành viên' ? 'Thành viên' : n.label}
+            <span className="ico" aria-hidden>{n.icon}</span>{n.short ?? n.label}
             {n.to === '/thong-bao' && unread > 0 ? ` (${unread})` : ''}
           </Link>
         ))}
@@ -141,7 +145,7 @@ export function MenuPage() {
       <h1>Menu</h1>
       <div className="card">
         <ul className="list">
-          {NAV.filter((n) => !n.admin || perms.isAdmin).map((n) => (
+          {NAV.filter((n) => (!n.admin || perms.isAdmin) && (n.need !== 'finance' || perms.canFinance) && (n.need !== 'shopping' || perms.canShopping)).map((n) => (
             <li key={n.to}><Link to={n.to} className="grow row" style={{ color: 'inherit' }}><span aria-hidden>{n.icon}</span>{n.label}</Link></li>
           ))}
         </ul>

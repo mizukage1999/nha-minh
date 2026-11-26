@@ -8,6 +8,8 @@
 | Trước nâng cấp | Như trên | Mỗi lần chạy workflow deploy-db | Như trên | 90 ngày |
 | Tại nhà | ZIP xuất từ ứng dụng (trang Sao lưu → Xuất ZIP) | Mỗi tháng, bạn tự tải | Ổ cứng / USB của bạn | Do bạn giữ |
 
+Từ Giai đoạn 2, `app.dump` gồm các schema `core`, `people`, `finance`, `bills`, `shopping` (44 bảng).
+
 **Một bản sao lưu chỉ được tính là thành công khi đã khôi phục thử được.** Mỗi đêm job dựng một Postgres tạm, khôi phục `app.dump`, so khớp số dòng **từng bảng** với database thật và kiểm tra chuỗi băm nhật ký. Không khớp → ghi *failure* và thông báo cho quản trị viên.
 
 Khóa bí mật để mở bản sao lưu **không nằm trên GitHub** — chỉ bạn giữ (USB + giấy). Ai lấy được kho sao lưu cũng không đọc được dữ liệu.

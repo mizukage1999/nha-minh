@@ -5,12 +5,16 @@ import { unwrap } from '../lib/errors';
 import { fmtBytes, fmtDate, fmtDateTime } from '../lib/format';
 import { BUCKET } from '../lib/files';
 import { Link } from '../lib/router';
-import { core, people, supabase } from '../lib/supabase';
+import { bills, core, finance, people, shopping, supabase } from '../lib/supabase';
 import type { BackupRow, CustomField, Family, LogRow, MemberRow, ModuleRow, NotificationRow, RetentionPolicy, TrashRow } from '../lib/types';
 import { buildZip, type ZipEntry } from '../lib/zip';
+import { NotifySettings } from './NotifySettings';
 import { Badge, Confirm, Empty, ErrorBox, Loading, Modal, PageHead, Spinner, useAction, useLoad, useToast } from '../ui/kit';
 
-const TABLE_LABEL: Record<string, string> = { 'people.persons': 'Hồ sơ', 'people.relationships': 'Quan hệ', 'people.person_events': 'Ngày kỷ niệm', 'core.files': 'Tệp' };
+const TABLE_LABEL: Record<string, string> = { 'people.persons': 'Hồ sơ', 'people.relationships': 'Quan hệ', 'people.person_events': 'Ngày kỷ niệm', 'core.files': 'Tệp',
+  'finance.transactions': 'Giao dịch', 'finance.accounts': 'Tài khoản', 'finance.budgets': 'Ngân sách', 'finance.recurring': 'Khoản định kỳ', 'finance.savings_goals': 'Mục tiêu tiết kiệm',
+  'finance.goal_entries': 'Góp tiết kiệm', 'finance.debts': 'Khoản nợ', 'finance.debt_payments': 'Trả nợ', 'finance.assets': 'Tài sản',
+  'bills.utility_accounts': 'Khoản hóa đơn', 'bills.periods': 'Kỳ hóa đơn', 'shopping.lists': 'Danh sách mua sắm', 'shopping.items': 'Món cần mua' };
 
 // =====================================================================
 export function TrashPage() {
@@ -154,6 +158,12 @@ export function BackupPage() {
         ['person_events', people()], ['custom_fields', people()]];
       for (const [t, s] of tables) add(`ho-so/${t}.json`, await unwrap(s.from(t).select('*')));
       add('he-thong/thanh-vien.json', await unwrap(core().from('memberships').select('display_name, role_key, status, created_at')));
+      if (perms.canFinance) {
+        for (const t of ['accounts', 'categories', 'transactions', 'budgets', 'recurring', 'savings_goals', 'goal_entries', 'debts', 'debt_payments', 'assets'])
+          add(`tai-chinh/${t}.json`, await unwrap(finance().from(t).select('*')));
+        for (const t of ['utility_accounts', 'periods']) add(`hoa-don/${t}.json`, await unwrap(bills().from(t).select('*')));
+      }
+      if (perms.canShopping) for (const t of ['lists', 'items']) add(`mua-sam/${t}.json`, await unwrap(shopping().from(t).select('*')));
       const files = (await unwrap(core().from('files').select('*').eq('status', 'ready'))) as { id: string; object_path: string; original_name: string; kind: string }[];
       add('tep/danh-sach-tep.json', files);
       let i = 0;
@@ -316,11 +326,12 @@ export function NotificationsPage() {
   const unread = (list.data ?? []).filter((n) => !n.read_at).length;
   return (
     <div>
-      <PageHead title="Thông báo" sub="Nhắc sinh nhật, ngày giỗ, cảnh báo bảo mật và sao lưu.">
+      <PageHead title="Thông báo" sub="Nhắc sinh nhật, ngày giỗ, hóa đơn, khoản định kỳ, cảnh báo bảo mật và sao lưu.">
         <button className="btn secondary" disabled={!unread || act.busy} onClick={() => act.run(async () => {
           await unwrap(core().rpc('mark_notifications_read', { p_ids: null })); list.reload();
         })}>Đánh dấu đã đọc tất cả</button>
       </PageHead>
+      <NotifySettings />
       <div className="card">
         {list.loading ? <Loading /> : list.error ? <ErrorBox error={list.error} onRetry={list.reload} /> : (list.data ?? []).length === 0 ? <Empty icon="🔔">Chưa có thông báo.</Empty> : (
           <ul className="list">{list.data!.map((n) => (

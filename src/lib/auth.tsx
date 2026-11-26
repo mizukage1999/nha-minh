@@ -75,6 +75,8 @@ export function usePerms() {
     isOwner: role === 'owner' && aal2,
     isAdmin: (role === 'owner' || role === 'admin') && aal2,
     canCreate: role !== null && ['owner', 'admin', 'backup_admin', 'adult'].includes(role),
+    canFinance: (role === 'adult' || role === 'backup_admin') || ((role === 'owner' || role === 'admin') && aal2),
+    canShopping: role !== null && role !== 'guest',
     canEmergency: (role === 'owner' || role === 'admin' || role === 'backup_admin') && aal2,
   };
 }

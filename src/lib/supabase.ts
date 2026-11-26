@@ -13,3 +13,6 @@ export const supabase = createClient(url ?? 'http://localhost', anonKey ?? 'miss
 
 export const core = () => supabase.schema('core');
 export const people = () => supabase.schema('people');
+export const finance = () => supabase.schema('finance');
+export const bills = () => supabase.schema('bills');
+export const shopping = () => supabase.schema('shopping');

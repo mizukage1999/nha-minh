@@ -46,6 +46,51 @@ Mỗi module có **schema riêng**; nền tảng dùng chung nằm trong schema 
 
 Âm lịch: `people.solar_to_lunar()`, `people.lunar_to_solar()` (thuật toán Hồ Ngọc Đức, múi giờ +7), đã kiểm thử với Tết 2025, 2026, 2027, Trung thu 2026, tháng 6 nhuận 2025.
 
+## Schema `finance` — Module 02 Tài chính (Giai đoạn 2)
+
+Tiền lưu bằng **số nguyên đồng** (`bigint`), không dùng số thực nên không sai lệch làm tròn.
+
+| Bảng | Vai trò |
+| --- | --- |
+| `accounts` | Ví/tài khoản: tiền mặt, ngân hàng, ví điện tử, thẻ tín dụng, tiết kiệm; số dư đầu kỳ |
+| `categories` | Danh mục thu/chi; bộ mặc định tạo sẵn khi lập gia đình (`system_key`), thêm/sửa được |
+| `transactions` | Thu, chi, chuyển khoản; `client_op_id` duy nhất chống ghi trùng khi gửi lại lúc mất mạng; `external_id` dành cho nhập sao kê sau này |
+| `budgets` | Ngân sách tháng theo danh mục hoặc tổng |
+| `recurring` | Khoản định kỳ (tiền nhà, học phí…): **chỉ tạo nhắc, chờ bạn bấm Ghi** — không tự ghi tiền |
+| `savings_goals`, `goal_entries` | Mục tiêu tiết kiệm và các lần góp |
+| `debts`, `debt_payments` | Cho vay / đi vay, các lần trả |
+| `assets` | Tài sản (nhà, xe, vàng…) để tính tài sản ròng |
+| `bank_connections` | Chỗ dành sẵn cho liên kết ngân hàng **chỉ đọc**; cột `read_only` luôn `true` (ràng buộc CHECK). Chưa kết nối ngân hàng nào |
+
+Hàm: `account_balances`, `summary` (thu/chi theo ngày/tuần/tháng/năm), `by_category`, `month_compare` (cảnh báo tăng > 30% và ≥ 200.000 đ so với trung bình 3 tháng), `budget_status`, `suggest_category` (gợi ý danh mục theo các lần ghi trước — **không dùng AI**), `net_worth`, `record_debt_payment`, `confirm_recurring`.
+
+## Schema `bills` — Module 03 Hóa đơn sinh hoạt
+
+| Bảng | Vai trò |
+| --- | --- |
+| `utility_accounts` | Khoản hóa đơn: điện, nước, internet, gas, điện thoại…; nhà cung cấp, mã khách hàng, hạn trả hằng tháng |
+| `periods` | Từng kỳ (mỗi tháng một dòng): số tiền, chỉ số tiêu thụ, ảnh hóa đơn (giữ bản gốc), trạng thái, giao dịch đã trả |
+
+Hàm: `mark_paid` (đánh dấu trả **và** ghi một khoản chi vào Tài chính trong cùng giao dịch database), `period_trends`.
+
+## Schema `shopping` — Module 04 Mua sắm
+
+| Bảng | Vai trò |
+| --- | --- |
+| `lists` | Danh sách mua (đi chợ, đồ cho bé…), chia sẻ cho cả nhà hoặc riêng |
+| `items` | Món cần mua: số lượng, đơn vị, giá dự kiến, giá thực tế, người mua, ngày mua |
+
+Hàm: `mark_bought` (đánh dấu đã mua nhiều món + ghi **một** khoản chi vào Tài chính), `price_history` (giá từng lần mua, rẻ nhất/đắt nhất).
+
+## Thông báo đẩy (trong `core`, Giai đoạn 2)
+
+| Bảng | Vai trò |
+| --- | --- |
+| `push_subscriptions` | Thiết bị đã bật nhận thông báo (endpoint + khóa của trình duyệt). Không có dữ liệu cá nhân khác |
+| `notification_prefs` | Mỗi người chọn loại thông báo muốn nhận và giờ yên lặng |
+| `notification_deliveries` | Lịch sử gửi từng thiết bị (thành công / lỗi) |
+| `trash_children` | Quan hệ xóa kèm (xóa tài khoản → xóa kèm giao dịch…), khôi phục cùng nhóm |
+
 ## Hàm chính (gọi từ giao diện)
 
 | Hàm | Việc |
@@ -61,8 +106,10 @@ Mỗi module có **schema riêng**; nền tảng dùng chung nằm trong schema 
 | `core.list_trash()` · `core.restore_from_trash()` · `core.purge_from_trash()` | Thùng rác |
 | `core.restore_version()` | Khôi phục phiên bản cũ |
 | `people.trash()` · `people.set_protected()` · `people.upcoming_events()` | Hồ sơ |
+| `core.trash_rows()` | Xóa vào thùng rác cho mọi module mới (kèm bản ghi con) |
+| `core.save_push_subscription()` · `core.remove_push_subscription()` · `core.set_notification_prefs()` | Thông báo đẩy |
 
-Hàm **chỉ máy chủ** gọi được (giao diện bị chặn): `create_invitation`, `consume_recovery_code`, `claim_emergency_recovery`, `record_backup`, `purge_expired`, `queue_event_reminders`, `write_log`, `notify`.
+Hàm **chỉ máy chủ** gọi được (giao diện bị chặn): `create_invitation`, `consume_recovery_code`, `claim_emergency_recovery`, `record_backup`, `purge_expired`, `queue_event_reminders`, `write_log`, `notify`, `finance.process_recurring`, `bills.queue_due_reminders`, `core.claim_push_batch`, `core.record_push_result`, `core.finish_push`.
 
 ## Việc định kỳ (pg_cron)
 
@@ -70,6 +117,9 @@ Hàm **chỉ máy chủ** gọi được (giao diện bị chặn): `create_invi
 | --- | --- |
 | 02:15 hằng ngày | `core.purge_expired()` — dọn thùng rác quá hạn, phiên bản cũ > 30 ngày, nhật ký > 24 tháng (trừ mục được bảo vệ) |
 | 07:00 hằng ngày | `people.queue_event_reminders()` — thông báo sinh nhật/giỗ/kỷ niệm, theo quyền xem của từng người |
+| 07:05 hằng ngày | `finance.process_recurring()` — nhắc khoản định kỳ đến hạn (chỉ nhắc, không tự ghi tiền) |
+| 07:10 hằng ngày | `bills.queue_due_reminders()` — nhắc hóa đơn trước hạn 3 ngày, đúng hạn, quá hạn |
+| Mỗi 5 phút | `nha-minh-send-push` — gọi Edge Function `send-push` gửi thông báo đẩy (tôn trọng giờ yên lặng) |
 | 02:30 hằng ngày (GitHub Actions) | Sao lưu + khôi phục thử + dọn tệp đã hết hạn |
 
 ## Thêm module mới (quy trình)

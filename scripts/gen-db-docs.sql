@@ -5,5 +5,5 @@ select E'\n## ' || c.table_schema || '.' || c.table_name || E'\n\n| Cột | Ki�
        string_agg(format('| %s | %s | %s | %s |', c.column_name, c.data_type, case when c.is_nullable = 'NO' then 'có' else '' end,
                          coalesce(replace(left(c.column_default, 40), '|', '\|'), '')), E'\n' order by c.ordinal_position)
 from information_schema.columns c join information_schema.tables t using (table_schema, table_name)
-where c.table_schema in ('core','people') and t.table_type = 'BASE TABLE'
+where c.table_schema in ('core','people','finance','bills','shopping') and t.table_type = 'BASE TABLE'
 group by c.table_schema, c.table_name order by c.table_schema, c.table_name;

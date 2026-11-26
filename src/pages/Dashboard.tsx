@@ -5,6 +5,7 @@ import { Link } from '../lib/router';
 import { core, people } from '../lib/supabase';
 import type { BackupRow, NotificationRow, UpcomingEvent } from '../lib/types';
 import { Badge, Empty, ErrorBox, Loading, PageHead, useLoad } from '../ui/kit';
+import { DashboardFinance } from './DashboardFinance';
 
 const EVENT_ICON: Record<string, string> = { birthday: '🎂', death_anniversary: '🕯️', wedding: '💍', anniversary: '🎉', other: '📌' };
 
@@ -43,6 +44,7 @@ export function Dashboard() {
         <div className="alert warn" style={{ marginBottom: 14 }}>Bạn chỉ còn {me.recovery_codes_left} mã khôi phục. <Link to="/bao-mat">Tạo bộ mã mới</Link>.</div>
       )}
 
+      <DashboardFinance />
       <div className="grid grid-2">
         <section className="card">
           <div className="card-head"><h2>Sinh nhật, ngày giỗ, kỷ niệm (30 ngày tới)</h2></div>

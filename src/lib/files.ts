@@ -51,6 +51,16 @@ export async function uploadAvatar(familyId: string, file: File, visibility = 'f
   return uploadBlob(familyId, preview, file.name.replace(/\.[^.]+$/, '') + '-512.webp', 'thumb', originalId, visibility);
 }
 
+/** Ảnh hóa đơn / chứng từ: lưu bản gốc + bản xem 1600px. Trả về id bản gốc (để tải bản gốc). PDF chỉ lưu bản gốc. */
+export async function uploadDocument(familyId: string, file: File, visibility = 'family'): Promise<string> {
+  const originalId = await uploadBlob(familyId, file, file.name, 'original', null, visibility);
+  if (file.type.startsWith('image/')) {
+    const preview = await makePreview(file, 1600);
+    if (preview) await uploadBlob(familyId, preview, file.name.replace(/\.[^.]+$/, '') + '-1600.webp', 'thumb', originalId, visibility);
+  }
+  return originalId;
+}
+
 const urlCache = new Map<string, { url: string; exp: number }>();
 
 /** Đường dẫn xem tạm (1 giờ) — chỉ cấp khi người dùng có quyền đọc tệp. */

@@ -7,7 +7,7 @@ on:
 
 jobs:
   database:
-    name: Database + phân quyền (129 kiểm thử)
+    name: Database + phân quyền (179 kiểm thử)
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -27,7 +27,7 @@ jobs:
         run: |
           psql -q -d postgres -c "create database src" -c "create database dst"
           psql -q -d src -f tests/db/00_supabase_stub.sql
-          for f in supabase/migrations/*.sql tests/db/1[012]*.sql; do psql -X -q -t -v ON_ERROR_STOP=1 -d src -f "$f" > /dev/null; done
+          for f in supabase/migrations/*.sql tests/db/1[0124]*.sql; do psql -X -q -t -v ON_ERROR_STOP=1 -d src -f "$f" > /dev/null; done
           scripts/verify-restore.sh "postgresql://postgres:postgres@localhost/src" "postgresql://postgres:postgres@localhost/dst" /tmp/vr
       - run: node scripts/backup-rotate.test.mjs
 

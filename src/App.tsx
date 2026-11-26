@@ -12,6 +12,9 @@ import { PersonDetailPage } from './pages/PersonDetail';
 import { FamilyAccountsPage } from './pages/FamilyAccounts';
 import { SecurityPage } from './pages/Security';
 import { ActivityLogPage, BackupPage, NotificationsPage, SettingsPage, TrashPage } from './pages/AdminPages';
+import { FinancePage } from './pages/Finance';
+import { BillsPage } from './pages/Bills';
+import { ShoppingPage } from './pages/Shopping';
 
 const PUBLIC = ['/dang-nhap', '/quen-mat-khau'];
 
@@ -45,6 +48,9 @@ function Routes({ path }: { path: string }) {
     case '/': return <Dashboard />;
     case '/thanh-vien': return <PeoplePage />;
     case '/thong-bao': return <NotificationsPage />;
+    case '/tai-chinh': return <FinancePage />;
+    case '/hoa-don': return <BillsPage />;
+    case '/mua-sam': return <ShoppingPage />;
     case '/tai-khoan-gia-dinh': return <FamilyAccountsPage />;
     case '/thung-rac': return <TrashPage />;
     case '/nhat-ky': return <ActivityLogPage />;
