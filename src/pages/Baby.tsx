@@ -1,5 +1,6 @@
 // MODULE 05 — Hành trình của bé: cột mốc, nhật ký, cân nặng – chiều cao, ảnh có gắn tên bé.
 // Chỉ ghi lại và vẽ biểu đồ; KHÔNG đánh giá, KHÔNG chẩn đoán sức khỏe.
+import { currentSearch } from '../lib/router';
 import { useState, type FormEvent } from 'react';
 import { usePerms } from '../lib/auth';
 import { unwrap } from '../lib/errors';
@@ -27,7 +28,7 @@ export function BabyPage() {
     const limit = `${Number(todayVN().slice(0, 4)) - 18}${todayVN().slice(4)}`;
     return { young: all.filter((k) => k.birth_date && k.birth_date >= limit), all };
   }, []);
-  const [sel, setSel] = useState<string | null>(new URLSearchParams(location.search).get('be'));
+  const [sel, setSel] = useState<string | null>(new URLSearchParams(currentSearch()).get('be'));
   const [showAll, setShowAll] = useState(false);
   if (!perms.can('baby')) return <Empty icon="🔒">Bạn chưa được cấp quyền xem Hành trình của bé.</Empty>;
   if (kids.loading) return <Loading />;

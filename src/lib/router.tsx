@@ -4,17 +4,26 @@ import { createContext, useContext, useEffect, useState, type AnchorHTMLAttribut
 interface RouterState { path: string; navigate: (to: string, replace?: boolean) => void }
 const Ctx = createContext<RouterState>({ path: '/', navigate: () => {} });
 
+// Chế độ "bộ nhớ" (bản xem thử nhúng trong khung): không đụng tới địa chỉ trình duyệt.
+const memory = () => (window as unknown as { __NM_MEMORY_ROUTER__?: boolean }).__NM_MEMORY_ROUTER__ === true;
+let memSearch = '';
+export const currentSearch = () => (memory() ? memSearch : window.location.search);
+/** Đổi địa chỉ mà không chuyển trang (an toàn trong khung nhúng). */
+export function replaceUrl(to: string) { if (memory()) { memSearch = new URL(to, 'http://x').search; return; } try { window.history.replaceState(null, '', to); } catch { /* bỏ qua */ } }
+
 export function RouterProvider({ children }: { children: ReactNode }) {
-  const [path, setPath] = useState(() => window.location.pathname);
+  const [path, setPath] = useState(() => (memory() ? '/' : window.location.pathname));
   useEffect(() => {
     const onPop = () => setPath(window.location.pathname);
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, []);
   const navigate = (to: string, replace = false) => {
+    const u = new URL(to, 'http://x');
+    if (memory()) { memSearch = u.search; setPath(u.pathname); window.scrollTo(0, 0); return; }
     if (to === window.location.pathname + window.location.search) return;
-    if (replace) window.history.replaceState(null, '', to); else window.history.pushState(null, '', to);
-    setPath(new URL(to, window.location.origin).pathname);
+    try { if (replace) window.history.replaceState(null, '', to); else window.history.pushState(null, '', to); } catch { /* khung nhúng chặn đổi địa chỉ */ }
+    setPath(u.pathname);
     window.scrollTo(0, 0);
   };
   return <Ctx.Provider value={{ path, navigate }}>{children}</Ctx.Provider>;

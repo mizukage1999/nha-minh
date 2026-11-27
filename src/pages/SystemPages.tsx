@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { usePerms } from '../lib/auth';
 import { unwrap } from '../lib/errors';
 import { fmtBytes, fmtDateTime, fold } from '../lib/format';
-import { Link } from '../lib/router';
+import { Link, currentSearch, replaceUrl } from '../lib/router';
 import { core } from '../lib/supabase';
 import { Badge, Empty, ErrorBox, Loading, PageHead, Spinner, ROLE_LABEL, useLoad, useToast } from '../ui/kit';
 
@@ -21,10 +21,10 @@ function Highlight({ text, q }: { text: string; q: string }) {
 
 export function SearchPage() {
   const perms = usePerms();
-  const [q, setQ] = useState(() => new URLSearchParams(location.search).get('q') ?? '');
+  const [q, setQ] = useState(() => new URLSearchParams(currentSearch()).get('q') ?? '');
   const [debounced, setDebounced] = useState(q);
   useEffect(() => { const t = setTimeout(() => setDebounced(q), 300); return () => clearTimeout(t); }, [q]);
-  useEffect(() => { history.replaceState(null, '', debounced ? `/tim-kiem?q=${encodeURIComponent(debounced)}` : '/tim-kiem'); }, [debounced]);
+  useEffect(() => { replaceUrl(debounced ? `/tim-kiem?q=${encodeURIComponent(debounced)}` : '/tim-kiem'); }, [debounced]);
   const res = useLoad(async () => (debounced.trim().length < 2 ? [] : unwrap(core().rpc('search', { p_family: perms.familyId, p_q: debounced, p_limit: 80 })) as Promise<{ module: string; title: string; snippet: string | null; link: string; at: string | null }[]>), [debounced, perms.familyId]);
   return (
     <div>

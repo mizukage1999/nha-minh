@@ -1,5 +1,6 @@
 // MODULE 09 — Family Inbox: gom mọi thứ "cần xử lý" vào một chỗ rồi chuyển thành việc, lịch, khoản chi, giấy tờ, ghi chú.
 // Nguồn: gõ tay, nói (micro), ảnh/tệp, đường dẫn, và nút "Chia sẻ" của điện thoại (chọn Nhà Mình). Không đọc tin nhắn riêng ở ứng dụng khác.
+import { currentSearch, replaceUrl } from '../lib/router';
 import { useEffect, useState, type FormEvent } from 'react';
 import { usePerms } from '../lib/auth';
 import { imageForAi, parseAiJson, useAiConfirm } from '../lib/ai';
@@ -22,7 +23,8 @@ const TABLE_LABEL: Record<string, string> = { 'tasks.tasks': 'việc', 'calendar
 /** Đọc nội dung được chia sẻ từ ứng dụng khác (service worker đã cất vào Cache "nm-share"). */
 async function takeShared(): Promise<{ text: string; url: string; files: File[] } | null> {
   if (!('caches' in window)) return null;
-  const c = await caches.open('nm-share');
+  let c: Cache;
+  try { c = await caches.open('nm-share'); } catch { return null; }
   const meta = await c.match('/__share/meta');
   if (!meta) return null;
   const m = await meta.json() as { title?: string; text?: string; url?: string; files: { name: string; type: string }[] };
@@ -69,12 +71,12 @@ function Capture({ onAdded }: { onAdded: () => void }) {
   const speech = useSpeech((t) => { setText((s) => (s ? s + ' ' : '') + t); setSource('giong_noi'); });
   const { busy, run } = useAction();
   useEffect(() => {
-    if (!new URLSearchParams(location.search).has('chia-se')) return;
+    if (!new URLSearchParams(currentSearch()).has('chia-se')) return;
     void takeShared().then((s) => {
       if (!s) return;
       setText(s.text); setUrl(s.url); setFiles(s.files); setSource('chia_se');
       toast.ok('Đã nhận nội dung chia sẻ — kiểm tra rồi bấm Thêm');
-      history.replaceState(null, '', '/hop-thu');
+      replaceUrl('/hop-thu');
     });
   }, []);   // eslint-disable-line react-hooks/exhaustive-deps
   const guess = text.trim() ? classify(text) : null;

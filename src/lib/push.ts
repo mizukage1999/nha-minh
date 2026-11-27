@@ -17,9 +17,11 @@ export async function pushStatus(): Promise<PushStatus> {
     return isIos() && !isStandalone() ? 'needs-install' : 'unsupported';
   }
   if (Notification.permission === 'denied') return 'denied';
-  const reg = await navigator.serviceWorker.getRegistration();
-  const sub = await reg?.pushManager.getSubscription();
-  return sub ? 'on' : 'off';
+  try {
+    const reg = await navigator.serviceWorker.getRegistration();
+    const sub = await reg?.pushManager.getSubscription();
+    return sub ? 'on' : 'off';
+  } catch { return 'unsupported'; }
 }
 
 function keyBytes(base64url: string): Uint8Array<ArrayBuffer> {

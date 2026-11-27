@@ -4,7 +4,7 @@ import { usePerms } from '../lib/auth';
 import { unwrap } from '../lib/errors';
 import { ageLabel, fold } from '../lib/format';
 import { fileUrl } from '../lib/files';
-import { Link, useRouter } from '../lib/router';
+import { Link, currentSearch, replaceUrl, useRouter } from '../lib/router';
 import { people } from '../lib/supabase';
 import type { Person, Visibility } from '../lib/types';
 import { Avatar, Badge, Empty, ErrorBox, Loading, Modal, PageHead, Spinner, useAction, useLoad, VIS_LABEL } from '../ui/kit';
@@ -40,7 +40,7 @@ export function PeoplePage() {
   const { navigate } = useRouter();
   const [q, setQ] = useState('');
   const [side, setSide] = useState('');
-  const [adding, setAdding] = useState(() => new URLSearchParams(location.search).get('them') === '1');
+  const [adding, setAdding] = useState(() => new URLSearchParams(currentSearch()).get('them') === '1');
   const list = useLoad(async () => (await unwrap(people().from('persons').select('*').order('sort_order').order('full_name'))) as Person[], []);
   const shown = useMemo(() => (list.data ?? []).filter((p) =>
     (!side || p.side === side) && (!q || fold(`${p.full_name} ${p.nickname ?? ''} ${p.relation_label ?? ''}`).includes(fold(q)))), [list.data, q, side]);
@@ -62,7 +62,7 @@ export function PeoplePage() {
           shown.length === 0 ? <Empty icon="👨‍👩‍👧">{(list.data ?? []).length === 0 ? 'Chưa có hồ sơ nào. Bắt đầu bằng hồ sơ của chính bạn.' : 'Không tìm thấy hồ sơ phù hợp.'}</Empty> :
             <ul className="list">{shown.map((p) => <PersonRow key={p.id} p={p} />)}</ul>}
       </div>
-      {adding && <PersonForm onClose={() => { setAdding(false); history.replaceState(null, '', '/thanh-vien'); }}
+      {adding && <PersonForm onClose={() => { setAdding(false); replaceUrl('/thanh-vien'); }}
         onSaved={(id) => { setAdding(false); navigate(`/thanh-vien/${id}`); }} />}
     </div>
   );

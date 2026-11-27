@@ -16,6 +16,7 @@ export interface QueuedTransaction {
 
 function open(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
+    if (typeof indexedDB === 'undefined') { reject(new Error('Trình duyệt không hỗ trợ lưu tạm')); return; }
     const req = indexedDB.open(DB, 1);
     req.onupgradeneeded = () => req.result.createObjectStore(STORE, { keyPath: 'client_op_id' });
     req.onsuccess = () => resolve(req.result);
@@ -70,9 +71,9 @@ export function useOutbox() {
   useEffect(() => {
     const refresh = () => { listQueue().then(setItems, () => setItems([])); };
     listeners.add(refresh); refresh();
-    const online = () => { void flushQueue(); };
+    const online = () => { flushQueue().catch(() => {}); };
     window.addEventListener('online', online);
-    void flushQueue();
+    flushQueue().catch(() => {});
     return () => { listeners.delete(refresh); window.removeEventListener('online', online); };
   }, []);
   return { items, flush: flushQueue, discard: async (id: string) => { await remove(id); emit(); } };

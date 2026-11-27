@@ -1,4 +1,5 @@
 // Khung ứng dụng: thanh bên (máy tính), thanh trên + thanh dưới (điện thoại), tự khóa, báo mất mạng.
+import { store } from '../lib/store';
 import { PalettePicker } from './PalettePicker';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useAuth, usePerms } from '../lib/auth';
@@ -70,18 +71,18 @@ function useOnline() {
 
 /** Tự khóa sau N phút không thao tác: phải nhập lại mật khẩu (và mã 2 lớp nếu có). */
 function useIdleLock(minutes: number) {
-  const [locked, setLocked] = useState(() => sessionStorage.getItem('nm-locked') === '1');
+  const [locked, setLocked] = useState(() => store.get('nm-locked', 'session') === '1');
   const last = useRef(Date.now());
   useEffect(() => {
     const bump = () => { last.current = Date.now(); };
     const evs = ['pointerdown', 'keydown', 'scroll', 'touchstart'];
     evs.forEach((e) => window.addEventListener(e, bump, { passive: true }));
     const t = setInterval(() => {
-      if (Date.now() - last.current > minutes * 60_000) { setLocked(true); sessionStorage.setItem('nm-locked', '1'); }
+      if (Date.now() - last.current > minutes * 60_000) { setLocked(true); store.set('nm-locked', '1', 'session'); }
     }, 15_000);
     return () => { evs.forEach((e) => window.removeEventListener(e, bump)); clearInterval(t); };
   }, [minutes]);
-  const unlock = () => { last.current = Date.now(); setLocked(false); sessionStorage.removeItem('nm-locked'); };
+  const unlock = () => { last.current = Date.now(); setLocked(false); store.remove('nm-locked', 'session'); };
   return { locked, unlock };
 }
 
@@ -105,7 +106,7 @@ function LockScreen({ onUnlock }: { onUnlock: () => void }) {
         <input type="password" autoFocus required value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="current-password" />
         {err && <div className="alert error">{err}</div>}
         <button className="btn block" disabled={busy}>{busy ? <Spinner /> : 'Mở khóa'}</button>
-        <button type="button" className="btn ghost small" onClick={() => { sessionStorage.removeItem('nm-locked'); void signOut(); }}>Đăng xuất</button>
+        <button type="button" className="btn ghost small" onClick={() => { store.remove('nm-locked', 'session'); void signOut(); }}>Đăng xuất</button>
       </form>
     </div>
   );

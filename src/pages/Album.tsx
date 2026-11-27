@@ -1,4 +1,5 @@
 // MODULE 04 — Album và kỷ niệm: ảnh & video giữ bản gốc, xem nhanh bằng bản thu nhỏ, gắn tên người, ngày này năm xưa.
+import { currentSearch } from '../lib/router';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { usePerms } from '../lib/auth';
 import { unwrap } from '../lib/errors';
@@ -48,9 +49,9 @@ function monthKey(s: string | null) {
 export function AlbumPage() {
   const perms = usePerms();
   const [tab, setTab] = useState<'all' | 'albums' | 'fav'>('all');
-  const [albumId, setAlbumId] = useState<string | null>(new URLSearchParams(location.search).get('album'));
+  const [albumId, setAlbumId] = useState<string | null>(new URLSearchParams(currentSearch()).get('album'));
   const [limit, setLimit] = useState(PAGE);
-  const [open, setOpen] = useState<string | null>(new URLSearchParams(location.search).get('anh'));
+  const [open, setOpen] = useState<string | null>(new URLSearchParams(currentSearch()).get('anh'));
   const [upload, setUpload] = useState(false);
   const [newAlbum, setNewAlbum] = useState(false);
   const data = useLoad(async () => {

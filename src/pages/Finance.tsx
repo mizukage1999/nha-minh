@@ -1,4 +1,5 @@
 // MODULE 02 — Tài chính gia đình: tổng quan tháng, ghi thu chi nhanh (cả khi mất mạng), danh sách giao dịch.
+import { store } from '../lib/store';
 import { ImportTab } from './FinanceImport';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { usePerms } from '../lib/auth';
@@ -7,7 +8,7 @@ import { ACCEPT_IMAGES, fileUrl, uploadDocument } from '../lib/files';
 import { fmtDate, fold, todayVN } from '../lib/format';
 import { addMonths, monthEnd, monthLabel, monthStart, parseMoney, vnd } from '../lib/money';
 import { enqueue, isNetworkError, useOutbox } from '../lib/offline';
-import { Link } from '../lib/router';
+import { Link, currentSearch, replaceUrl } from '../lib/router';
 import { core, finance, people } from '../lib/supabase';
 import type { Account, AccountBalance, BudgetStatus, Category, CategoryTotal, Person, Recurring, SummaryRow, Transaction, Visibility } from '../lib/types';
 import { HBar } from '../ui/charts';
@@ -50,7 +51,7 @@ export function TransactionForm({ refs, tx, onClose, onSaved }: { refs: Refs; tx
   const [kind, setKind] = useState<Transaction['kind']>(tx?.kind ?? 'expense');
   const [amountText, setAmountText] = useState(tx ? String(tx.amount) : '');
   const [categoryId, setCategoryId] = useState<string | null>(tx?.category_id ?? null);
-  const [accountId, setAccountId] = useState<string>(tx?.account_id ?? localStorage.getItem(LAST_ACCOUNT) ?? refs.accounts.find((a) => !a.archived)?.id ?? '');
+  const [accountId, setAccountId] = useState<string>(tx?.account_id ?? store.get(LAST_ACCOUNT) ?? refs.accounts.find((a) => !a.archived)?.id ?? '');
   const [toAccountId, setToAccountId] = useState<string>(tx?.to_account_id ?? '');
   const [date, setDate] = useState(tx?.occurred_on ?? todayVN());
   const [note, setNote] = useState(tx?.note ?? '');
@@ -87,7 +88,7 @@ export function TransactionForm({ refs, tx, onClose, onSaved }: { refs: Refs; tx
       note: note.trim() || null, person_id: personId || null, paid_by: paidBy || null, visibility,
     };
     try {
-      if (accountId) localStorage.setItem(LAST_ACCOUNT, accountId);
+      if (accountId) store.set(LAST_ACCOUNT, accountId);
       if (tx) {
         if (receipt) payload.receipt_file_id = await uploadDocument(perms.familyId, receipt, visibility);
         await unwrap(finance().from('transactions').update(payload).eq('id', tx.id));
@@ -170,9 +171,9 @@ const TABS: [Tab, string][] = [['overview', 'Tổng quan'], ['list', 'Giao dịc
 
 export function FinancePage() {
   const perms = usePerms();
-  const [tab, setTab] = useState<Tab>(() => (new URLSearchParams(location.search).get('tab') as Tab) || 'overview');
+  const [tab, setTab] = useState<Tab>(() => (new URLSearchParams(currentSearch()).get('tab') as Tab) || 'overview');
   const [month, setMonth] = useState(monthStart(todayVN()));
-  const [adding, setAdding] = useState(() => new URLSearchParams(location.search).get('them') === '1');
+  const [adding, setAdding] = useState(() => new URLSearchParams(currentSearch()).get('them') === '1');
   const [tick, setTick] = useState(0);
   const refs = useFinanceRefs();
   const outbox = useOutbox();
@@ -218,7 +219,7 @@ export function FinancePage() {
       {tab === 'accounts' && <AccountsTab refs={r} onChanged={changed} />}
       {tab === 'import' && <ImportTab refs={r} onChanged={changed} />}
       <button className="fab" onClick={() => setAdding(true)} aria-label="Ghi thu chi">＋</button>
-      {adding && <TransactionForm refs={r} onClose={() => { setAdding(false); history.replaceState(null, '', '/tai-chinh'); }} onSaved={() => { setAdding(false); changed(); }} />}
+      {adding && <TransactionForm refs={r} onClose={() => { setAdding(false); replaceUrl('/tai-chinh'); }} onSaved={() => { setAdding(false); changed(); }} />}
     </div>
   );
 }
