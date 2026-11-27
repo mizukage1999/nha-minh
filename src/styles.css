@@ -301,3 +301,16 @@ table.table { width: 100%; border-collapse: collapse; font-size: .9rem; }
 .bubble.assistant { align-self: flex-start; background: var(--cream-2); border-bottom-left-radius: 4px; }
 .bubble .faint { display: block; font-size: .72rem; margin-top: 4px; }
 code { background: var(--cream-2); padding: 1px 5px; border-radius: 5px; font-size: .85em; }
+
+/* ---------- Giai đoạn 6 ---------- */
+.sidebar { overflow-y: auto; max-height: 100dvh; position: sticky; top: 0; }
+.nav-group { margin-top: 6px; }
+.nav-group-title { font-size: .68rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); padding: 8px 12px 2px; }
+.search-link { border: 1px dashed var(--sand); margin-bottom: 4px; color: var(--ink-3) !important; }
+.menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+.search-box { font-size: 1.1rem; padding: 12px 14px; width: 100%; }
+.hl { background: var(--amber-bg); border-radius: 3px; }
+.matrix th, .matrix td { text-align: center; white-space: nowrap; }
+.matrix th:first-child, .matrix td:first-child { text-align: left; position: sticky; left: 0; background: var(--paper); }
+.health-ok { color: var(--green); } .health-warn { color: var(--amber); } .health-bad { color: var(--red); }
+@media (max-width: 600px) { .menu-grid { grid-template-columns: 1fr; } }

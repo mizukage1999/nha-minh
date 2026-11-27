@@ -160,6 +160,16 @@ const rpcs: Record<string, (a: any) => any> = {
   points_board: () => [{ user_id: ME, display_name: 'Rose', done_count: 3, points: 9 }],
   status: () => [{ has_vault: false, item_count: 0, locked_until: null, auto_lock_minutes: null }],
   reveal_number: () => '0791 2345 6789',
+  search: (a: any) => (String(a.p_q).length < 2 ? [] : [
+    { module: 'finance', title: 'Phở sáng', snippet: '45.000 đ · hôm nay', link: '/tai-chinh?tab=transactions', at: iso(today) },
+    { module: 'notebook', title: 'Cháo bí đỏ', snippet: 'Công thức', link: '/so-tay', at: iso(today) },
+    { module: 'home', title: 'Máy lạnh phòng ngủ', snippet: 'Daikin FTKB25', link: '/nha-cua', at: iso(today) }]),
+  permission_matrix: () => ['backup_admin', 'adult', 'child', 'guest'].flatMap((r) => [['people', 'Hồ sơ thành viên', 1], ['finance', 'Tài chính gia đình', 2], ['album', 'Album và kỷ niệm', 4], ['tasks', 'Công việc gia đình', 13]]
+    .map(([k, n, no]) => ({ role_key: r, module_key: k, module_name: n, module_no: no, actions: r === 'guest' ? [] : r === 'child' ? (k === 'album' || k === 'tasks' ? ['view'] : []) : ['create', 'delete', 'download', 'edit', 'share', 'view'] }))),
+  set_role_permission: () => null,
+  system_health: () => ({ db_bytes: 48_000_000, db_limit_bytes: 524288000, storage_bytes: 12_582_912, storage_quota_bytes: 943718400, files: 37,
+    last_backup: { at: iso(today), status: 'success', verified: true, kind: 'nightly' }, last_verified_backup_at: iso(today), column_key: true, cron: true, push_devices: 2, push_pending: 0,
+    ai_enabled: false, ai_month_spent_usd: 0, trash_items: 1, members: 2, admins: 1, admins_with_mfa: 1, has_backup_admin: false, modules_enabled: 18, activity_chain_ok: true }),
   counts: () => [{ status: 'moi', n: 2 }, { status: 'xong', n: 5 }],
   save_settings: () => null,
   price_history: () => [{ bought_at: iso(today), quantity: 2, unit: 'hộp', actual_price: 880000, unit_price: 440000, list_name: 'Siêu thị' }, { bought_at: ymd(-30), quantity: 1, unit: 'hộp', actual_price: 465000, unit_price: 465000, list_name: 'Đi chợ' }],

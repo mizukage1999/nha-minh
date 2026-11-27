@@ -137,6 +137,14 @@ Mã hóa cột: `core.enc()` / `core.dec()` dùng pgcrypto AES-256 với khóa `
 
 Hàm: `ai.status()`, `ai.reserve()` (khóa hàng cấu hình, kiểm tra mọi giới hạn **trước** khi gọi AI), `ai.finalize()` (chỉ máy chủ), `ai.expire_reservations()` (cron 10 phút), `inbox.counts()`.
 
+## Giai đoạn 6 — Hoàn thiện
+
+| Hàm | Việc |
+| --- | --- |
+| `core.search(family, từ khóa)` | Tìm trong 17 loại dữ liệu với quyền của người tìm (RLS), không dấu (`core.fold`). Không tìm trong Family Vault và các cột đã mã hóa |
+| `core.permission_matrix()` · `core.set_role_permission()` | Bảng quyền vai trò × module; chỉ chủ hệ thống (2 lớp) đổi được, có giới hạn cứng, ghi nhật ký + báo quản trị |
+| `core.system_health()` | Dung lượng database/tệp, sao lưu đã khôi phục thử, khóa mã hóa, pg_cron, thông báo đẩy, 2 lớp của quản trị, quản trị dự phòng, chuỗi băm nhật ký, AI |
+
 ## Hàm chính (gọi từ giao diện)
 
 | Hàm | Việc |

@@ -1,17 +1,4 @@
 // Điều hướng + kiểm tra trạng thái tài khoản trước khi vào ứng dụng.
-import { AlbumPage } from './pages/Album';
-import { AssistantPage } from './pages/Assistant';
-import { InboxPage } from './pages/Inbox';
-import { CalendarPage } from './pages/Calendar';
-import { DocumentsPage } from './pages/Documents';
-import { HealthPage } from './pages/Health';
-import { HomePage } from './pages/Home';
-import { NotebookPage } from './pages/Notebook';
-import { TasksPage } from './pages/Tasks';
-import { VaultPage } from './pages/Vault';
-import { BabyPage } from './pages/Baby';
-import { FamilyTreePage } from './pages/FamilyTree';
-import { TimeCapsulePage } from './pages/TimeCapsule';
 import { AuthProvider, useAuth } from './lib/auth';
 import { configError } from './lib/supabase';
 import { matchPath, Redirect, RouterProvider, useRouter } from './lib/router';
@@ -20,14 +7,43 @@ import { Loading, ToastProvider } from './ui/kit';
 import { AcceptInvitePage, AuthLayout, BootstrapPage, ForgotPasswordPage, LoginPage, NoFamilyPage, ResetPasswordPage } from './pages/AuthPages';
 import { MfaChallengePage, MfaRequiredPage } from './pages/MfaPages';
 import { Dashboard } from './pages/Dashboard';
-import { PeoplePage } from './pages/People';
-import { PersonDetailPage } from './pages/PersonDetail';
-import { FamilyAccountsPage } from './pages/FamilyAccounts';
-import { SecurityPage } from './pages/Security';
-import { ActivityLogPage, BackupPage, NotificationsPage, SettingsPage, TrashPage } from './pages/AdminPages';
-import { FinancePage } from './pages/Finance';
-import { BillsPage } from './pages/Bills';
-import { ShoppingPage } from './pages/Shopping';
+
+import { lazy, Suspense, type ComponentType } from 'react';
+
+// Tải từng trang khi cần (điện thoại mở nhanh hơn: chỉ tải mã của trang đang xem).
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function page<M, K extends keyof M>(load: () => Promise<M>, name: K) {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  return lazy(() => load().then((m) => ({ default: m[name] as unknown as ComponentType<any> })));
+}
+const PeoplePage = page(() => import('./pages/People'), 'PeoplePage');
+const PersonDetailPage = page(() => import('./pages/PersonDetail'), 'PersonDetailPage');
+const FamilyAccountsPage = page(() => import('./pages/FamilyAccounts'), 'FamilyAccountsPage');
+const SecurityPage = page(() => import('./pages/Security'), 'SecurityPage');
+const ActivityLogPage = page(() => import('./pages/AdminPages'), 'ActivityLogPage');
+const BackupPage = page(() => import('./pages/AdminPages'), 'BackupPage');
+const NotificationsPage = page(() => import('./pages/AdminPages'), 'NotificationsPage');
+const SettingsPage = page(() => import('./pages/AdminPages'), 'SettingsPage');
+const TrashPage = page(() => import('./pages/AdminPages'), 'TrashPage');
+const FinancePage = page(() => import('./pages/Finance'), 'FinancePage');
+const BillsPage = page(() => import('./pages/Bills'), 'BillsPage');
+const ShoppingPage = page(() => import('./pages/Shopping'), 'ShoppingPage');
+const AlbumPage = page(() => import('./pages/Album'), 'AlbumPage');
+const BabyPage = page(() => import('./pages/Baby'), 'BabyPage');
+const FamilyTreePage = page(() => import('./pages/FamilyTree'), 'FamilyTreePage');
+const TimeCapsulePage = page(() => import('./pages/TimeCapsule'), 'TimeCapsulePage');
+const CalendarPage = page(() => import('./pages/Calendar'), 'CalendarPage');
+const TasksPage = page(() => import('./pages/Tasks'), 'TasksPage');
+const HealthPage = page(() => import('./pages/Health'), 'HealthPage');
+const DocumentsPage = page(() => import('./pages/Documents'), 'DocumentsPage');
+const VaultPage = page(() => import('./pages/Vault'), 'VaultPage');
+const HomePage = page(() => import('./pages/Home'), 'HomePage');
+const NotebookPage = page(() => import('./pages/Notebook'), 'NotebookPage');
+const InboxPage = page(() => import('./pages/Inbox'), 'InboxPage');
+const AssistantPage = page(() => import('./pages/Assistant'), 'AssistantPage');
+const SearchPage = page(() => import('./pages/SystemPages'), 'SearchPage');
+const PermissionsPage = page(() => import('./pages/SystemPages'), 'PermissionsPage');
+const SystemHealthPage = page(() => import('./pages/SystemPages'), 'SystemHealthPage');
 
 const PUBLIC = ['/dang-nhap', '/quen-mat-khau'];
 
@@ -51,7 +67,7 @@ function Gate() {
   // Quản trị bắt buộc có 2 lớp.
   if (['owner', 'admin', 'backup_admin'].includes(me.membership.role) && !me.has_mfa) return <MfaRequiredPage />;
   if (PUBLIC.includes(path) || path === '/chap-nhan-loi-moi') return <Redirect to="/" />;
-  return <Layout><Routes path={path} /></Layout>;
+  return <Layout><Suspense fallback={<Loading />}><Routes path={path} /></Suspense></Layout>;
 }
 
 function Routes({ path }: { path: string }) {
@@ -83,6 +99,9 @@ function Routes({ path }: { path: string }) {
     case '/sao-luu': return <BackupPage />;
     case '/bao-mat': return <SecurityPage />;
     case '/cai-dat': return <SettingsPage />;
+    case '/tim-kiem': return <SearchPage />;
+    case '/phan-quyen': return <PermissionsPage />;
+    case '/tinh-trang': return <SystemHealthPage />;
     case '/menu': return <MenuPage />;
     default: return <div className="empty"><span className="ico">🧭</span>Không có trang này. <a href="/">Về Tổng quan</a></div>;
   }

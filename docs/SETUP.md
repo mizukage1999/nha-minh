@@ -212,6 +212,23 @@ Làm theo [GIAI-DOAN-4.md](GIAI-DOAN-4.md#danh-sach-kiem-tra-cong).
 
 Làm theo [GIAI-DOAN-5.md](GIAI-DOAN-5.md#danh-sach-kiem-tra-cong).
 
+## Bước 19 — Giai đoạn 6: Hoàn thiện
+
+1. Chạy migration `…1100_polish.sql` qua Actions → **Nâng cấp database**. Không có schema hay secret mới.
+2. Mở **Tình trạng hệ thống** (menu Hệ thống): mọi dòng nên là ● xanh. Dòng nào ✖ / ▲ có nút **Mở** dẫn tới chỗ sửa.
+3. Đọc [HUONG-DAN-SU-DUNG.md](HUONG-DAN-SU-DUNG.md) và gửi phần “Cho người lớn trong nhà” cho các thành viên.
+4. Kiểm tra cổng cuối: [GIAI-DOAN-6.md](GIAI-DOAN-6.md#danh-sach-kiem-tra-cong).
+
+---
+
+## Tóm tắt: cài mới từ đầu (đủ 6 giai đoạn)
+
+Làm lần lượt bước 1 → 9, rồi 11a–11g, 13, 15a + 15c, 17, 19. Ở bước 4 chạy **tất cả** tệp migration theo thứ tự tên (0100 → 1100) — khi đó các bước “chạy migration …” ở 11/13/15/17/19 bỏ qua được. Exposed schemas đầy đủ:
+
+```
+core, people, finance, bills, shopping, album, baby, time_capsule, health, calendar, home, documents, family_vault, tasks, notebook, inbox, ai
+```
+
 ---
 
 ### Giới hạn gói miễn phí cần nhớ

@@ -6,34 +6,37 @@ import { Link, useRouter } from '../lib/router';
 import { core, supabase } from '../lib/supabase';
 import { ROLE_LABEL, Spinner } from './kit';
 
-interface NavItem { to: string; label: string; icon: string; admin?: boolean; mobile?: boolean; short?: string; need?: string }
+interface NavItem { to: string; label: string; icon: string; admin?: boolean; owner?: boolean; mobile?: boolean; short?: string; need?: string; group: string }
 const NAV: NavItem[] = [
-  { to: '/', label: 'Tổng quan', icon: '🏠', mobile: true },
-  { to: '/thanh-vien', label: 'Hồ sơ thành viên', icon: '👨‍👩‍👧', mobile: true, short: 'Thành viên' },
-  { to: '/tai-chinh', label: 'Tài chính', icon: '💰', mobile: true, need: 'finance' },
-  { to: '/hoa-don', label: 'Hóa đơn', icon: '🧾', need: 'finance' },
-  { to: '/mua-sam', label: 'Mua sắm', icon: '🛒', mobile: true, need: 'shopping' },
-  { to: '/hop-thu', label: 'Family Inbox', icon: '📥', need: 'inbox', short: 'Inbox' },
-  { to: '/lich', label: 'Lịch', icon: '📅', need: 'calendar' },
-  { to: '/cong-viec', label: 'Công việc', icon: '✅', need: 'tasks' },
-  { to: '/suc-khoe', label: 'Sức khỏe', icon: '🩺', need: 'health' },
-  { to: '/giay-to', label: 'Giấy tờ', icon: '🪪', need: 'documents' },
-  { to: '/kho-bao-mat', label: 'Family Vault', icon: '🔐', need: 'vault' },
-  { to: '/nha-cua', label: 'Nhà cửa & tài sản', icon: '🏠', need: 'home' },
-  { to: '/so-tay', label: 'Thực đơn & sổ tay', icon: '🍲', need: 'notebook' },
-  { to: '/album', label: 'Album & kỷ niệm', icon: '🖼️', need: 'album', short: 'Album' },
-  { to: '/hanh-trinh-cua-be', label: 'Hành trình của bé', icon: '👶', need: 'baby' },
-  { to: '/cay-gia-dinh', label: 'Cây gia đình', icon: '🌳', need: 'family_tree' },
-  { to: '/hop-thoi-gian', label: 'Hộp thời gian', icon: '⏳', need: 'time_capsule' },
-  { to: '/tro-ly', label: 'Trợ lý AI', icon: '✨', need: 'assistant' },
-  { to: '/thong-bao', label: 'Thông báo', icon: '🔔', mobile: true },
-  { to: '/tai-khoan-gia-dinh', label: 'Tài khoản & vai trò', icon: '🔑' },
-  { to: '/thung-rac', label: 'Thùng rác', icon: '🗑️' },
-  { to: '/nhat-ky', label: 'Nhật ký hoạt động', icon: '📜' },
-  { to: '/sao-luu', label: 'Sao lưu & xuất dữ liệu', icon: '💾' },
-  { to: '/bao-mat', label: 'Bảo mật', icon: '🛡️' },
-  { to: '/cai-dat', label: 'Cài đặt', icon: '⚙️', admin: true },
+  { to: '/', label: 'Tổng quan', icon: '🏠', mobile: true, group: 'Hằng ngày' },
+  { to: '/hop-thu', label: 'Family Inbox', icon: '📥', need: 'inbox', short: 'Inbox', group: 'Hằng ngày' },
+  { to: '/lich', label: 'Lịch', icon: '📅', need: 'calendar', group: 'Hằng ngày' },
+  { to: '/cong-viec', label: 'Công việc', icon: '✅', need: 'tasks', group: 'Hằng ngày' },
+  { to: '/thong-bao', label: 'Thông báo', icon: '🔔', mobile: true, group: 'Hằng ngày' },
+  { to: '/tro-ly', label: 'Trợ lý AI', icon: '✨', need: 'assistant', group: 'Hằng ngày' },
+  { to: '/tai-chinh', label: 'Tài chính', icon: '💰', mobile: true, need: 'finance', group: 'Tiền bạc' },
+  { to: '/hoa-don', label: 'Hóa đơn', icon: '🧾', need: 'finance', group: 'Tiền bạc' },
+  { to: '/mua-sam', label: 'Mua sắm', icon: '🛒', mobile: true, need: 'shopping', group: 'Tiền bạc' },
+  { to: '/thanh-vien', label: 'Hồ sơ thành viên', icon: '👨‍👩‍👧', mobile: true, short: 'Thành viên', group: 'Gia đình' },
+  { to: '/cay-gia-dinh', label: 'Cây gia đình', icon: '🌳', need: 'family_tree', group: 'Gia đình' },
+  { to: '/suc-khoe', label: 'Sức khỏe', icon: '🩺', need: 'health', group: 'Gia đình' },
+  { to: '/giay-to', label: 'Giấy tờ', icon: '🪪', need: 'documents', group: 'Gia đình' },
+  { to: '/kho-bao-mat', label: 'Family Vault', icon: '🔐', need: 'vault', group: 'Gia đình' },
+  { to: '/nha-cua', label: 'Nhà cửa & tài sản', icon: '🏡', need: 'home', group: 'Gia đình' },
+  { to: '/so-tay', label: 'Thực đơn & sổ tay', icon: '🍲', need: 'notebook', group: 'Gia đình' },
+  { to: '/album', label: 'Album & kỷ niệm', icon: '🖼️', need: 'album', short: 'Album', group: 'Kỷ niệm' },
+  { to: '/hanh-trinh-cua-be', label: 'Hành trình của bé', icon: '👶', need: 'baby', group: 'Kỷ niệm' },
+  { to: '/hop-thoi-gian', label: 'Hộp thời gian', icon: '⏳', need: 'time_capsule', group: 'Kỷ niệm' },
+  { to: '/tai-khoan-gia-dinh', label: 'Tài khoản & vai trò', icon: '🔑', group: 'Hệ thống' },
+  { to: '/phan-quyen', label: 'Phân quyền', icon: '🧩', admin: true, group: 'Hệ thống' },
+  { to: '/thung-rac', label: 'Thùng rác', icon: '🗑️', group: 'Hệ thống' },
+  { to: '/nhat-ky', label: 'Nhật ký hoạt động', icon: '📜', group: 'Hệ thống' },
+  { to: '/sao-luu', label: 'Sao lưu & xuất dữ liệu', icon: '💾', group: 'Hệ thống' },
+  { to: '/tinh-trang', label: 'Tình trạng hệ thống', icon: '🩻', admin: true, group: 'Hệ thống' },
+  { to: '/bao-mat', label: 'Bảo mật', icon: '🛡️', group: 'Hệ thống' },
+  { to: '/cai-dat', label: 'Cài đặt', icon: '⚙️', admin: true, group: 'Hệ thống' },
 ];
+const GROUPS = ['Hằng ngày', 'Tiền bạc', 'Gia đình', 'Kỷ niệm', 'Hệ thống'];
 
 type Perms = ReturnType<typeof usePerms>;
 export function navAllowed(n: NavItem, perms: Perms) {
@@ -123,17 +126,21 @@ export function Layout({ children }: { children: ReactNode }) {
       {!online && <div className="offline-banner">Đang mất mạng — dữ liệu sẽ không lưu được cho đến khi có mạng lại.</div>}
       <header className="topbar">
         <div className="brand"><img src="/icon.svg" alt="" />Nhà Mình</div>
-        <Link to="/menu" className="btn ghost small" aria-label="Menu">☰</Link>
+        <span className="row" style={{ gap: 4 }}><Link to="/tim-kiem" className="btn ghost small" aria-label="Tìm kiếm">🔍</Link><Link to="/menu" className="btn ghost small" aria-label="Menu">☰</Link></span>
       </header>
       <div className="shell">
         <nav className="sidebar" aria-label="Điều hướng chính">
           <div className="brand"><img src="/icon.svg" alt="" /><div>{me?.membership?.family_name ?? 'Nhà Mình'}<small>NHÀ MÌNH · FAMILY HUB</small></div></div>
-          {items.map((n) => (
-            <Link key={n.to} to={n.to} className={`nav-link ${isActive(n.to) ? 'active' : ''}`}>
-              <span className="ico" aria-hidden>{n.icon}</span>{n.label}
-              {n.to === '/thong-bao' && unread > 0 && <span className="nav-badge">{unread}</span>}
-            </Link>
-          ))}
+          <Link to="/tim-kiem" className={`nav-link search-link ${isActive('/tim-kiem') ? 'active' : ''}`}><span className="ico" aria-hidden>🔍</span>Tìm kiếm…</Link>
+          {GROUPS.map((g) => {
+            const list = items.filter((n) => n.group === g);
+            if (!list.length) return null;
+            return <div key={g} className="nav-group"><div className="nav-group-title">{g}</div>{list.map((n) => (
+              <Link key={n.to} to={n.to} className={`nav-link ${isActive(n.to) ? 'active' : ''}`}>
+                <span className="ico" aria-hidden>{n.icon}</span>{n.label}
+                {n.to === '/thong-bao' && unread > 0 && <span className="nav-badge">{unread}</span>}
+              </Link>))}</div>;
+          })}
           <div className="spacer" />
           <div className="nav-sep" />
           <div className="faint" style={{ padding: '0 10px' }}>
@@ -164,13 +171,14 @@ export function MenuPage() {
   return (
     <div className="stack">
       <h1>Menu</h1>
-      <div className="card">
-        <ul className="list">
-          {NAV.filter((n) => navAllowed(n, perms)).map((n) => (
-            <li key={n.to}><Link to={n.to} className="grow row" style={{ color: 'inherit' }}><span aria-hidden>{n.icon}</span>{n.label}</Link></li>
-          ))}
-        </ul>
-      </div>
+      <Link to="/tim-kiem" className="card row" style={{ color: 'inherit' }}>🔍 Tìm trong cả nhà…</Link>
+      {GROUPS.map((g) => {
+        const list = NAV.filter((n) => n.group === g && navAllowed(n, perms));
+        if (!list.length) return null;
+        return <div key={g} className="card"><div className="nav-group-title">{g}</div><ul className="list menu-grid">
+          {list.map((n) => <li key={n.to}><Link to={n.to} className="grow row" style={{ color: 'inherit' }}><span aria-hidden>{n.icon}</span>{n.label}</Link></li>)}
+        </ul></div>;
+      })}
       <div className="card row">
         <div className="grow"><b>{me?.membership?.display_name}</b><div className="faint">{me?.email}</div></div>
         <button className="btn secondary" onClick={signOut}>Đăng xuất</button>

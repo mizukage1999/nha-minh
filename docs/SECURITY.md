@@ -91,7 +91,17 @@ Tổng Giai đoạn 4: **285 kiểm thử database** + 38 kiểm thử đơn v�
 | Inbox | Không đọc tin nhắn Zalo / Messenger / email riêng. Chỉ nhận thứ người dùng tự gõ, nói, chọn tệp hoặc **chủ động bấm Chia sẻ**; nội dung chia sẻ chỉ cất tạm trên máy tới khi bấm Thêm | có |
 | Giọng nói | Web Speech API của trình duyệt — trên Chrome, âm thanh do Google chuyển thành chữ (ghi rõ trên giao diện) | — |
 
-Tổng: **317 kiểm thử database** + 46 kiểm thử đơn vị + 6 kiểm thử bộ chuyển AI.
+Tổng Giai đoạn 5: **317 kiểm thử database** + 46 kiểm thử đơn vị + 6 kiểm thử bộ chuyển AI.
+
+## Thêm ở Giai đoạn 6
+
+| Lớp | Cách làm | Kiểm thử |
+| --- | --- | --- |
+| Phân quyền chỉnh tay | Chỉ chủ hệ thống + 2 lớp; không đổi quyền owner/admin; không cấp AI cho trẻ em/khách; không cấp xóa/chia sẻ cho khách; mỗi thay đổi ghi nhật ký **và** báo mọi quản trị viên | `tests/db/18_polish.sql` |
+| Tìm kiếm | Chạy với quyền người tìm (RLS) — không lộ mục riêng tư, không tìm theo số giấy tờ / dữ liệu mã hóa / Family Vault | có |
+| Tình trạng hệ thống | Chỉ quản trị; cảnh báo khi quản trị chưa 2 lớp, chưa có quản trị dự phòng, sao lưu chưa khôi phục thử > 36 giờ, nhật ký bị sửa | có |
+
+Tổng cuối: **339 kiểm thử database** · 46 kiểm thử đơn vị · 6 kiểm thử bộ chuyển AI · chạy thử trong Chrome toàn bộ 30+ trang × 2 cỡ màn hình.
 
 ## Chưa có (đã lên lịch)
 
