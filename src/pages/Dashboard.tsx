@@ -4,7 +4,7 @@ import { fmtDate, fmtDateTime, relativeDays, todayVN } from '../lib/format';
 import { Link } from '../lib/router';
 import { core, people } from '../lib/supabase';
 import type { BackupRow, NotificationRow, UpcomingEvent } from '../lib/types';
-import { Badge, Empty, ErrorBox, Loading, PageHead, useLoad } from '../ui/kit';
+import { Badge, Empty, ErrorBox, Loading, useLoad } from '../ui/kit';
 import { DashboardFinance } from './DashboardFinance';
 import { DashboardMemories } from './DashboardMemories';
 import { DashboardToday } from './DashboardToday';
@@ -38,7 +38,16 @@ export function Dashboard() {
 
   return (
     <div>
-      <PageHead title={`${greeting()}, ${me?.membership?.display_name ?? ''}`} sub={`Hôm nay ${fmtDate(todayVN())}`} />
+      <section className="hero">
+        <div><h1>{greeting()}, {me?.membership?.display_name ?? ''} 👋</h1><p>Hôm nay {fmtDate(todayVN())} · chúc cả nhà một ngày vui</p></div>
+        <svg className="hero-art" viewBox="0 0 120 84" aria-hidden>
+          <circle cx="96" cy="20" r="12" fill="#FFD36E" /><circle cx="96" cy="20" r="18" fill="#FFD36E" opacity=".25" />
+          <path d="M0 74 Q30 58 60 70 T120 66 V84 H0Z" fill="var(--g2)" opacity=".55" />
+          <rect x="30" y="38" width="44" height="34" rx="3" fill="#FFF8EE" stroke="var(--brown)" strokeWidth="2" />
+          <path d="M24 42 L52 18 L80 42" fill="none" stroke="var(--brown)" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+          <rect x="46" y="52" width="12" height="20" rx="2" fill="var(--accent)" /><rect x="35" y="45" width="8" height="8" rx="1.5" fill="#FFD36E" /><rect x="61" y="45" width="8" height="8" rx="1.5" fill="#FFD36E" />
+        </svg>
+      </section>
       {perms.role && ['owner', 'admin'].includes(perms.role) && !perms.aal2 && (
         <div className="alert warn" style={{ marginBottom: 14 }}>Phiên này chưa xác thực 2 lớp nên đang ở quyền thường.</div>
       )}

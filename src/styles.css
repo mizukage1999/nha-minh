@@ -2,28 +2,55 @@
    NHÀ MÌNH – hệ thiết kế: kem, be, nâu ấm. CSS thuần, không phụ thuộc thư viện.
    ===================================================================== */
 :root {
-  --cream: #F6EFE4;
-  --cream-2: #EFE4D3;
-  --paper: #FFFCF7;
-  --sand: #E3D3BC;
-  --line: #E2D5C2;
-  --brown: #8B5E3C;
-  --brown-dark: #5E3B22;
-  --brown-soft: #B58A63;
-  --ink: #3A2A1E;
-  --ink-2: #6E5A49;
-  --ink-3: #9A8571;
-  --green: #4F7A4A;
-  --green-bg: #E6EFDF;
-  --amber: #A86A12;
-  --amber-bg: #FBEBCB;
-  --red: #A63D2F;
-  --red-bg: #F8E1DC;
-  --radius: 14px;
-  --radius-sm: 10px;
-  --shadow: 0 1px 2px rgba(94, 59, 34, .06), 0 4px 16px rgba(94, 59, 34, .06);
+  /* Bảng màu "Kem sáng" (mặc định): nền sáng hơn, nâu caramel ấm, điểm nhấn san hô + xanh lá tươi */
+  --cream: #FBF6EE;
+  --cream-2: #F5EBDD;
+  --paper: #FFFFFF;
+  --sand: #EBDDC8;
+  --line: #EFE3D2;
+  --brown: #B06A36;
+  --brown-dark: #7A4423;
+  --brown-soft: #D9A06E;
+  --accent: #E9825A;
+  --accent-bg: #FDEBE2;
+  --ink: #3B2A1D;
+  --ink-2: #6F5847;
+  --ink-3: #9C8672;
+  --green: #3F8F4E;
+  --green-bg: #E3F3DF;
+  --amber: #B97A0F;
+  --amber-bg: #FFF1CF;
+  --red: #C2463A;
+  --red-bg: #FDE4DF;
+  --g1: #E9825A; --g1-bg: #FDEBE2;   /* Hằng ngày */
+  --g2: #3F8F4E; --g2-bg: #E3F3DF;   /* Tiền bạc */
+  --g3: #B06A36; --g3-bg: #F8E6D4;   /* Gia đình */
+  --g4: #C9578B; --g4-bg: #FBE4EF;   /* Kỷ niệm */
+  --g5: #5F7FA8; --g5-bg: #E4ECF6;   /* Hệ thống */
+  --hero: linear-gradient(120deg, #FFE9D6 0%, #FFF4E3 45%, #EAF5E1 100%);
+  --radius: 16px;
+  --radius-sm: 11px;
+  --shadow: 0 1px 2px rgba(122, 68, 35, .05), 0 6px 20px rgba(176, 106, 54, .08);
   --font: "Be Vietnam Pro", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
   color-scheme: light;
+}
+/* Bảng màu "Đào": hồng đào ấm, vui */
+:root[data-palette="dao"] {
+  --cream: #FFF6F1; --cream-2: #FCE9DF; --sand: #F5D6C6; --line: #F6E1D6;
+  --brown: #C8643F; --brown-dark: #8A3F22; --brown-soft: #EBA285; --accent: #E0679A; --accent-bg: #FCE6F0;
+  --hero: linear-gradient(120deg, #FFE1D3 0%, #FFF0E8 50%, #FDE3EE 100%);
+}
+/* Bảng màu "Lá non": kem + xanh lá tươi mát */
+:root[data-palette="la"] {
+  --cream: #F8F8F0; --cream-2: #ECF2E2; --sand: #D9E4C6; --line: #E5ECD8;
+  --brown: #4E8A45; --brown-dark: #2F5E2B; --brown-soft: #9CC48F; --accent: #E2A13B; --accent-bg: #FFF2D8;
+  --hero: linear-gradient(120deg, #E1F2D8 0%, #F6F8EA 50%, #FFF1D6 100%);
+}
+/* Bảng màu "Nâu trầm": bảng màu cũ, cho ai thích yên tĩnh */
+:root[data-palette="tram"] {
+  --cream: #F6EFE4; --cream-2: #EFE4D3; --paper: #FFFCF7; --sand: #E3D3BC; --line: #E2D5C2;
+  --brown: #8B5E3C; --brown-dark: #5E3B22; --brown-soft: #B58A63; --accent: #B58A63; --accent-bg: #F3E7D7;
+  --hero: linear-gradient(120deg, #F1E6D6, #F8F1E7);
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
@@ -314,3 +341,36 @@ code { background: var(--cream-2); padding: 1px 5px; border-radius: 5px; font-si
 .matrix th:first-child, .matrix td:first-child { text-align: left; position: sticky; left: 0; background: var(--paper); }
 .health-ok { color: var(--green); } .health-warn { color: var(--amber); } .health-bad { color: var(--red); }
 @media (max-width: 600px) { .menu-grid { grid-template-columns: 1fr; } }
+
+/* ---------- Giao diện tươi sáng hơn ---------- */
+.sidebar { background: linear-gradient(180deg, var(--paper) 0%, var(--cream) 100%); }
+.nav-link { transition: background .15s, transform .15s; }
+.nav-link .ico { width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center; border-radius: 9px; background: var(--gbg, var(--cream-2)); font-size: 1rem; flex-shrink: 0; }
+.nav-link:hover { background: var(--cream-2); transform: translateX(2px); }
+.nav-link.active { background: linear-gradient(120deg, var(--brown) 0%, var(--brown-soft) 100%); color: #fff; box-shadow: 0 4px 12px rgba(176, 106, 54, .25); }
+.nav-link.active .ico { background: rgba(255, 255, 255, .25); }
+.nav-group[data-g="0"] { --gbg: var(--g1-bg); } .nav-group[data-g="1"] { --gbg: var(--g2-bg); } .nav-group[data-g="2"] { --gbg: var(--g3-bg); }
+.nav-group[data-g="3"] { --gbg: var(--g4-bg); } .nav-group[data-g="4"] { --gbg: var(--g5-bg); }
+.nav-group[data-g="0"] .nav-group-title { color: var(--g1); } .nav-group[data-g="1"] .nav-group-title { color: var(--g2); } .nav-group[data-g="2"] .nav-group-title { color: var(--g3); }
+.nav-group[data-g="3"] .nav-group-title { color: var(--g4); } .nav-group[data-g="4"] .nav-group-title { color: var(--g5); }
+.btn { background: linear-gradient(135deg, var(--brown) 0%, var(--brown-soft) 140%); box-shadow: 0 2px 8px rgba(176, 106, 54, .22); }
+.btn:hover { background: var(--brown-dark); }
+.btn.secondary, .btn.ghost { box-shadow: none; }
+.btn.secondary { background: var(--paper); }
+.btn.danger { background: var(--red); }
+.card { border-color: var(--line); }
+.hero { background: var(--hero); border-radius: calc(var(--radius) + 4px); padding: 22px 24px; margin-bottom: 18px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.hero h1 { font-size: clamp(1.4rem, 3vw, 1.9rem); margin: 0; }
+.hero p { margin: 4px 0 0; color: var(--ink-2); }
+.hero-art { width: 120px; height: 84px; flex-shrink: 0; }
+.tabs button.active, .tabs [aria-selected="true"] { color: var(--brown); border-bottom-color: var(--accent) !important; }
+.chip.on { background: var(--accent-bg); border-color: var(--accent); color: var(--brown-dark); }
+.list-date { color: var(--accent); }
+.nav-badge { background: var(--accent); }
+.bottom-nav a.active { color: var(--brown); background: var(--accent-bg); }
+.palette-pick { display: flex; gap: 10px; flex-wrap: wrap; }
+.palette-pick button { border: 2px solid var(--line); background: var(--paper); border-radius: 14px; padding: 8px 12px 10px; cursor: pointer; font: inherit; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; min-width: 120px; }
+.palette-pick button.on { border-color: var(--brown); box-shadow: 0 0 0 3px var(--accent-bg); }
+.palette-pick .sw { display: flex; gap: 4px; } .palette-pick .sw i { width: 22px; height: 22px; border-radius: 50%; display: block; border: 1px solid rgba(0,0,0,.06); }
+@media (max-width: 600px) { .hero { padding: 16px 16px; flex-wrap: nowrap; align-items: flex-start; } .hero h1 { font-size: 1.3rem; } .hero-art { width: 70px; height: 50px; } }
+@media (prefers-reduced-motion: reduce) { .nav-link { transition: none; } .nav-link:hover { transform: none; } }

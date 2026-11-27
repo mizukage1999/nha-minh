@@ -2,6 +2,6 @@
 window.history.replaceState(null, '', '/');
 const bar = document.createElement('div');
 bar.className = 'demo-bar';
-bar.innerHTML = '<b>Bản xem thử</b> · dữ liệu mẫu, thao tác chỉ giữ trong trang này (tải lại là về ban đầu). Thông báo đẩy, micro, tải file về bị khung xem chặn — trên web thật thì chạy.';
+bar.innerHTML = '<b>Bản xem thử</b> · dữ liệu mẫu, tải lại là về ban đầu';
 document.body.prepend(bar);
 import('../../src/main');

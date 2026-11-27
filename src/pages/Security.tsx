@@ -6,6 +6,7 @@ import { fmtDateTime } from '../lib/format';
 import { generateRecoveryCodes } from '../lib/security';
 import { core } from '../lib/supabase';
 import type { EmergencyRequest, OwnerTransfer, SessionRow } from '../lib/types';
+import { PalettePicker } from '../ui/PalettePicker';
 import { Badge, Confirm, ErrorBox, Loading, Modal, PageHead, useAction, useLoad, useToast } from '../ui/kit';
 import { SetPasswordForm } from './AuthPages';
 import { MfaEnroll, RecoveryCodesView } from './MfaPages';
@@ -30,7 +31,8 @@ export function SecurityPage() {
 
   return (
     <div>
-      <PageHead title="Bảo mật" sub={me?.email} />
+      <PageHead title="Bảo mật & cá nhân" sub={me?.email} />
+      <PalettePicker />
 
       {pending.data?.emergencies.map((e) => (
         <div key={e.id} className="alert error" style={{ marginBottom: 12 }}>

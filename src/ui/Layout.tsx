@@ -1,4 +1,5 @@
 // Khung ứng dụng: thanh bên (máy tính), thanh trên + thanh dưới (điện thoại), tự khóa, báo mất mạng.
+import { PalettePicker } from './PalettePicker';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useAuth, usePerms } from '../lib/auth';
 import { friendlyError } from '../lib/errors';
@@ -132,10 +133,10 @@ export function Layout({ children }: { children: ReactNode }) {
         <nav className="sidebar" aria-label="Điều hướng chính">
           <div className="brand"><img src="/icon.svg" alt="" /><div>{me?.membership?.family_name ?? 'Nhà Mình'}<small>NHÀ MÌNH · FAMILY HUB</small></div></div>
           <Link to="/tim-kiem" className={`nav-link search-link ${isActive('/tim-kiem') ? 'active' : ''}`}><span className="ico" aria-hidden>🔍</span>Tìm kiếm…</Link>
-          {GROUPS.map((g) => {
+          {GROUPS.map((g, gi) => {
             const list = items.filter((n) => n.group === g);
             if (!list.length) return null;
-            return <div key={g} className="nav-group"><div className="nav-group-title">{g}</div>{list.map((n) => (
+            return <div key={g} className="nav-group" data-g={gi}><div className="nav-group-title">{g}</div>{list.map((n) => (
               <Link key={n.to} to={n.to} className={`nav-link ${isActive(n.to) ? 'active' : ''}`}>
                 <span className="ico" aria-hidden>{n.icon}</span>{n.label}
                 {n.to === '/thong-bao' && unread > 0 && <span className="nav-badge">{unread}</span>}
@@ -172,15 +173,16 @@ export function MenuPage() {
     <div className="stack">
       <h1>Menu</h1>
       <Link to="/tim-kiem" className="card row" style={{ color: 'inherit' }}>🔍 Tìm trong cả nhà…</Link>
-      {GROUPS.map((g) => {
+      {GROUPS.map((g, gi) => {
         const list = NAV.filter((n) => n.group === g && navAllowed(n, perms));
         if (!list.length) return null;
-        return <div key={g} className="card"><div className="nav-group-title">{g}</div><ul className="list menu-grid">
+        return <div key={g} className="card nav-group" data-g={gi}><div className="nav-group-title">{g}</div><ul className="list menu-grid">
           {list.map((n) => <li key={n.to}><Link to={n.to} className="grow row" style={{ color: 'inherit' }}><span aria-hidden>{n.icon}</span>{n.label}</Link></li>)}
         </ul></div>;
       })}
       <div className="card row">
         <div className="grow"><b>{me?.membership?.display_name}</b><div className="faint">{me?.email}</div></div>
+        <PalettePicker />
         <button className="btn secondary" onClick={signOut}>Đăng xuất</button>
       </div>
     </div>
