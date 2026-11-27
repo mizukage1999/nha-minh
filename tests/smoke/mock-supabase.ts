@@ -15,7 +15,7 @@ const db: Record<string, any[]> = {
     { id: 'p4', family_id: FAM, owner_id: ME, visibility: 'private', user_id: null, full_name: 'Trần Văn Nam', nickname: 'Bố', avatar_file_id: null, birth_date: '1996-11-30', birth_date_lunar: false, gender: 'nam', hometown: 'Hà Nội', relation_label: 'Bố', side: 'nha_minh', is_deceased: false, death_date: null, sort_order: 0, is_protected: false, version: 1, created_at: iso(today), updated_at: iso(today), created_by: ME },
   ],
   'people.person_details': [{ id: 'p1', family_id: FAM, visibility: 'private', birth_time: '06:30:00', birth_place: 'BV Từ Dũ', phone: '0901234567', email: 'rose@example.com', address: 'Q.7, TP.HCM', occupation: 'Sales Admin', workplace: 'VNDC', hobbies: 'May vá, đọc sách', notes: null, custom: { size_ao: 'M' }, version: 2 }],
-  'people.relationships': [{ id: 'r1', family_id: FAM, person_a: 'p1', person_b: 'p2', kind: 'parent', label: null }],
+  'people.relationships': [{ id: 'r1', family_id: FAM, person_a: 'p1', person_b: 'p2', kind: 'parent', label: null }, { id: 'r2', family_id: FAM, person_a: 'p4', person_b: 'p2', kind: 'parent', label: null }, { id: 'r3', family_id: FAM, person_a: 'p1', person_b: 'p4', kind: 'spouse', label: null }, { id: 'r4', family_id: FAM, person_a: 'p3', person_b: 'p1', kind: 'parent', label: null }],
   'people.person_events': [
     { id: 'e1', family_id: FAM, person_id: 'p2', kind: 'birthday', title: 'Sinh nhật Bé Bin', is_lunar: false, solar_date: '2026-02-10', lunar_day: null, lunar_month: null, origin_year: 2026, remind_days_before: 3, auto_generated: true, note: null },
     { id: 'e2', family_id: FAM, person_id: 'p3', kind: 'death_anniversary', title: 'Giỗ bà ngoại', is_lunar: true, solar_date: null, lunar_day: 12, lunar_month: 10, origin_year: 2019, remind_days_before: 5, auto_generated: false, note: 'Làm mâm cơm ở quê' },
@@ -41,7 +41,7 @@ const db: Record<string, any[]> = {
   'core.retention_policies': [{ data_kind: 'person', label: 'Hồ sơ thành viên', trash_days: 90 }, { data_kind: 'version', label: 'Phiên bản cũ', trash_days: 30 }, { data_kind: 'activity', label: 'Nhật ký hoạt động', trash_days: 730 }],
   'core.modules': [['people', 1, 'Hồ sơ thành viên', 1, true], ['finance', 2, 'Tài chính gia đình', 2, false], ['album', 4, 'Album và kỷ niệm', 3, false], ['notifications', 10, 'Trung tâm thông báo', 1, true]]
     .map(([key, no, name, phase, enabled]) => ({ key, no, name, phase, enabled, version: enabled ? '1.0.0' : '0.0.0' })),
-  'core.owner_transfers': [], 'core.emergency_requests': [], 'core.files': [], 'core.notification_prefs': [], 'core.push_subscriptions': [],
+  'core.owner_transfers': [], 'core.emergency_requests': [], 'core.files': ['fo0','fo1','fo2','fo3','fo4','fo5','fp0','fp1','fp2','ft0','ft1','ft2','ft3','ft4','ft5'].map((id) => ({ id, object_path: `x/${id}`, original_name: `${id}.jpg`, mime_type: 'image/jpeg', parent_file: null })), 'core.notification_prefs': [], 'core.push_subscriptions': [],
   'finance.accounts': [
     { id: 'a1', family_id: FAM, owner_id: ME, visibility: 'family', name: 'Tiền mặt', kind: 'cash', opening_balance: 2000000, sort_order: 0, archived: false },
     { id: 'a2', family_id: FAM, owner_id: ME, visibility: 'family', name: 'Vietcombank', kind: 'bank', opening_balance: 25000000, sort_order: 1, archived: false },
@@ -67,6 +67,13 @@ const db: Record<string, any[]> = {
     { id: 'u1', family_id: FAM, owner_id: ME, visibility: 'family', kind: 'dien', name: 'Điện nhà', provider: 'EVN HCMC', customer_code: 'PE0400012345', usage_unit: 'kWh', due_day: 20, remind_days_before: 3, default_account_id: 'a2', archived: false },
     { id: 'u2', family_id: FAM, owner_id: ME, visibility: 'family', kind: 'internet', name: 'Internet FPT', provider: 'FPT', customer_code: null, usage_unit: null, due_day: 5, remind_days_before: 3, default_account_id: 'a2', archived: false },
   ],
+  'album.items': [0, 1, 2, 3, 4, 5].map((i) => ({ id: `ai${i}`, family_id: FAM, owner_id: ME, visibility: i === 5 ? 'private' : 'family', album_id: i < 3 ? 'al1' : null,
+    media_type: i === 2 ? 'video' : 'photo', file_id: `fo${i}`, preview_file_id: `fp${i}`, thumb_file_id: `ft${i}`, taken_at: new Date(today.getTime() - i * 20 * 864e5).toISOString(),
+    caption: i === 0 ? 'Bin bốc cây bút' : null, place: null, is_favorite: i === 1, duration_seconds: i === 2 ? 42 : null, created_at: iso(today) })),
+  'album.albums': [{ id: 'al1', family_id: FAM, owner_id: ME, visibility: 'family', title: 'Thôi nôi Bin', event_date: ymd(-40), is_protected: false }],
+  'album.item_people': [{ item_id: 'ai0', person_id: 'p2' }],
+  'baby.growth': [{ id: 'g1', person_id: 'p2', measured_on: ymd(-200), weight_kg: 3.2, height_cm: 50, head_cm: 34, note: 'Lúc sinh', owner_id: ME }, { id: 'g2', person_id: 'p2', measured_on: ymd(-100), weight_kg: 6.8, height_cm: 63, head_cm: null, note: null, owner_id: ME }, { id: 'g3', person_id: 'p2', measured_on: ymd(-5), weight_kg: 9.1, height_cm: 72.5, head_cm: 45, note: null, owner_id: ME }],
+  'time_capsule.entries': [{ id: 'te1', capsule_id: 'c1', author_id: ME, body: 'Bin ơi, hôm nay con tròn 9 tháng…', file_id: null, created_at: iso(today) }],
   'shopping.lists': [{ id: 'l1', family_id: FAM, owner_id: ME, visibility: 'family', name: 'Đi siêu thị cuối tuần', status: 'open', created_at: iso(today) }],
   'shopping.items': [
     { id: 'i1', family_id: FAM, list_id: 'l1', name: 'Sữa Meiji', quantity: 2, unit: 'hộp', expected_price: 900000, actual_price: null, for_baby: true, proposed_by: ME, assigned_to: 'u2', bought: false, bought_at: null, bought_by: null, transaction_id: null, note: 'Loại 800g', sort_order: 0 },
@@ -105,6 +112,22 @@ const rpcs: Record<string, (a: any) => any> = {
     { period_id: 'bp3', utility_id: 'u1', utility_name: 'Điện nhà', kind: 'dien', period_month: m(2), amount: 790000, usage: 281, due_date: ymd(-57), paid_on: ymd(-58), prev_amount: 760000, avg_prev3: null, change_pct: null, is_spike: false, status: 'paid' },
     { period_id: 'bp4', utility_id: 'u2', utility_name: 'Internet FPT', kind: 'internet', period_month: m(0), amount: 300000, usage: null, due_date: ymd(-2), paid_on: null, prev_amount: 300000, avg_prev3: 300000, change_pct: 0, is_spike: false, status: 'overdue' },
   ],
+  my_permissions: () => ['people', 'finance', 'bills', 'shopping', 'album', 'baby', 'family_tree', 'time_capsule', 'notifications']
+    .flatMap((m) => ['view', 'create', 'edit', 'delete', 'download', 'share'].map((a) => ({ module_key: m, action: a }))),
+  album_summary: () => [{ album_id: 'al1', title: 'Thôi nôi Bin', event_date: ymd(-40), visibility: 'family', owner_id: ME, item_count: 3, cover_thumb: 'ft0', first_at: iso(today), last_at: iso(today), is_protected: false }],
+  on_this_day: () => [{ item_id: 'ai3', years_ago: 1, taken_at: iso(today), thumb_file_id: 'ft3', caption: null, media_type: 'photo' }],
+  set_people: () => null,
+  timeline: () => [
+    { kind: 'milestone', record_id: 'm1', on_date: ymd(-3), title: 'Bước đi đầu tiên', body: 'Đi được 3 bước tới chỗ mẹ', thumb_file_id: 'ft0', sub_kind: 'di' },
+    { kind: 'diary', record_id: 'd1', on_date: ymd(-4), title: null, body: 'Hôm nay Bin gọi “mẹ”', thumb_file_id: null, sub_kind: 'vui' },
+    { kind: 'growth', record_id: 'g3', on_date: ymd(-5), title: null, body: '9.1 kg · 72.5 cm', thumb_file_id: null, sub_kind: null },
+    { kind: 'photo', record_id: 'ai0', on_date: ymd(-6), title: null, body: 'Bin bốc cây bút', thumb_file_id: 'ft0', sub_kind: 'photo' },
+  ],
+  tree_data: () => [{ persons: db['people.persons'], relationships: db['people.relationships'].map((r: any) => ({ id: r.id, a: r.person_a, b: r.person_b, kind: r.kind, label: r.label })) }],
+  list: () => [
+    { capsule_id: 'c1', title: 'Gửi Bin năm 18 tuổi', owner_id: ME, for_person_id: 'p2', recipients: [], open_on: '2044-02-10', sealed_at: null, entry_count: 2, my_entries: 1, is_open: false, can_read: false, days_left: 6280, is_protected: false },
+    { capsule_id: 'c2', title: 'Nhà mình 5 năm nữa', owner_id: 'u2', for_person_id: null, recipients: [], open_on: ymd(40), sealed_at: iso(today), entry_count: 4, my_entries: 1, is_open: false, can_read: false, days_left: 40, is_protected: true },
+  ],
   price_history: () => [{ bought_at: iso(today), quantity: 2, unit: 'hộp', actual_price: 880000, unit_price: 440000, list_name: 'Siêu thị' }, { bought_at: ymd(-30), quantity: 1, unit: 'hộp', actual_price: 465000, unit_price: 465000, list_name: 'Đi chợ' }],
 };
 
@@ -117,7 +140,7 @@ function query(table: string) {
     neq: (k: string, v: any) => { rows = rows.filter((r) => r[k] !== v); return b; },
     in: (k: string, vs: any[]) => { rows = rows.filter((r) => vs.includes(r[k])); return b; },
     is: (k: string, v: any) => { rows = rows.filter((r) => r[k] === v); return b; },
-    or: () => b, gte: () => b, lte: () => b, order: () => b, limit: () => b,
+    or: () => b, gte: () => b, lte: () => b, order: () => b, limit: () => b, range: () => b,
     insert: () => b, update: () => b,
     single: () => { single = true; return b; }, maybeSingle: () => { single = true; return b; },
     then: (res: any) => res({ data: head ? null : single ? rows[0] ?? null : rows, count: rows.length, error: null }),
@@ -145,7 +168,7 @@ export function createClient() {
       rpc: async (fn: string, a: any) => ({ data: rpcs[fn] ? rpcs[fn](a) : null, error: null }),
       from: (t: string) => query(`${s}.${t}`),
     }),
-    storage: { from: () => ({ createSignedUrl: async () => ({ data: null, error: null }), upload: async () => ({ error: null }), download: async () => ({ data: null }) }) },
+    storage: { from: () => ({ createSignedUrl: async () => ({ data: { signedUrl: '/icon.svg' }, error: null }), createSignedUrls: async (paths: string[]) => ({ data: paths.map((p) => ({ path: p, signedUrl: '/icon.svg' })), error: null }), upload: async () => ({ error: null }), download: async () => ({ data: null }) }) },
     functions: { invoke: async () => ({ data: { ok: true }, error: null }) },
   };
 }

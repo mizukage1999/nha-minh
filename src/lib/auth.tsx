@@ -10,6 +10,8 @@ interface AuthState {
   loading: boolean;
   session: Session | null;
   me: WhoAmI | null;
+  /** Quyền theo module của tôi: "album:view", "baby:create"... (chỉ để ẩn/hiện nút). */
+  grants: Set<string>;
   /** Mức xác thực hiện tại và mức cần đạt (có yếu tố 2 lớp → cần aal2). */
   aal: { current: string | null; next: string | null };
   refresh: () => Promise<void>;
@@ -21,6 +23,7 @@ const Ctx = createContext<AuthState>(null as unknown as AuthState);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [me, setMe] = useState<WhoAmI | null>(null);
+  const [grants, setGrants] = useState<Set<string>>(new Set());
   const [aal, setAal] = useState<{ current: string | null; next: string | null }>({ current: null, next: null });
   const [loading, setLoading] = useState(true);
 
@@ -34,6 +37,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     ]);
     setAal({ current: lvl?.currentLevel ?? null, next: lvl?.nextLevel ?? null });
     setMe(who as WhoAmI);
+    const fam = (who as WhoAmI).membership?.status === 'active' ? (who as WhoAmI).membership!.family_id : null;
+    if (fam) {
+      const rows = await core().rpc('my_permissions', { p_family: fam }).then((r) => (r.data ?? []) as { module_key: string; action: string }[], () => []);
+      setGrants(new Set(rows.map((r) => `${r.module_key}:${r.action}`)));
+    } else setGrants(new Set());
   }, []);
 
   useEffect(() => {
@@ -58,14 +66,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setMe(null); setSession(null);
   }, [me]);
 
-  return <Ctx.Provider value={{ loading, session, me, aal, refresh, signOut }}>{children}</Ctx.Provider>;
+  return <Ctx.Provider value={{ loading, session, me, grants, aal, refresh, signOut }}>{children}</Ctx.Provider>;
 }
 
 export const useAuth = () => useContext(Ctx);
 
 /** Tiện ích quyền cho giao diện. Đây CHỈ để ẩn/hiện nút — quyền thật do database kiểm tra. */
 export function usePerms() {
-  const { me } = useAuth();
+  const { me, grants } = useAuth();
   const role: Role | null = me?.membership?.status === 'active' ? me.membership.role : null;
   const aal2 = me?.aal === 'aal2';
   return {
@@ -77,6 +85,8 @@ export function usePerms() {
     canCreate: role !== null && ['owner', 'admin', 'backup_admin', 'adult'].includes(role),
     canFinance: (role === 'adult' || role === 'backup_admin') || ((role === 'owner' || role === 'admin') && aal2),
     canShopping: role !== null && role !== 'guest',
+    /** Có quyền `action` trên `module` không (theo vai trò + module đã bật). */
+    can: (module: string, action = 'view') => grants.has(`${module}:${action}`),
     canEmergency: (role === 'owner' || role === 'admin' || role === 'backup_admin') && aal2,
   };
 }

@@ -6,15 +6,18 @@ import { unwrap } from './errors';
 import { sha256Hex } from './security';
 
 export const BUCKET = 'family-files';
-const ACCEPT = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif', 'application/pdf'];
+export const ACCEPT = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif', 'application/pdf',
+  'video/mp4', 'video/quicktime', 'video/webm', 'audio/mpeg', 'audio/mp4', 'audio/webm', 'audio/ogg'];
 export const ACCEPT_IMAGES = 'image/jpeg,image/png,image/webp,image/heic,image/heif';
 
 interface Reserved { file_id: string; object_path: string; already_exists: boolean }
 
-async function uploadBlob(familyId: string, blob: Blob, name: string, kind: 'original' | 'thumb', parent: string | null,
+export async function uploadBlob(familyId: string, blob: Blob, name: string, kind: 'original' | 'thumb', parent: string | null,
   visibility: string): Promise<string> {
-  if (!ACCEPT.includes(blob.type)) throw new Error('Loại tệp chưa được hỗ trợ (chỉ ảnh JPG/PNG/WebP/HEIC hoặc PDF).');
-  if (blob.size > 50 * 1024 * 1024) throw new Error('Tệp lớn hơn 50 MB.');
+  const type = blob.type.split(';')[0];
+  if (!ACCEPT.includes(type)) throw new Error('Loại tệp chưa được hỗ trợ (ảnh JPG/PNG/WebP/HEIC, PDF, video MP4/MOV/WebM, ghi âm).');
+  if (blob.size > 50 * 1024 * 1024) throw new Error(`“${name}” lớn hơn 50 MB — giới hạn mỗi tệp của gói miễn phí.`);
+  if (type !== blob.type) blob = new Blob([blob], { type });
   const sha = await sha256Hex(await blob.arrayBuffer());
   const rows = await unwrap(core().rpc('request_upload', {
     p_family: familyId, p_name: name, p_mime: blob.type, p_size: blob.size, p_sha256: sha,
@@ -75,6 +78,28 @@ export async function fileUrl(fileId: string, download = false): Promise<string 
   if (error || !data) return null;
   urlCache.set(key, { url: data.signedUrl, exp: Date.now() + 50 * 60 * 1000 });
   return data.signedUrl;
+}
+
+/** Ký nhiều đường dẫn xem tạm một lần (cho lưới ảnh). Trả về map fileId → url. */
+export async function fileUrls(ids: (string | null | undefined)[]): Promise<Record<string, string>> {
+  const out: Record<string, string> = {};
+  const need = [...new Set(ids.filter((x): x is string => !!x))].filter((id) => {
+    const hit = urlCache.get(`${id}:false`);
+    if (hit && hit.exp > Date.now()) { out[id] = hit.url; return false; }
+    return true;
+  });
+  for (let i = 0; i < need.length; i += 100) {
+    const chunk = need.slice(i, i + 100);
+    const { data: rows } = await core().from('files').select('id, object_path').in('id', chunk);
+    const paths = (rows ?? []) as { id: string; object_path: string }[];
+    if (!paths.length) continue;
+    const { data } = await supabase.storage.from(BUCKET).createSignedUrls(paths.map((p) => p.object_path), 3600);
+    (data ?? []).forEach((d: { signedUrl: string | null; path: string | null }) => {
+      const f = paths.find((p) => p.object_path === d.path);
+      if (f && d.signedUrl) { out[f.id] = d.signedUrl; urlCache.set(`${f.id}:false`, { url: d.signedUrl, exp: Date.now() + 50 * 60 * 1000 }); }
+    });
+  }
+  return out;
 }
 
 /** Tải bản gốc của một ảnh xem trước (nếu có). */

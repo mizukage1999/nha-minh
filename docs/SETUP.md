@@ -43,7 +43,7 @@ Sau khi đẩy lên, vào tab **Actions** của kho `nha-minh`: workflow **Kiể
 
 ## Bước 4 — Tạo database
 
-Mở **SQL Editor**, chạy lần lượt **7 tệp** trong `supabase/migrations/` theo đúng thứ tự tên (0100 → 0200 → 0300 → 0400 → 0500 → 0600 → 0700): mở tệp, sao chép toàn bộ, dán, bấm **Run**. Mỗi tệp phải báo *Success*.
+Mở **SQL Editor**, chạy lần lượt **mọi tệp** trong `supabase/migrations/` theo đúng thứ tự tên (0100 → 0200 → … → tệp mới nhất): mở tệp, sao chép toàn bộ, dán, bấm **Run**. Mỗi tệp phải báo *Success*.
 
 Sau đó chạy câu lệnh khai báo chủ hệ thống (thay email của bạn):
 
@@ -157,7 +157,19 @@ Hai giá trị nằm trong Vault (mã hóa), không nằm trong mã nguồn. Job
 
 ## Bước 12 — Kiểm tra cổng Giai đoạn 2
 
-Làm theo [GIAI-DOAN-2.md](GIAI-DOAN-2.md#danh-sach-kiem-tra-cong). Xong thì báo Claude để duyệt sang Giai đoạn 3.
+Làm theo [GIAI-DOAN-2.md](GIAI-DOAN-2.md#danh-sach-kiem-tra-cong).
+
+## Bước 13 — Giai đoạn 3: Album, Hành trình của bé, Cây gia đình, Hộp thời gian
+
+1. Chạy migration `…0800_memories.sql` qua Actions → **Nâng cấp database** (tự sao lưu + khôi phục thử trước).
+2. Supabase → **Project Settings → Data API → Exposed schemas** → thêm `album`, `baby`, `time_capsule` → Save.
+3. Không cần secret mới. Video & ghi âm dùng chung kho tệp `family-files` (migration đã cho phép loại tệp mới).
+
+**Dung lượng:** gói Free có 1 GB tệp (ứng dụng đặt hạn mức 900 MB). Ảnh điện thoại ~3–5 MB/tấm → khoảng 200 ảnh gốc. Khi gần đầy, trang **Cài đặt** hiện mức dùng; xem phương án mở rộng ở [GIAI-DOAN-3.md](GIAI-DOAN-3.md#dung-luong). **Không có gì tự nâng cấp gói trả phí.**
+
+## Bước 14 — Kiểm tra cổng Giai đoạn 3
+
+Làm theo [GIAI-DOAN-3.md](GIAI-DOAN-3.md#danh-sach-kiem-tra-cong).
 
 ---
 

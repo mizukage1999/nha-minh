@@ -91,6 +91,24 @@ Hàm: `mark_bought` (đánh dấu đã mua nhiều món + ghi **một** khoản 
 | `notification_deliveries` | Lịch sử gửi từng thiết bị (thành công / lỗi) |
 | `trash_children` | Quan hệ xóa kèm (xóa tài khoản → xóa kèm giao dịch…), khôi phục cùng nhóm |
 
+## Giai đoạn 3 — Kỷ niệm
+
+| Schema.bảng | Vai trò |
+| --- | --- |
+| `album.albums` | Album theo dịp (thôi nôi, Tết, du lịch…), ảnh bìa, mức hiển thị riêng |
+| `album.items` | Một ảnh/video: `file_id` = **bản gốc** (trigger chặn thay đè), `preview_file_id` 1600px / ảnh bìa video, `thumb_file_id` 400px, ngày chụp (đọc EXIF), chú thích, nơi chụp, yêu thích |
+| `album.item_people` | Ai có trong ảnh (gắn với `people.persons`) |
+| `baby.milestones` | Cột mốc của bé (biết cười, lẫy, bước đi, mọc răng…), gắn được một ảnh trong album |
+| `baby.growth` | Cân nặng / chiều cao / vòng đầu — chỉ ghi và vẽ biểu đồ, **không đánh giá, không chẩn đoán** |
+| `baby.diary` | Nhật ký hằng ngày, tâm trạng |
+| `time_capsule.capsules` | Hộp thời gian: ngày mở, người nhận, thời điểm niêm phong |
+| `time_capsule.entries` | Thư / ghi âm / ảnh trong hộp. Đọc được chỉ khi: chưa niêm phong và là thư của mình, **hoặc** đã niêm phong + tới ngày mở + là người nhận |
+| `core.file_access_rules`, `core.file_lock_rules` | Điểm mở rộng quyền đọc tệp: hộp thời gian đã mở → người nhận đọc được tệp riêng tư; đã niêm phong → khóa cả người tải lên |
+
+Cây gia đình (Module 16) dùng `people.persons` + `people.relationships`; thêm trigger **chặn vòng lặp** cha–con và hàm `people.tree_data()`.
+
+Hàm: `core.my_permissions`, `album.album_summary`, `album.on_this_day`, `album.set_people`, `baby.timeline`, `time_capsule.list`, `time_capsule.seal`, `time_capsule.queue_openings` (cron 08:00).
+
 ## Hàm chính (gọi từ giao diện)
 
 | Hàm | Việc |
@@ -119,6 +137,7 @@ Hàm **chỉ máy chủ** gọi được (giao diện bị chặn): `create_invi
 | 07:00 hằng ngày | `people.queue_event_reminders()` — thông báo sinh nhật/giỗ/kỷ niệm, theo quyền xem của từng người |
 | 07:05 hằng ngày | `finance.process_recurring()` — nhắc khoản định kỳ đến hạn (chỉ nhắc, không tự ghi tiền) |
 | 07:10 hằng ngày | `bills.queue_due_reminders()` — nhắc hóa đơn trước hạn 3 ngày, đúng hạn, quá hạn |
+| 08:00 hằng ngày | `time_capsule.queue_openings()` — báo người nhận khi hộp thời gian tới ngày mở |
 | Mỗi 5 phút | `nha-minh-send-push` — gọi Edge Function `send-push` gửi thông báo đẩy (tôn trọng giờ yên lặng) |
 | 02:30 hằng ngày (GitHub Actions) | Sao lưu + khôi phục thử + dọn tệp đã hết hạn |
 

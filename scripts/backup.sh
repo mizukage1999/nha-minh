@@ -2,7 +2,7 @@
 # =====================================================================
 # SAO LƯU ĐỘC LẬP — chạy trong GitHub Actions (.github/workflows/backup.yml)
 #  1. Dump toàn bộ database bằng Supabase CLI (roles + schema + data) để khôi phục toàn hệ thống.
-#  2. Dump riêng dữ liệu ứng dụng (core, people, finance, bills, shopping) + danh sách tài khoản, rồi KHÔI PHỤC THỬ vào một
+#  2. Dump riêng dữ liệu ứng dụng (các schema trong scripts/app-schemas.txt) + danh sách tài khoản, rồi KHÔI PHỤC THỬ vào một
 #     Postgres tạm và so khớp số dòng từng bảng. Không khớp = sao lưu THẤT BẠI.
 #  3. Tải toàn bộ tệp trong Supabase Storage (bucket family-files).
 #  4. Đóng gói, mã hóa bằng age (khóa công khai; khóa bí mật chỉ chủ hệ thống giữ, KHÔNG nằm trên GitHub).

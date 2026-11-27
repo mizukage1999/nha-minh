@@ -1,4 +1,8 @@
 // Điều hướng + kiểm tra trạng thái tài khoản trước khi vào ứng dụng.
+import { AlbumPage } from './pages/Album';
+import { BabyPage } from './pages/Baby';
+import { FamilyTreePage } from './pages/FamilyTree';
+import { TimeCapsulePage } from './pages/TimeCapsule';
 import { AuthProvider, useAuth } from './lib/auth';
 import { configError } from './lib/supabase';
 import { matchPath, Redirect, RouterProvider, useRouter } from './lib/router';
@@ -51,6 +55,10 @@ function Routes({ path }: { path: string }) {
     case '/tai-chinh': return <FinancePage />;
     case '/hoa-don': return <BillsPage />;
     case '/mua-sam': return <ShoppingPage />;
+    case '/album': return <AlbumPage />;
+    case '/hanh-trinh-cua-be': return <BabyPage />;
+    case '/cay-gia-dinh': return <FamilyTreePage />;
+    case '/hop-thoi-gian': return <TimeCapsulePage />;
     case '/tai-khoan-gia-dinh': return <FamilyAccountsPage />;
     case '/thung-rac': return <TrashPage />;
     case '/nhat-ky': return <ActivityLogPage />;

@@ -51,7 +51,19 @@ Kết quả Giai đoạn 1: **129 kiểm thử database đạt**, gồm kiểm t
 | Ghi khi mất mạng | Hàng đợi trên máy chỉ chứa giao dịch đang chờ gửi; mỗi giao dịch có mã riêng nên gửi lại không bị ghi trùng | có |
 | Thông báo đẩy | Chỉ gửi cho người **có quyền xem** bản ghi đó (kiểm tra lại quyền từng người trước khi xếp hàng); Edge Function `send-push` chỉ chạy khi có `CRON_SECRET` đúng (so sánh thời gian hằng); khóa riêng VAPID chỉ ở Supabase | có |
 
-Tổng: **179 kiểm thử database đạt**.
+Tổng Giai đoạn 2: **179 kiểm thử database đạt**.
+
+## Thêm ở Giai đoạn 3
+
+| Lớp | Cách làm | Kiểm thử |
+| --- | --- | --- |
+| Quyền kỷ niệm | Người lớn / quản trị dự phòng: đầy đủ. **Trẻ em**: xem album, cây gia đình; viết thư vào hộp thời gian; không tải ảnh, không xem nhật ký của bé. **Khách**: không thấy gì (mặc định riêng tư) | `tests/db/15_memories.sql` |
+| Bản gốc bất biến | Ảnh/video luôn trỏ tới tệp gốc; trigger chặn thay tệp gốc; bản xem chỉ là bản phụ | có |
+| Ảnh riêng tư | Mỗi ảnh, album, cột mốc, nhật ký có mức hiển thị; riêng tư thì quản trị cũng không thấy; tệp tải lên mang cùng mức hiển thị | có |
+| Hộp thời gian | Sau niêm phong: database **từ chối** đọc thư và tệp đính kèm với mọi tài khoản (kể cả người tạo, quản trị) cho tới ngày mở; không sửa ngày mở, không thêm thư; hộp tự được bảo vệ khỏi xóa nhầm | có |
+| Giới hạn trung thực | Người nắm quyền quản trị **máy chủ database** (khóa `service_role`, mật khẩu database) về kỹ thuật vẫn đọc được dữ liệu. Hộp thời gian là khóa theo quyền, không phải mã hóa đầu cuối | — |
+
+Tổng: **230 kiểm thử database đạt**.
 
 ## Chưa có (đã lên lịch)
 

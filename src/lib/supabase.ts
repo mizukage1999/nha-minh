@@ -16,3 +16,6 @@ export const people = () => supabase.schema('people');
 export const finance = () => supabase.schema('finance');
 export const bills = () => supabase.schema('bills');
 export const shopping = () => supabase.schema('shopping');
+export const album = () => supabase.schema('album');
+export const baby = () => supabase.schema('baby');
+export const timeCapsule = () => supabase.schema('time_capsule');

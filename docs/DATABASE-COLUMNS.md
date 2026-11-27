@@ -3,6 +3,139 @@
 _Tự sinh từ migration bằng scripts/gen-db-docs.sql. Không sửa tay._
 
 
+## album.albums
+
+| Cột | Kiểu | Bắt buộc | Mặc định |
+| --- | --- | --- | --- |
+| id | uuid | có | gen_random_uuid() |
+| family_id | uuid | có |  |
+| owner_id | uuid | có | auth.uid() |
+| visibility | text | có | 'family'::text |
+| title | text | có |  |
+| description | text |  |  |
+| event_date | date |  |  |
+| place | text |  |  |
+| cover_item_id | uuid |  |  |
+| is_protected | boolean | có | false |
+| version | integer | có | 1 |
+| created_by | uuid | có | auth.uid() |
+| created_at | timestamp with time zone | có | now() |
+| updated_by | uuid |  |  |
+| updated_at | timestamp with time zone | có | now() |
+| deleted_at | timestamp with time zone |  |  |
+| deleted_by | uuid |  |  |
+| delete_batch | uuid |  |  |
+
+## album.item_people
+
+| Cột | Kiểu | Bắt buộc | Mặc định |
+| --- | --- | --- | --- |
+| item_id | uuid | có |  |
+| person_id | uuid | có |  |
+| family_id | uuid | có |  |
+| created_by | uuid | có | auth.uid() |
+| created_at | timestamp with time zone | có | now() |
+
+## album.items
+
+| Cột | Kiểu | Bắt buộc | Mặc định |
+| --- | --- | --- | --- |
+| id | uuid | có | gen_random_uuid() |
+| family_id | uuid | có |  |
+| owner_id | uuid | có | auth.uid() |
+| visibility | text | có | 'family'::text |
+| album_id | uuid |  |  |
+| media_type | text | có |  |
+| file_id | uuid | có |  |
+| preview_file_id | uuid |  |  |
+| thumb_file_id | uuid |  |  |
+| taken_at | timestamp with time zone |  |  |
+| width | integer |  |  |
+| height | integer |  |  |
+| duration_seconds | numeric |  |  |
+| caption | text |  |  |
+| place | text |  |  |
+| is_favorite | boolean | có | false |
+| is_protected | boolean | có | false |
+| version | integer | có | 1 |
+| created_by | uuid | có | auth.uid() |
+| created_at | timestamp with time zone | có | now() |
+| updated_by | uuid |  |  |
+| updated_at | timestamp with time zone | có | now() |
+| deleted_at | timestamp with time zone |  |  |
+| deleted_by | uuid |  |  |
+| delete_batch | uuid |  |  |
+
+## baby.diary
+
+| Cột | Kiểu | Bắt buộc | Mặc định |
+| --- | --- | --- | --- |
+| id | uuid | có | gen_random_uuid() |
+| family_id | uuid | có |  |
+| owner_id | uuid | có | auth.uid() |
+| visibility | text | có | 'family'::text |
+| person_id | uuid | có |  |
+| entry_date | date | có | ((now() AT TIME ZONE 'Asia/Ho_Chi_Minh': |
+| body | text | có |  |
+| mood | text |  |  |
+| is_protected | boolean | có | false |
+| version | integer | có | 1 |
+| created_by | uuid | có | auth.uid() |
+| created_at | timestamp with time zone | có | now() |
+| updated_by | uuid |  |  |
+| updated_at | timestamp with time zone | có | now() |
+| deleted_at | timestamp with time zone |  |  |
+| deleted_by | uuid |  |  |
+| delete_batch | uuid |  |  |
+
+## baby.growth
+
+| Cột | Kiểu | Bắt buộc | Mặc định |
+| --- | --- | --- | --- |
+| id | uuid | có | gen_random_uuid() |
+| family_id | uuid | có |  |
+| owner_id | uuid | có | auth.uid() |
+| visibility | text | có | 'family'::text |
+| person_id | uuid | có |  |
+| measured_on | date | có |  |
+| weight_kg | numeric |  |  |
+| height_cm | numeric |  |  |
+| head_cm | numeric |  |  |
+| note | text |  |  |
+| is_protected | boolean | có | false |
+| version | integer | có | 1 |
+| created_by | uuid | có | auth.uid() |
+| created_at | timestamp with time zone | có | now() |
+| updated_by | uuid |  |  |
+| updated_at | timestamp with time zone | có | now() |
+| deleted_at | timestamp with time zone |  |  |
+| deleted_by | uuid |  |  |
+| delete_batch | uuid |  |  |
+
+## baby.milestones
+
+| Cột | Kiểu | Bắt buộc | Mặc định |
+| --- | --- | --- | --- |
+| id | uuid | có | gen_random_uuid() |
+| family_id | uuid | có |  |
+| owner_id | uuid | có | auth.uid() |
+| visibility | text | có | 'family'::text |
+| person_id | uuid | có |  |
+| kind | text | có |  |
+| title | text | có |  |
+| occurred_on | date | có |  |
+| note | text |  |  |
+| album_item_id | uuid |  |  |
+| is_protected | boolean | có | false |
+| version | integer | có | 1 |
+| created_by | uuid | có | auth.uid() |
+| created_at | timestamp with time zone | có | now() |
+| updated_by | uuid |  |  |
+| updated_at | timestamp with time zone | có | now() |
+| deleted_at | timestamp with time zone |  |  |
+| deleted_by | uuid |  |  |
+| delete_batch | uuid |  |  |
+
 ## bills.periods
 
 | Cột | Kiểu | Bắt buộc | Mặc định |
@@ -114,6 +247,13 @@ _Tự sinh từ migration bằng scripts/gen-db-docs.sql. Không sửa tay._
 | created_at | timestamp with time zone | có | now() |
 | updated_at | timestamp with time zone | có | now() |
 
+## core.file_access_rules
+
+| Cột | Kiểu | Bắt buộc | Mặc định |
+| --- | --- | --- | --- |
+| module_key | text | có |  |
+| check_function | text | có |  |
+
 ## core.file_links
 
 | Cột | Kiểu | Bắt buộc | Mặc định |
@@ -123,6 +263,13 @@ _Tự sinh từ migration bằng scripts/gen-db-docs.sql. Không sửa tay._
 | record_id | uuid | có |  |
 | role | text | có | 'attachment'::text |
 | created_at | timestamp with time zone | có | now() |
+
+## core.file_lock_rules
+
+| Cột | Kiểu | Bắt buộc | Mặc định |
+| --- | --- | --- | --- |
+| module_key | text | có |  |
+| check_function | text | có |  |
 
 ## core.files
 
@@ -766,6 +913,45 @@ _Tự sinh từ migration bằng scripts/gen-db-docs.sql. Không sửa tay._
 | created_by | uuid | có | auth.uid() |
 | created_at | timestamp with time zone | có | now() |
 | updated_by | uuid |  |  |
+| updated_at | timestamp with time zone | có | now() |
+| deleted_at | timestamp with time zone |  |  |
+| deleted_by | uuid |  |  |
+| delete_batch | uuid |  |  |
+
+## time_capsule.capsules
+
+| Cột | Kiểu | Bắt buộc | Mặc định |
+| --- | --- | --- | --- |
+| id | uuid | có | gen_random_uuid() |
+| family_id | uuid | có |  |
+| owner_id | uuid | có | auth.uid() |
+| title | text | có |  |
+| for_person_id | uuid |  |  |
+| recipients | ARRAY | có | '{}'::uuid[] |
+| open_on | date | có |  |
+| sealed_at | timestamp with time zone |  |  |
+| opened_notified | boolean | có | false |
+| is_protected | boolean | có | false |
+| version | integer | có | 1 |
+| created_by | uuid | có | auth.uid() |
+| created_at | timestamp with time zone | có | now() |
+| updated_by | uuid |  |  |
+| updated_at | timestamp with time zone | có | now() |
+| deleted_at | timestamp with time zone |  |  |
+| deleted_by | uuid |  |  |
+| delete_batch | uuid |  |  |
+
+## time_capsule.entries
+
+| Cột | Kiểu | Bắt buộc | Mặc định |
+| --- | --- | --- | --- |
+| id | uuid | có | gen_random_uuid() |
+| family_id | uuid | có |  |
+| capsule_id | uuid | có |  |
+| author_id | uuid | có | auth.uid() |
+| body | text |  |  |
+| file_id | uuid |  |  |
+| created_at | timestamp with time zone | có | now() |
 | updated_at | timestamp with time zone | có | now() |
 | deleted_at | timestamp with time zone |  |  |
 | deleted_by | uuid |  |  |

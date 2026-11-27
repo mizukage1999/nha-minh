@@ -5,7 +5,7 @@ import { unwrap } from '../lib/errors';
 import { fmtBytes, fmtDate, fmtDateTime } from '../lib/format';
 import { BUCKET } from '../lib/files';
 import { Link } from '../lib/router';
-import { bills, core, finance, people, shopping, supabase } from '../lib/supabase';
+import { album, baby, bills, core, finance, people, shopping, supabase, timeCapsule } from '../lib/supabase';
 import type { BackupRow, CustomField, Family, LogRow, MemberRow, ModuleRow, NotificationRow, RetentionPolicy, TrashRow } from '../lib/types';
 import { buildZip, type ZipEntry } from '../lib/zip';
 import { NotifySettings } from './NotifySettings';
@@ -14,7 +14,9 @@ import { Badge, Confirm, Empty, ErrorBox, Loading, Modal, PageHead, Spinner, use
 const TABLE_LABEL: Record<string, string> = { 'people.persons': 'Hồ sơ', 'people.relationships': 'Quan hệ', 'people.person_events': 'Ngày kỷ niệm', 'core.files': 'Tệp',
   'finance.transactions': 'Giao dịch', 'finance.accounts': 'Tài khoản', 'finance.budgets': 'Ngân sách', 'finance.recurring': 'Khoản định kỳ', 'finance.savings_goals': 'Mục tiêu tiết kiệm',
   'finance.goal_entries': 'Góp tiết kiệm', 'finance.debts': 'Khoản nợ', 'finance.debt_payments': 'Trả nợ', 'finance.assets': 'Tài sản',
-  'bills.utility_accounts': 'Khoản hóa đơn', 'bills.periods': 'Kỳ hóa đơn', 'shopping.lists': 'Danh sách mua sắm', 'shopping.items': 'Món cần mua' };
+  'bills.utility_accounts': 'Khoản hóa đơn', 'bills.periods': 'Kỳ hóa đơn', 'shopping.lists': 'Danh sách mua sắm', 'shopping.items': 'Món cần mua',
+  'album.albums': 'Album', 'album.items': 'Ảnh / video', 'baby.milestones': 'Cột mốc của bé', 'baby.growth': 'Số đo của bé', 'baby.diary': 'Nhật ký của bé',
+  'time_capsule.capsules': 'Hộp thời gian' };
 
 // =====================================================================
 export function TrashPage() {
@@ -164,6 +166,12 @@ export function BackupPage() {
         for (const t of ['utility_accounts', 'periods']) add(`hoa-don/${t}.json`, await unwrap(bills().from(t).select('*')));
       }
       if (perms.canShopping) for (const t of ['lists', 'items']) add(`mua-sam/${t}.json`, await unwrap(shopping().from(t).select('*')));
+      if (perms.can('album')) for (const t of ['albums', 'items', 'item_people']) add(`album/${t}.json`, await unwrap(album().from(t).select('*')));
+      if (perms.can('baby')) for (const t of ['milestones', 'growth', 'diary']) add(`hanh-trinh-cua-be/${t}.json`, await unwrap(baby().from(t).select('*')));
+      if (perms.can('time_capsule')) {   // chỉ thư người xuất được đọc (hộp đã niêm phong vẫn khóa)
+        add('hop-thoi-gian/capsules.json', await unwrap(timeCapsule().from('capsules').select('*')));
+        add('hop-thoi-gian/entries.json', await unwrap(timeCapsule().from('entries').select('*')));
+      }
       const files = (await unwrap(core().from('files').select('*').eq('status', 'ready'))) as { id: string; object_path: string; original_name: string; kind: string }[];
       add('tep/danh-sach-tep.json', files);
       let i = 0;
