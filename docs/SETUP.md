@@ -197,6 +197,21 @@ Khóa nằm trong Supabase Vault (mã hóa bởi khóa gốc của Supabase, **k
 
 Làm theo [GIAI-DOAN-4.md](GIAI-DOAN-4.md#danh-sach-kiem-tra-cong).
 
+## Bước 17 — Giai đoạn 5: Family Inbox + Trợ lý AI
+
+1. Chạy migration `…1000_inbox_ai.sql` qua Actions → **Nâng cấp database** (workflow cũng triển khai Edge Function `ai-assist`).
+2. Exposed schemas → thêm `inbox`, `ai` → Save.
+3. **Inbox dùng ngay, 0 đồng.** Trên điện thoại đã cài ứng dụng (bước 9), nút **Chia sẻ** của Zalo, Ảnh, Chrome… sẽ có **Nhà Mình** (Android Chrome; iPhone hiện chưa hỗ trợ chia sẻ vào ứng dụng web — dùng nút 📎 trong Inbox).
+4. **Trợ lý AI: KHÔNG cần làm gì nếu chưa muốn dùng — mặc định TẮT, không phát sinh chi phí.** Khi muốn bật:
+   - Tạo khóa API ở nhà cung cấp bạn chọn (OpenAI / Anthropic / Google Gemini) và **đặt giới hạn chi tiêu ngay trên trang của họ** (lớp bảo vệ thứ hai).
+   - Supabase → Edge Functions → Secrets: thêm **một** trong `AI_OPENAI_API_KEY`, `AI_ANTHROPIC_API_KEY`, `AI_GEMINI_API_KEY`.
+   - Trong ứng dụng: **Trợ lý AI → Cấu hình** (chỉ chủ hệ thống, đăng nhập 2 lớp): chọn nhà cung cấp, tên model, **giá đầu vào/đầu ra theo bảng giá hiện hành**, ngân sách tháng, mức tối đa mỗi lần, ai được dùng → bật.
+   - Đổi nhà cung cấp: thêm khóa mới vào Secrets, đổi lựa chọn trong Cấu hình. Không cần sửa mã.
+
+## Bước 18 — Kiểm tra cổng Giai đoạn 5
+
+Làm theo [GIAI-DOAN-5.md](GIAI-DOAN-5.md#danh-sach-kiem-tra-cong).
+
 ---
 
 ### Giới hạn gói miễn phí cần nhớ

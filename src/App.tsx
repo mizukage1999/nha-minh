@@ -1,5 +1,7 @@
 // Điều hướng + kiểm tra trạng thái tài khoản trước khi vào ứng dụng.
 import { AlbumPage } from './pages/Album';
+import { AssistantPage } from './pages/Assistant';
+import { InboxPage } from './pages/Inbox';
 import { CalendarPage } from './pages/Calendar';
 import { DocumentsPage } from './pages/Documents';
 import { HealthPage } from './pages/Health';
@@ -62,6 +64,8 @@ function Routes({ path }: { path: string }) {
     case '/tai-chinh': return <FinancePage />;
     case '/hoa-don': return <BillsPage />;
     case '/mua-sam': return <ShoppingPage />;
+    case '/hop-thu': return <InboxPage />;
+    case '/tro-ly': return <AssistantPage />;
     case '/lich': return <CalendarPage />;
     case '/cong-viec': return <TasksPage />;
     case '/suc-khoe': return <HealthPage />;

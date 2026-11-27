@@ -38,7 +38,7 @@ jobs:
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: |
-          for fn in invite-member recover-mfa emergency-recovery send-push; do
+          for fn in invite-member recover-mfa emergency-recovery send-push ai-assist; do
             if [ "$fn" = "send-push" ]; then extra="--no-verify-jwt"; else extra=""; fi
             supabase functions deploy "$fn" --project-ref "${{ secrets.SUPABASE_PROJECT_REF }}" $extra
           done

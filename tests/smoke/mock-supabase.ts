@@ -90,6 +90,11 @@ const db: Record<string, any[]> = {
   'notebook.recipes': [{ id: 'rc1', owner_id: ME, visibility: 'family', title: 'Cháo bí đỏ', ingredients: 'Bí đỏ 100g\nGạo 2 thìa\nThịt bằm 30g', steps: 'Nấu cháo nhừ rồi cho bí', servings: 1, minutes: 40, tags: ['ăn dặm'], for_baby: true, source: null }],
   'notebook.meal_plans': [{ id: 'mp1', owner_id: ME, visibility: 'family', plan_date: ymd(0), meal: 'trua', recipe_id: 'rc1', title: null, note: null }],
   'notebook.notes': [{ id: 'nt1', owner_id: ME, visibility: 'family', title: 'Wifi cho khách', body: 'Mạng: NhaMinh-Guest', pinned: true, color: 'vang', tags: ['nha'], updated_at: iso(today) }],
+  'inbox.items': [
+    { id: 'in1', owner_id: ME, visibility: 'family', source: 'chia_se', body: 'Tiền điện tháng 11: 1.245.000đ, hạn 5/12', url: null, file_ids: ['fo0'], status: 'moi', assignee: null, suggested_kind: 'hoa_don', due_hint: ymd(8), converted_table: null, converted_id: null, created_at: iso(today), created_by: ME, handled_at: null },
+    { id: 'in2', owner_id: 'u2', visibility: 'family', source: 'giong_noi', body: 'Mai họp phụ huynh lúc 7 giờ', url: null, file_ids: [], status: 'moi', assignee: null, suggested_kind: 'lich', due_hint: ymd(1), converted_table: null, converted_id: null, created_at: iso(today), created_by: 'u2', handled_at: null },
+  ],
+  'ai.usage': [{ id: 'au1', purpose: 'chat', provider: 'openai', model: 'gpt-test', cost_usd: 0.0012, est_cost_usd: 0.004, status: 'ok', created_at: iso(today), input_tokens: 300, output_tokens: 220 }],
   'shopping.lists': [{ id: 'l1', family_id: FAM, owner_id: ME, visibility: 'family', name: 'Đi siêu thị cuối tuần', status: 'open', created_at: iso(today) }],
   'shopping.items': [
     { id: 'i1', family_id: FAM, list_id: 'l1', name: 'Sữa Meiji', quantity: 2, unit: 'hộp', expected_price: 900000, actual_price: null, for_baby: true, proposed_by: ME, assigned_to: 'u2', bought: false, bought_at: null, bought_by: null, transaction_id: null, note: 'Loại 800g', sort_order: 0 },
@@ -100,6 +105,8 @@ const db: Record<string, any[]> = {
 const m = (n: number) => { const d = new Date(today); d.setDate(1); d.setMonth(d.getMonth() - n); return d.toISOString().slice(0, 10); };
 
 const rpcs: Record<string, (a: any) => any> = {
+  'ai.status': () => [{ enabled: true, provider: 'openai', model: 'gpt-test', can_use: true, reason: null, month_spent_usd: 0.42, monthly_budget_usd: 2, per_request_max_usd: 0.05,
+    my_requests_today: 1, daily_requests_per_user: 20, allow_images: true, price_in_per_mtok: 0.15, price_out_per_mtok: 0.6, max_output_tokens: 800, usd_vnd_rate: 25000, allowed_roles: ['owner', 'adult'] }],
   whoami: () => ({ signed_in: true, user_id: ME, email: 'rose@example.com', aal: 'aal2', has_mfa: true, can_bootstrap: false, installation_ready: true, recovery_codes_left: 9,
     membership: { id: 'm1', family_id: FAM, family_name: 'Nhà Mình', role: 'owner', status: 'active', display_name: 'Rose', auto_lock_minutes: 15 } }),
   upcoming_events: () => [
@@ -128,7 +135,7 @@ const rpcs: Record<string, (a: any) => any> = {
     { period_id: 'bp3', utility_id: 'u1', utility_name: 'Điện nhà', kind: 'dien', period_month: m(2), amount: 790000, usage: 281, due_date: ymd(-57), paid_on: ymd(-58), prev_amount: 760000, avg_prev3: null, change_pct: null, is_spike: false, status: 'paid' },
     { period_id: 'bp4', utility_id: 'u2', utility_name: 'Internet FPT', kind: 'internet', period_month: m(0), amount: 300000, usage: null, due_date: ymd(-2), paid_on: null, prev_amount: 300000, avg_prev3: 300000, change_pct: 0, is_spike: false, status: 'overdue' },
   ],
-  my_permissions: () => ['people', 'finance', 'bills', 'shopping', 'album', 'baby', 'family_tree', 'time_capsule', 'notifications', 'health', 'calendar', 'home', 'documents', 'vault', 'tasks', 'notebook']
+  my_permissions: () => ['people', 'finance', 'bills', 'shopping', 'album', 'baby', 'family_tree', 'time_capsule', 'notifications', 'health', 'calendar', 'home', 'documents', 'vault', 'tasks', 'notebook', 'inbox', 'assistant']
     .flatMap((m) => ['view', 'create', 'edit', 'delete', 'download', 'share'].map((a) => ({ module_key: m, action: a }))),
   album_summary: () => [{ album_id: 'al1', title: 'Thôi nôi Bin', event_date: ymd(-40), visibility: 'family', owner_id: ME, item_count: 3, cover_thumb: 'ft0', first_at: iso(today), last_at: iso(today), is_protected: false }],
   on_this_day: () => [{ item_id: 'ai3', years_ago: 1, taken_at: iso(today), thumb_file_id: 'ft3', caption: null, media_type: 'photo' }],
@@ -153,6 +160,8 @@ const rpcs: Record<string, (a: any) => any> = {
   points_board: () => [{ user_id: ME, display_name: 'Rose', done_count: 3, points: 9 }],
   status: () => [{ has_vault: false, item_count: 0, locked_until: null, auto_lock_minutes: null }],
   reveal_number: () => '0791 2345 6789',
+  counts: () => [{ status: 'moi', n: 2 }, { status: 'xong', n: 5 }],
+  save_settings: () => null,
   price_history: () => [{ bought_at: iso(today), quantity: 2, unit: 'hộp', actual_price: 880000, unit_price: 440000, list_name: 'Siêu thị' }, { bought_at: ymd(-30), quantity: 1, unit: 'hộp', actual_price: 465000, unit_price: 465000, list_name: 'Đi chợ' }],
 };
 
@@ -190,10 +199,16 @@ export function createClient() {
       },
     },
     schema: (s: string) => ({
-      rpc: async (fn: string, a: any) => ({ data: rpcs[fn] ? rpcs[fn](a) : null, error: null }),
+      rpc: async (fn: string, a: any) => ({ data: rpcs[`${s}.${fn}`] ? rpcs[`${s}.${fn}`](a) : rpcs[fn] ? rpcs[fn](a) : null, error: null }),
       from: (t: string) => query(`${s}.${t}`),
     }),
     storage: { from: () => ({ createSignedUrl: async () => ({ data: { signedUrl: '/icon.svg' }, error: null }), createSignedUrls: async (paths: string[]) => ({ data: paths.map((p) => ({ path: p, signedUrl: '/icon.svg' })), error: null }), upload: async () => ({ error: null }), download: async () => ({ data: null }) }) },
-    functions: { invoke: async () => ({ data: { ok: true }, error: null }) },
+    functions: { invoke: async (name: string, o: any) => {
+      if (name !== 'ai-assist') return { data: { ok: true }, error: null };
+      const b = o?.body ?? {};
+      if (b.action === 'providers') return { data: { configured: { openai: true, anthropic: false, gemini: false } }, error: null };
+      if (b.action === 'estimate') return { data: { can_use: true, reason: null, provider: 'openai', model: 'gpt-test', input_tokens: 420, max_output_tokens: 800, est_usd: 0.000543, est_vnd: 14, month_spent_usd: 0.42, monthly_budget_usd: 2, key_configured: true }, error: null };
+      return { data: { text: b.task === 'receipt' ? '{"amount": 1245000, "date": "2026-11-20", "merchant": "EVN HCMC"}' : 'Tháng này chi cho Ăn uống chiếm 45%…', cost_usd: 0.0003, input_tokens: 400, output_tokens: 120 }, error: null };
+    } },
   };
 }

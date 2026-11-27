@@ -76,7 +76,22 @@ Tổng Giai đoạn 3: **230 kiểm thử database đạt**.
 | Family Vault | Mã hóa đầu cuối trên thiết bị (Web Crypto: PBKDF2-SHA256 600.000 vòng → bọc khóa AES-256-GCM); mã khôi phục 24 tiếng (192 bit); máy chủ không có mật khẩu/khóa; RLS chỉ chủ kho; sai 5 lần → khóa tạm tăng dần + báo chủ kho; tự khóa khi không dùng hoặc rời tab; chặn lưu PIN/OTP/mật khẩu Internet Banking; không có trong ZIP xuất | có (DB + đơn vị mã hóa) |
 | Việc của trẻ em | Trẻ em xem/đánh dấu việc chung, tạo việc; không xóa | có |
 
-Tổng: **285 kiểm thử database** + 38 kiểm thử đơn vị.
+Tổng Giai đoạn 4: **285 kiểm thử database** + 38 kiểm thử đơn vị.
+
+## Thêm ở Giai đoạn 5
+
+| Lớp | Cách làm | Kiểm thử |
+| --- | --- | --- |
+| AI tắt mặc định | Không có cấu hình = tắt; bật cần chủ hệ thống + 2 lớp + ngân sách > 0; mọi thay đổi ghi nhật ký | `tests/db/17_inbox_ai.sql` |
+| Không phát sinh chi phí khi chưa đồng ý | Mỗi yêu cầu: ước tính → người dùng bấm “Đồng ý” với mức tối đa → database giữ chỗ (khóa hàng, kiểm tra ngân sách tháng tính cả lượt đang chạy, mức/lần, lượt/ngày, vai trò, ảnh) → mới gọi AI. Ước tính cao hơn mức đã đồng ý → bắt xác nhận lại | có |
+| Khóa API | Chỉ trong Edge Function Secrets; không ở database, không ở giao diện; Gemini gửi khóa qua header (không lộ trên URL nhật ký) | có (bộ chuyển) |
+| Dữ liệu gửi AI | Trợ lý không tự đọc dữ liệu gia đình; chỉ gửi đúng nội dung người dùng gõ / chọn. “Nhận xét thu chi” chỉ gửi số tổng theo danh mục | — |
+| An toàn nội dung | Lời nhắc hệ thống bắt buộc: không chẩn đoán, không kê đơn, không đổi liều; không hỏi/ghi PIN, OTP, mật khẩu | có |
+| Trẻ em & khách | Không bao giờ dùng được AI (không nằm trong danh sách vai trò cho phép) | có |
+| Inbox | Không đọc tin nhắn Zalo / Messenger / email riêng. Chỉ nhận thứ người dùng tự gõ, nói, chọn tệp hoặc **chủ động bấm Chia sẻ**; nội dung chia sẻ chỉ cất tạm trên máy tới khi bấm Thêm | có |
+| Giọng nói | Web Speech API của trình duyệt — trên Chrome, âm thanh do Google chuyển thành chữ (ghi rõ trên giao diện) | — |
+
+Tổng: **317 kiểm thử database** + 46 kiểm thử đơn vị + 6 kiểm thử bộ chuyển AI.
 
 ## Chưa có (đã lên lịch)
 

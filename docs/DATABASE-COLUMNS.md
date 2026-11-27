@@ -3,6 +3,45 @@
 _Tự sinh từ migration bằng scripts/gen-db-docs.sql. Không sửa tay._
 
 
+## ai.settings
+
+| Cột | Kiểu | Bắt buộc | Mặc định |
+| --- | --- | --- | --- |
+| family_id | uuid | có |  |
+| enabled | boolean | có | false |
+| provider | text | có | 'none'::text |
+| model | text | có | ''::text |
+| price_in_per_mtok | numeric | có | 0 |
+| price_out_per_mtok | numeric | có | 0 |
+| monthly_budget_usd | numeric | có | 0 |
+| per_request_max_usd | numeric | có | 0.05 |
+| daily_requests_per_user | smallint | có | 20 |
+| max_output_tokens | integer | có | 800 |
+| allowed_roles | ARRAY | có | '{owner}'::text[] |
+| allow_images | boolean | có | false |
+| usd_vnd_rate | integer | có | 25000 |
+| updated_by | uuid |  |  |
+| updated_at | timestamp with time zone | có | now() |
+
+## ai.usage
+
+| Cột | Kiểu | Bắt buộc | Mặc định |
+| --- | --- | --- | --- |
+| id | uuid | có | gen_random_uuid() |
+| family_id | uuid | có |  |
+| user_id | uuid |  |  |
+| purpose | text | có |  |
+| provider | text | có |  |
+| model | text | có |  |
+| est_cost_usd | numeric | có |  |
+| input_tokens | integer |  |  |
+| output_tokens | integer |  |  |
+| cost_usd | numeric |  |  |
+| status | text | có | 'reserved'::text |
+| error | text |  |  |
+| created_at | timestamp with time zone | có | now() |
+| finished_at | timestamp with time zone |  |  |
+
 ## album.albums
 
 | Cột | Kiểu | Bắt buộc | Mặc định |
@@ -1000,6 +1039,36 @@ _Tự sinh từ migration bằng scripts/gen-db-docs.sql. Không sửa tay._
 | transaction_id | uuid |  |  |
 | notes | text |  |  |
 | file_ids | ARRAY | có | '{}'::uuid[] |
+| is_protected | boolean | có | false |
+| version | integer | có | 1 |
+| created_by | uuid | có | auth.uid() |
+| created_at | timestamp with time zone | có | now() |
+| updated_by | uuid |  |  |
+| updated_at | timestamp with time zone | có | now() |
+| deleted_at | timestamp with time zone |  |  |
+| deleted_by | uuid |  |  |
+| delete_batch | uuid |  |  |
+
+## inbox.items
+
+| Cột | Kiểu | Bắt buộc | Mặc định |
+| --- | --- | --- | --- |
+| id | uuid | có | gen_random_uuid() |
+| family_id | uuid | có |  |
+| owner_id | uuid | có | auth.uid() |
+| visibility | text | có | 'family'::text |
+| source | text | có | 'ghi_tay'::text |
+| body | text |  |  |
+| url | text |  |  |
+| file_ids | ARRAY | có | '{}'::uuid[] |
+| status | text | có | 'moi'::text |
+| assignee | uuid |  |  |
+| suggested_kind | text |  |  |
+| due_hint | date |  |  |
+| converted_table | text |  |  |
+| converted_id | uuid |  |  |
+| handled_at | timestamp with time zone |  |  |
+| handled_by | uuid |  |  |
 | is_protected | boolean | có | false |
 | version | integer | có | 1 |
 | created_by | uuid | có | auth.uid() |

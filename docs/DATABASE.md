@@ -127,6 +127,16 @@ Mọi bảng mới dùng `core.setup_std_table()`: trigger phiên bản + nhật
 
 Mã hóa cột: `core.enc()` / `core.dec()` dùng pgcrypto AES-256 với khóa `column_key` trong Supabase Vault.
 
+## Giai đoạn 5 — Family Inbox & Trợ lý AI
+
+| Schema.bảng | Vai trò |
+| --- | --- |
+| `inbox.items` | Mục cần xử lý: nguồn (gõ tay, giọng nói, chia sẻ, tệp, đường dẫn), gợi ý loại + ngày (quy tắc, không AI), trạng thái, đã chuyển thành bản ghi nào (`converted_table`/`converted_id`, chỉ các bảng cho phép) |
+| `ai.settings` | Cấu hình AI của gia đình: bật/tắt (mặc định tắt), nhà cung cấp, model, giá / 1 triệu token, ngân sách tháng, tối đa mỗi lần, lượt/người/ngày, vai trò được dùng, cho gửi ảnh. Chỉ sửa qua `ai.save_settings()` (chủ hệ thống + 2 lớp). **Không chứa khóa API** |
+| `ai.usage` | Mỗi lần dùng: mức giữ chỗ, token thật, chi phí thật, trạng thái. Người dùng thấy của mình, quản trị thấy tất cả |
+
+Hàm: `ai.status()`, `ai.reserve()` (khóa hàng cấu hình, kiểm tra mọi giới hạn **trước** khi gọi AI), `ai.finalize()` (chỉ máy chủ), `ai.expire_reservations()` (cron 10 phút), `inbox.counts()`.
+
 ## Hàm chính (gọi từ giao diện)
 
 | Hàm | Việc |
@@ -159,6 +169,7 @@ Hàm **chỉ máy chủ** gọi được (giao diện bị chặn): `create_invi
 | Mỗi 15 phút | `health.queue_med_reminders()` — nhắc giờ thuốc |
 | Mỗi 5 phút | `calendar.queue_reminders()` — nhắc sự kiện trước giờ hẹn |
 | 08:00 hằng ngày | `time_capsule.queue_openings()` — báo người nhận khi hộp thời gian tới ngày mở |
+| Mỗi 10 phút | `ai.expire_reservations()` — lượt AI bỏ dở → hết hạn, không tính tiền |
 | Mỗi 5 phút | `nha-minh-send-push` — gọi Edge Function `send-push` gửi thông báo đẩy (tôn trọng giờ yên lặng) |
 | 02:30 hằng ngày (GitHub Actions) | Sao lưu + khôi phục thử + dọn tệp đã hết hạn |
 

@@ -2,7 +2,7 @@
 
 Hệ thống quản lý, lưu giữ và kết nối mọi hoạt động của gia đình. Ứng dụng web cài được lên điện thoại (PWA), giao diện tiếng Việt, tông kem – be – nâu.
 
-**Trạng thái:** Giai đoạn 1 (Nền tảng) · 2 (Tài chính & sinh hoạt) · 3 (Kỷ niệm) · 4 (Cuộc sống hằng ngày) — chờ chủ hệ thống kiểm tra trên hệ thống thật. Báo cáo: [1](docs/GIAI-DOAN-1.md) · [2](docs/GIAI-DOAN-2.md) · [3](docs/GIAI-DOAN-3.md) · [4](docs/GIAI-DOAN-4.md).
+**Trạng thái:** Giai đoạn 1 (Nền tảng) · 2 (Tài chính & sinh hoạt) · 3 (Kỷ niệm) · 4 (Cuộc sống hằng ngày) · 5 (Inbox & AI) — chờ chủ hệ thống kiểm tra trên hệ thống thật. Báo cáo: [1](docs/GIAI-DOAN-1.md) · [2](docs/GIAI-DOAN-2.md) · [3](docs/GIAI-DOAN-3.md) · [4](docs/GIAI-DOAN-4.md) · [5](docs/GIAI-DOAN-5.md).
 
 ## Công nghệ
 
@@ -17,8 +17,8 @@ Hệ thống quản lý, lưu giữ và kết nối mọi hoạt động của g
 
 ```
 src/                    Giao diện (lib/: dữ liệu, quyền, tệp; pages/: các màn hình; ui/: thành phần)
-supabase/migrations/    Database: 0001 nền tảng · 0002 tài khoản & khôi phục · 0003 hồ sơ thành viên + âm lịch · 0004 kho tệp & việc định kỳ · 0005 tài chính · 0006 hóa đơn & mua sắm · 0007 thông báo đẩy · 0008 album, bé, cây gia đình, hộp thời gian · 0009 sức khỏe, lịch, nhà cửa, giấy tờ, Family Vault, công việc, sổ tay
-supabase/functions/     Edge Functions: invite-member · recover-mfa · emergency-recovery · send-push
+supabase/migrations/    Database: 0001 nền tảng · 0002 tài khoản & khôi phục · 0003 hồ sơ thành viên + âm lịch · 0004 kho tệp & việc định kỳ · 0005 tài chính · 0006 hóa đơn & mua sắm · 0007 thông báo đẩy · 0008 album, bé, cây gia đình, hộp thời gian · 0009 sức khỏe, lịch, nhà cửa, giấy tờ, Family Vault, công việc, sổ tay · 0010 Inbox & AI
+supabase/functions/     Edge Functions: invite-member · recover-mfa · emergency-recovery · send-push · ai-assist
 tests/db/               Kiểm thử database & phân quyền (chạy trên Postgres thật)
 scripts/                Kiểm thử, sao lưu, khôi phục, dọn tệp
 .github/workflows/      ci (kiểm thử) · backup (sao lưu hằng đêm) · deploy-db (nâng cấp có sao lưu trước)
@@ -46,6 +46,7 @@ scripts/db-test.sh  # kiểm thử database + phân quyền (cần Postgres; PGH
 6. [Báo cáo Giai đoạn 2 & danh sách kiểm tra cổng](docs/GIAI-DOAN-2.md)
 7. [Báo cáo Giai đoạn 3 & danh sách kiểm tra cổng](docs/GIAI-DOAN-3.md)
 8. [Báo cáo Giai đoạn 4 & danh sách kiểm tra cổng](docs/GIAI-DOAN-4.md)
+9. [Báo cáo Giai đoạn 5 & danh sách kiểm tra cổng](docs/GIAI-DOAN-5.md)
 
 ## Nguyên tắc phát triển
 

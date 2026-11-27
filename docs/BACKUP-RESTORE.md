@@ -8,7 +8,7 @@
 | Trước nâng cấp | Như trên | Mỗi lần chạy workflow deploy-db | Như trên | 90 ngày |
 | Tại nhà | ZIP xuất từ ứng dụng (trang Sao lưu → Xuất ZIP) | Mỗi tháng, bạn tự tải | Ổ cứng / USB của bạn | Do bạn giữ |
 
-`app.dump` gồm mọi schema ứng dụng liệt kê trong `scripts/app-schemas.txt` (Giai đoạn 4: 68 bảng). Thêm module mới thì thêm schema vào tệp đó — sao lưu, khôi phục thử và tài liệu cột tự theo.
+`app.dump` gồm mọi schema ứng dụng liệt kê trong `scripts/app-schemas.txt` (Giai đoạn 5: 71 bảng). Thêm module mới thì thêm schema vào tệp đó — sao lưu, khôi phục thử và tài liệu cột tự theo.
 
 **Một bản sao lưu chỉ được tính là thành công khi đã khôi phục thử được.** Mỗi đêm job dựng một Postgres tạm, khôi phục `app.dump`, so khớp số dòng **từng bảng** với database thật và kiểm tra chuỗi băm nhật ký. Không khớp → ghi *failure* và thông báo cho quản trị viên.
 

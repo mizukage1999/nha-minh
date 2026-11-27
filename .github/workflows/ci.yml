@@ -7,7 +7,7 @@ on:
 
 jobs:
   database:
-    name: Database + phân quyền (285 kiểm thử)
+    name: Database + phân quyền (317 kiểm thử)
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -42,6 +42,8 @@ jobs:
       - run: npm install --no-audit --no-fund
       - run: npm run typecheck
       - run: npm test
+      - name: Bộ chuyển nhà cung cấp AI (máy chủ giả, không tốn phí)
+        run: npx esbuild supabase/functions/_shared/ai.ts --format=esm --outfile=/tmp/ai.mjs && node tests/functions/ai-adapter.mjs /tmp/ai.mjs
       - run: npm run build
         env:
           VITE_SUPABASE_URL: https://example.supabase.co

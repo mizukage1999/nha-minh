@@ -1,7 +1,7 @@
 // Service worker của NHÀ MÌNH.
 // - Lưu sẵn khung ứng dụng (HTML/JS/CSS/icon) để mở được khi mất mạng và cài như ứng dụng.
 // - KHÔNG BAO GIỜ lưu dữ liệu gia đình hay phản hồi từ Supabase vào bộ nhớ đệm.
-const VERSION = 'nha-minh-v2';
+const VERSION = 'nha-minh-v3';
 const SHELL = ['/', '/manifest.webmanifest', '/icon.svg', '/icon-192.png', '/icon-512.png'];
 
 self.addEventListener('install', (event) => {
@@ -15,8 +15,23 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+// ---------- Nhận nội dung "Chia sẻ → Nhà Mình" từ ứng dụng khác (Giai đoạn 5) ----------
+// Chỉ cất tạm trên máy (Cache "nm-share") rồi mở trang Inbox; trang Inbox đọc xong sẽ xóa. Không gửi đi đâu khi chưa bấm Thêm.
+async function receiveShare(req) {
+  const fd = await req.formData();
+  const c = await caches.open('nm-share');
+  const files = fd.getAll('files').filter((f) => f && typeof f === 'object' && f.size > 0 && f.size <= 50 * 1024 * 1024).slice(0, 10);
+  await Promise.all(files.map((f, i) => c.put(`/__share/file/${i}`, new Response(f, { headers: { 'content-type': f.type || 'application/octet-stream' } }))));
+  await c.put('/__share/meta', new Response(JSON.stringify({
+    title: String(fd.get('title') || '').slice(0, 300), text: String(fd.get('text') || '').slice(0, 5000), url: String(fd.get('url') || '').slice(0, 2000),
+    files: files.map((f) => ({ name: f.name || 'tep', type: f.type || 'application/octet-stream' })),
+  }), { headers: { 'content-type': 'application/json' } }));
+  return Response.redirect('/hop-thu?chia-se=1', 303);
+}
+
 self.addEventListener('fetch', (event) => {
   const req = event.request;
+  if (req.method === 'POST' && new URL(req.url).pathname === '/chia-se') { event.respondWith(receiveShare(req)); return; }
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;             // Supabase & dịch vụ ngoài: đi thẳng mạng

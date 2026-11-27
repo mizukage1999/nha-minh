@@ -291,3 +291,13 @@ table.table { width: 100%; border-collapse: collapse; font-size: .9rem; }
 .recovery-words small { color: var(--ink-3); }
 @media (max-width: 860px) { .cal-layout { grid-template-columns: 1fr; } .cal-day { min-height: 56px; } .cal-item { display: none; } .cal-day:has(.cal-item)::after { content: '•'; color: var(--brown); } .recovery-words { grid-template-columns: repeat(3, 1fr); } }
 @media print { .recovery-words { font-size: 14pt; } }
+
+/* ---------- Giai đoạn 5 ---------- */
+.row.wrap { flex-wrap: wrap; }
+.inbox-card { margin: 0 !important; }
+.chat { display: flex; flex-direction: column; gap: 8px; max-height: 55vh; overflow-y: auto; }
+.bubble { max-width: 85%; padding: 10px 12px; border-radius: 14px; }
+.bubble.user { align-self: flex-end; background: var(--brown); color: #fff; border-bottom-right-radius: 4px; }
+.bubble.assistant { align-self: flex-start; background: var(--cream-2); border-bottom-left-radius: 4px; }
+.bubble .faint { display: block; font-size: .72rem; margin-top: 4px; }
+code { background: var(--cream-2); padding: 1px 5px; border-radius: 5px; font-size: .85em; }

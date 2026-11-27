@@ -26,3 +26,5 @@ export const documents = () => supabase.schema('documents');
 export const familyVault = () => supabase.schema('family_vault');
 export const tasks = () => supabase.schema('tasks');
 export const notebook = () => supabase.schema('notebook');
+export const inbox = () => supabase.schema('inbox');
+export const ai = () => supabase.schema('ai');

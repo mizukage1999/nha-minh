@@ -5,7 +5,7 @@ import { unwrap } from '../lib/errors';
 import { fmtBytes, fmtDate, fmtDateTime } from '../lib/format';
 import { BUCKET } from '../lib/files';
 import { Link } from '../lib/router';
-import { album, baby, bills, calendar, core, documents, finance, health, home, notebook, people, shopping, supabase, tasks, timeCapsule } from '../lib/supabase';
+import { album, baby, bills, calendar, core, documents, finance, health, home, inbox, notebook, people, shopping, supabase, tasks, timeCapsule } from '../lib/supabase';
 import type { BackupRow, CustomField, Family, LogRow, MemberRow, ModuleRow, NotificationRow, RetentionPolicy, TrashRow } from '../lib/types';
 import { buildZip, type ZipEntry } from '../lib/zip';
 import { NotifySettings } from './NotifySettings';
@@ -18,7 +18,7 @@ const TABLE_LABEL: Record<string, string> = { 'people.persons': 'Hồ sơ', 'peo
   'album.albums': 'Album', 'album.items': 'Ảnh / video', 'baby.milestones': 'Cột mốc của bé', 'baby.growth': 'Số đo của bé', 'baby.diary': 'Nhật ký của bé',
   'time_capsule.capsules': 'Hộp thời gian', 'health.records': 'Lần khám', 'health.medications': 'Thuốc', 'health.vaccinations': 'Mũi tiêm',
   'calendar.events': 'Sự kiện', 'home.items': 'Đồ dùng', 'home.maintenance': 'Lịch bảo dưỡng', 'home.service_log': 'Sửa chữa', 'documents.documents': 'Giấy tờ',
-  'family_vault.items': 'Mục trong Family Vault (đã mã hóa)', 'tasks.tasks': 'Công việc', 'notebook.recipes': 'Công thức', 'notebook.meal_plans': 'Thực đơn', 'notebook.notes': 'Ghi chú' };
+  'family_vault.items': 'Mục trong Family Vault (đã mã hóa)', 'tasks.tasks': 'Công việc', 'notebook.recipes': 'Công thức', 'notebook.meal_plans': 'Thực đơn', 'notebook.notes': 'Ghi chú', 'inbox.items': 'Mục Inbox' };
 
 // =====================================================================
 export function TrashPage() {
@@ -181,6 +181,7 @@ export function BackupPage() {
       if (perms.can('documents')) add('giay-to/documents.json', await unwrap(documents().from('documents_v').select('*')));   // số giấy tờ chỉ có 4 số cuối
       if (perms.can('tasks')) add('cong-viec/tasks.json', await unwrap(tasks().from('tasks').select('*')));
       if (perms.can('notebook')) for (const t of ['recipes', 'meal_plans', 'notes']) add(`so-tay/${t}.json`, await unwrap(notebook().from(t).select('*')));
+      if (perms.can('inbox')) add('inbox/items.json', await unwrap(inbox().from('items').select('*')));
       // Family Vault KHÔNG có trong ZIP: dữ liệu mã hóa đầu cuối, chỉ mở được trong ứng dụng bằng mật khẩu kho.
       const files = (await unwrap(core().from('files').select('*').eq('status', 'ready'))) as { id: string; object_path: string; original_name: string; kind: string }[];
       add('tep/danh-sach-tep.json', files);

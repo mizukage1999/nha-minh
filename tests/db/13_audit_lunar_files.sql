@@ -98,5 +98,5 @@ update people.persons set deleted_at = now() - interval '100 days', deleted_by =
 select core.purge_expired();
 select test.ok(not exists (select 1 from people.persons where full_name = 'Bạn thân của Bob'), 'tự dọn mục quá 90 ngày trong thùng rác');
 select test.ok(exists (select 1 from people.persons where full_name = 'Trần Thị Bà'), 'không đụng dữ liệu đang dùng');
-select test.ok((select count(*) from core.modules) = 18 and not exists (select 1 from core.modules where enabled and phase > 4),
-  'Module Registry có đủ 18 module, chỉ module đã làm (giai đoạn 1–4) được bật');
+select test.ok((select count(*) from core.modules) = 18 and not exists (select 1 from core.modules where enabled and phase > 5),
+  'Module Registry có đủ 18 module, chỉ module đã làm (giai đoạn 1–5) được bật');
