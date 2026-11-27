@@ -58,10 +58,10 @@ Khi cần chứa 200 GB → 1 TB+ (đúng yêu cầu ban đầu), có 2 hướng
 
 | Hướng | Chi phí tham khảo | Ghi chú |
 | --- | --- | --- |
-| Supabase Pro | khoảng 25 USD/tháng gồm 100 GB, thêm ~0,021 USD/GB | Không đổi mã, chỉ nâng gói |
-| Kho tệp riêng (Cloudflare R2 / Backblaze B2) | R2 miễn phí 10 GB rồi ~0,015 USD/GB; B2 ~0,006 USD/GB | Cần thêm một bộ chuyển kho tệp (cột `bucket` trong `core.files` đã chừa sẵn) |
+| Supabase Pro | 25 USD/tháng, gồm 100 GB tệp, thêm 0,021 USD/GB (1 TB ≈ 25 + 19 = 44 USD/tháng) | Không đổi mã, chỉ nâng gói; có sao lưu hằng ngày của Supabase |
+| Kho tệp riêng (Cloudflare R2 / Backblaze B2) | R2: 10 GB miễn phí rồi 0,015 USD/GB, tải xuống miễn phí. B2: 10 GB miễn phí rồi 6,95 USD/TB, tải xuống miễn phí tới 3 lần dung lượng lưu (1 TB ≈ 7 USD/tháng) | Rẻ hơn nhiều khi lớn; cần thêm một bộ chuyển kho tệp (cột `bucket` trong `core.files` đã chừa sẵn) |
 
-Giá thay đổi theo thời gian — kiểm tra lại trên trang nhà cung cấp trước khi quyết.
+Giá tra cứu tháng 11/2026 trên trang Supabase, Cloudflare, Backblaze; có thể thay đổi — kiểm tra lại trước khi quyết.
 
 ## Chưa làm ở Giai đoạn 3 — và lý do
 
