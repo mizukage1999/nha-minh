@@ -13,6 +13,7 @@
 **Tiền bạc**
 - **Ghi thu chi**: gõ tắt `45k`, `1tr2`. Mất mạng vẫn ghi được.
 - **Hóa đơn**: nhập kỳ mỗi tháng → “Đã trả” là tự ghi khoản chi.
+- **Nhập sao kê**: tải sao kê CSV từ Internet Banking → Tài chính → Nhập sao kê. Không cần nhập lại tay từng khoản; nhập trùng tệp cũng không sao.
 - **Mua sắm**: gõ `Sữa Meiji 2 hộp 900k` là đủ; đánh dấu đã mua → ghi chi.
 
 **Gia đình**

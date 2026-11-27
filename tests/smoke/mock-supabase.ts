@@ -90,6 +90,7 @@ const db: Record<string, any[]> = {
   'notebook.recipes': [{ id: 'rc1', owner_id: ME, visibility: 'family', title: 'Cháo bí đỏ', ingredients: 'Bí đỏ 100g\nGạo 2 thìa\nThịt bằm 30g', steps: 'Nấu cháo nhừ rồi cho bí', servings: 1, minutes: 40, tags: ['ăn dặm'], for_baby: true, source: null }],
   'notebook.meal_plans': [{ id: 'mp1', owner_id: ME, visibility: 'family', plan_date: ymd(0), meal: 'trua', recipe_id: 'rc1', title: null, note: null }],
   'notebook.notes': [{ id: 'nt1', owner_id: ME, visibility: 'family', title: 'Wifi cho khách', body: 'Mạng: NhaMinh-Guest', pinned: true, color: 'vang', tags: ['nha'], updated_at: iso(today) }],
+  'finance.imports': [{ id: 'im1', file_name: 'saoke-thang10.csv', rows_total: 42, rows_inserted: 40, rows_duplicate: 2, date_from: ymd(-60), date_to: ymd(-30), created_at: iso(today), account_id: 'a2' }],
   'inbox.items': [
     { id: 'in1', owner_id: ME, visibility: 'family', source: 'chia_se', body: 'Tiền điện tháng 11: 1.245.000đ, hạn 5/12', url: null, file_ids: ['fo0'], status: 'moi', assignee: null, suggested_kind: 'hoa_don', due_hint: ymd(8), converted_table: null, converted_id: null, created_at: iso(today), created_by: ME, handled_at: null },
     { id: 'in2', owner_id: 'u2', visibility: 'family', source: 'giong_noi', body: 'Mai họp phụ huynh lúc 7 giờ', url: null, file_ids: [], status: 'moi', assignee: null, suggested_kind: 'lich', due_hint: ymd(1), converted_table: null, converted_id: null, created_at: iso(today), created_by: 'u2', handled_at: null },
@@ -170,6 +171,7 @@ const rpcs: Record<string, (a: any) => any> = {
   system_health: () => ({ db_bytes: 48_000_000, db_limit_bytes: 524288000, storage_bytes: 12_582_912, storage_quota_bytes: 943718400, files: 37,
     last_backup: { at: iso(today), status: 'success', verified: true, kind: 'nightly' }, last_verified_backup_at: iso(today), column_key: true, cron: true, push_devices: 2, push_pending: 0,
     ai_enabled: false, ai_month_spent_usd: 0, trash_items: 1, members: 2, admins: 1, admins_with_mfa: 1, has_backup_admin: false, modules_enabled: 18, activity_chain_ok: true }),
+  import_statement: (a: any) => [{ import_id: 'im2', inserted: a.p_rows.length - 1, duplicates: 1 }],
   counts: () => [{ status: 'moi', n: 2 }, { status: 'xong', n: 5 }],
   save_settings: () => null,
   price_history: () => [{ bought_at: iso(today), quantity: 2, unit: 'hộp', actual_price: 880000, unit_price: 440000, list_name: 'Siêu thị' }, { bought_at: ymd(-30), quantity: 1, unit: 'hộp', actual_price: 465000, unit_price: 465000, list_name: 'Đi chợ' }],

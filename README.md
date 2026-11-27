@@ -17,7 +17,7 @@ Hệ thống quản lý, lưu giữ và kết nối mọi hoạt động của g
 
 ```
 src/                    Giao diện (lib/: dữ liệu, quyền, tệp; pages/: các màn hình; ui/: thành phần)
-supabase/migrations/    Database: 0001 nền tảng · 0002 tài khoản & khôi phục · 0003 hồ sơ thành viên + âm lịch · 0004 kho tệp & việc định kỳ · 0005 tài chính · 0006 hóa đơn & mua sắm · 0007 thông báo đẩy · 0008 album, bé, cây gia đình, hộp thời gian · 0009 sức khỏe, lịch, nhà cửa, giấy tờ, Family Vault, công việc, sổ tay · 0010 Inbox & AI · 0011 tìm kiếm, phân quyền, tình trạng hệ thống
+supabase/migrations/    Database: 0001 nền tảng · 0002 tài khoản & khôi phục · 0003 hồ sơ thành viên + âm lịch · 0004 kho tệp & việc định kỳ · 0005 tài chính · 0006 hóa đơn & mua sắm · 0007 thông báo đẩy · 0008 album, bé, cây gia đình, hộp thời gian · 0009 sức khỏe, lịch, nhà cửa, giấy tờ, Family Vault, công việc, sổ tay · 0010 Inbox & AI · 0011 tìm kiếm, phân quyền, tình trạng hệ thống · 0012 nhập sao kê
 supabase/functions/     Edge Functions: invite-member · recover-mfa · emergency-recovery · send-push · ai-assist
 tests/db/               Kiểm thử database & phân quyền (chạy trên Postgres thật)
 scripts/                Kiểm thử, sao lưu, khôi phục, dọn tệp

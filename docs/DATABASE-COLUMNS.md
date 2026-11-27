@@ -802,6 +802,22 @@ _Tự sinh từ migration bằng scripts/gen-db-docs.sql. Không sửa tay._
 | deleted_by | uuid |  |  |
 | delete_batch | uuid |  |  |
 
+## finance.imports
+
+| Cột | Kiểu | Bắt buộc | Mặc định |
+| --- | --- | --- | --- |
+| id | uuid | có | gen_random_uuid() |
+| family_id | uuid | có |  |
+| account_id | uuid | có |  |
+| file_name | text |  |  |
+| rows_total | integer | có |  |
+| rows_inserted | integer | có |  |
+| rows_duplicate | integer | có |  |
+| date_from | date |  |  |
+| date_to | date |  |  |
+| created_by | uuid | có | auth.uid() |
+| created_at | timestamp with time zone | có | now() |
+
 ## finance.recurring
 
 | Cột | Kiểu | Bắt buộc | Mặc định |
@@ -885,6 +901,7 @@ _Tự sinh từ migration bằng scripts/gen-db-docs.sql. Không sửa tay._
 | deleted_at | timestamp with time zone |  |  |
 | deleted_by | uuid |  |  |
 | delete_batch | uuid |  |  |
+| import_id | uuid |  |  |
 
 ## health.medications
 

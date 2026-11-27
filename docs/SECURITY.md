@@ -101,7 +101,7 @@ Tổng Giai đoạn 5: **317 kiểm thử database** + 46 kiểm thử đơn v�
 | Tìm kiếm | Chạy với quyền người tìm (RLS) — không lộ mục riêng tư, không tìm theo số giấy tờ / dữ liệu mã hóa / Family Vault | có |
 | Tình trạng hệ thống | Chỉ quản trị; cảnh báo khi quản trị chưa 2 lớp, chưa có quản trị dự phòng, sao lưu chưa khôi phục thử > 36 giờ, nhật ký bị sửa | có |
 
-Tổng cuối: **339 kiểm thử database** · 46 kiểm thử đơn vị · 6 kiểm thử bộ chuyển AI · chạy thử trong Chrome toàn bộ 30+ trang × 2 cỡ màn hình.
+Tổng cuối: **349 kiểm thử database** · 52 kiểm thử đơn vị · 6 kiểm thử bộ chuyển AI · chạy thử trong Chrome toàn bộ 30+ trang × 2 cỡ màn hình.
 
 ## Chưa có (đã lên lịch)
 

@@ -145,6 +145,15 @@ Hàm: `ai.status()`, `ai.reserve()` (khóa hàng cấu hình, kiểm tra mọi g
 | `core.permission_matrix()` · `core.set_role_permission()` | Bảng quyền vai trò × module; chỉ chủ hệ thống (2 lớp) đổi được, có giới hạn cứng, ghi nhật ký + báo quản trị |
 | `core.system_health()` | Dung lượng database/tệp, sao lưu đã khôi phục thử, khóa mã hóa, pg_cron, thông báo đẩy, 2 lớp của quản trị, quản trị dự phòng, chuỗi băm nhật ký, AI |
 
+## Nhập sao kê (migration 0012)
+
+| Thành phần | Vai trò |
+| --- | --- |
+| `finance.imports` | Mỗi lần nhập: tệp, tài khoản, số dòng mới / trùng, khoảng ngày |
+| `finance.transactions.import_id` | Giao dịch thuộc lần nhập nào; `external_id` + chỉ mục duy nhất theo tài khoản chống trùng |
+| `finance.import_statement()` | Nhận các dòng đã tách trên máy (tối đa 3000/lần), kiểm quyền, gợi ý danh mục, ghi nhật ký |
+| `finance.suggest_category()` | Nay so khớp không dấu và bỏ các từ chung của ngân hàng |
+
 ## Hàm chính (gọi từ giao diện)
 
 | Hàm | Việc |

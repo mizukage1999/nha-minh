@@ -1,4 +1,5 @@
 // MODULE 02 — Tài chính gia đình: tổng quan tháng, ghi thu chi nhanh (cả khi mất mạng), danh sách giao dịch.
+import { ImportTab } from './FinanceImport';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { usePerms } from '../lib/auth';
 import { unwrap } from '../lib/errors';
@@ -163,9 +164,9 @@ export function TransactionForm({ refs, tx, onClose, onSaved }: { refs: Refs; tx
 // ---------------------------------------------------------------------
 // Trang Tài chính
 // ---------------------------------------------------------------------
-type Tab = 'overview' | 'list' | 'reports' | 'budgets' | 'recurring' | 'savings' | 'accounts';
+type Tab = 'overview' | 'list' | 'reports' | 'budgets' | 'recurring' | 'savings' | 'accounts' | 'import';
 const TABS: [Tab, string][] = [['overview', 'Tổng quan'], ['list', 'Giao dịch'], ['reports', 'Báo cáo'], ['budgets', 'Ngân sách'],
-  ['recurring', 'Định kỳ'], ['savings', 'Tiết kiệm, nợ, tài sản'], ['accounts', 'Tài khoản & danh mục']];
+  ['recurring', 'Định kỳ'], ['savings', 'Tiết kiệm, nợ, tài sản'], ['accounts', 'Tài khoản & danh mục'], ['import', 'Nhập sao kê']];
 
 export function FinancePage() {
   const perms = usePerms();
@@ -215,6 +216,7 @@ export function FinancePage() {
       {tab === 'recurring' && <RecurringTab key={tick} refs={r} onChanged={changed} />}
       {tab === 'savings' && <SavingsTab refs={r} />}
       {tab === 'accounts' && <AccountsTab refs={r} onChanged={changed} />}
+      {tab === 'import' && <ImportTab refs={r} onChanged={changed} />}
       <button className="fab" onClick={() => setAdding(true)} aria-label="Ghi thu chi">＋</button>
       {adding && <TransactionForm refs={r} onClose={() => { setAdding(false); history.replaceState(null, '', '/tai-chinh'); }} onSaved={() => { setAdding(false); changed(); }} />}
     </div>

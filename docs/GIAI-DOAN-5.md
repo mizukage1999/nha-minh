@@ -44,7 +44,6 @@ Vẫn là ứng dụng web. **Inbox 0 đồng. AI tắt mặc định — 0 đ�
 | Nhận email vào Inbox (địa chỉ riêng kiểu inbox@…) | Cần tên miền riêng + dịch vụ nhận thư (thường tốn phí). Hiện dùng Chia sẻ từ ứng dụng Gmail |
 | Tự đọc tin nhắn Zalo / Messenger | Không làm — đúng yêu cầu bảo mật ban đầu |
 | Nhận diện khuôn mặt trong Album | Dữ liệu sinh trắc học nhạy cảm + tốn phí AI; chỉ làm khi bạn yêu cầu riêng |
-| Nhập sao kê ngân hàng | Vẫn chờ một tệp sao kê mẫu (đã che số) để làm đúng định dạng ngân hàng của bạn |
 
 ## Danh sách kiểm tra cổng {#danh-sach-kiem-tra-cong}
 
