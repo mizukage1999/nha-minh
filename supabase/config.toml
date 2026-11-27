@@ -5,7 +5,7 @@ project_id = "nha-minh"
 [api]
 enabled = true
 port = 54321
-schemas = ["public", "graphql_public", "core", "people", "finance", "bills", "shopping", "album", "baby", "time_capsule"]
+schemas = ["public", "graphql_public", "core", "people", "finance", "bills", "shopping", "album", "baby", "time_capsule", "health", "calendar", "home", "documents", "family_vault", "tasks", "notebook"]
 extra_search_path = ["public", "extensions"]
 max_rows = 1000
 

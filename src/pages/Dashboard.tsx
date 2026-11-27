@@ -7,6 +7,7 @@ import type { BackupRow, NotificationRow, UpcomingEvent } from '../lib/types';
 import { Badge, Empty, ErrorBox, Loading, PageHead, useLoad } from '../ui/kit';
 import { DashboardFinance } from './DashboardFinance';
 import { DashboardMemories } from './DashboardMemories';
+import { DashboardToday } from './DashboardToday';
 
 const EVENT_ICON: Record<string, string> = { birthday: '🎂', death_anniversary: '🕯️', wedding: '💍', anniversary: '🎉', other: '📌' };
 
@@ -45,6 +46,7 @@ export function Dashboard() {
         <div className="alert warn" style={{ marginBottom: 14 }}>Bạn chỉ còn {me.recovery_codes_left} mã khôi phục. <Link to="/bao-mat">Tạo bộ mã mới</Link>.</div>
       )}
 
+      <DashboardToday />
       <DashboardFinance />
       <DashboardMemories />
       <div className="grid grid-2">

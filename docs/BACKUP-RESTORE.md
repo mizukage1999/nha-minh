@@ -8,7 +8,7 @@
 | Trước nâng cấp | Như trên | Mỗi lần chạy workflow deploy-db | Như trên | 90 ngày |
 | Tại nhà | ZIP xuất từ ứng dụng (trang Sao lưu → Xuất ZIP) | Mỗi tháng, bạn tự tải | Ổ cứng / USB của bạn | Do bạn giữ |
 
-`app.dump` gồm mọi schema ứng dụng liệt kê trong `scripts/app-schemas.txt` (Giai đoạn 3: 54 bảng). Thêm module mới thì thêm schema vào tệp đó — sao lưu, khôi phục thử và tài liệu cột tự theo.
+`app.dump` gồm mọi schema ứng dụng liệt kê trong `scripts/app-schemas.txt` (Giai đoạn 4: 68 bảng). Thêm module mới thì thêm schema vào tệp đó — sao lưu, khôi phục thử và tài liệu cột tự theo.
 
 **Một bản sao lưu chỉ được tính là thành công khi đã khôi phục thử được.** Mỗi đêm job dựng một Postgres tạm, khôi phục `app.dump`, so khớp số dòng **từng bảng** với database thật và kiểm tra chuỗi băm nhật ký. Không khớp → ghi *failure* và thông báo cho quản trị viên.
 
@@ -59,6 +59,17 @@ Dùng khi mất dự án / tài khoản Supabase.
 3. Khôi phục tệp: `SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... node scripts/restore-storage.mjs ./storage`
 4. Cập nhật biến môi trường trên Cloudflare Pages và secrets GitHub sang dự án mới; triển khai lại Edge Functions (SETUP bước 8).
 5. Đăng nhập kiểm tra; vào **Nhật ký → Kiểm tra toàn vẹn**.
+
+## Khóa cần giữ ngoài hệ thống
+
+| Khóa | Dùng để | Mất thì |
+| --- | --- | --- |
+| Khóa bí mật `age` (bước 7) | Mở bản sao lưu | Không mở được mọi bản sao lưu |
+| `column_key` (bước 15) | Giải mã số giấy tờ, ghi chú khám | Hai cột này không đọc được; dữ liệu khác vẫn đủ |
+| Mã khôi phục 2 lớp | Đăng nhập khi mất điện thoại | Phải nhờ quản trị dự phòng (chờ 48 giờ) |
+| Mật khẩu kho + mã khôi phục 24 tiếng (mỗi người) | Mở Family Vault của người đó | **Mất vĩnh viễn** nội dung kho — không ai, kể cả quản trị, lấy lại được |
+
+**Khôi phục sang dự án Supabase mới:** trước khi chạy ứng dụng, tạo lại `column_key` **đúng giá trị cũ** bằng `select vault.create_secret('…', 'column_key');`. Family Vault khôi phục nguyên vẹn (dữ liệu đã mã hóa nằm trong bản sao lưu; mỗi người mở bằng mật khẩu kho của mình như cũ).
 
 ## Diễn tập (bắt buộc)
 

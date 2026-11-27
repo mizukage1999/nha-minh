@@ -171,6 +171,32 @@ Làm theo [GIAI-DOAN-2.md](GIAI-DOAN-2.md#danh-sach-kiem-tra-cong).
 
 Làm theo [GIAI-DOAN-3.md](GIAI-DOAN-3.md#danh-sach-kiem-tra-cong).
 
+## Bước 15 — Giai đoạn 4: Sức khỏe, Lịch, Nhà cửa, Giấy tờ, Family Vault, Công việc, Sổ tay
+
+**15a. Tạo khóa mã hóa dữ liệu nhạy cảm (bắt buộc trước khi nhập giấy tờ / hồ sơ khám).** Trên máy có OpenSSL (hoặc Git Bash trên Windows):
+
+```bash
+openssl rand -hex 32
+```
+
+Được 64 ký tự. **Chép ra giấy + lưu vào USB cùng chỗ với khóa sao lưu** — mất khóa này thì số giấy tờ và ghi chú khám không đọc lại được, kể cả khi khôi phục bản sao lưu. Rồi trong Supabase → SQL Editor:
+
+```sql
+select vault.create_secret('64-KY-TU-VUA-TAO', 'column_key');
+```
+
+Khóa nằm trong Supabase Vault (mã hóa bởi khóa gốc của Supabase, **không có trong bản sao lưu database**). Chưa có khóa thì ứng dụng báo lỗi khi lưu số giấy tờ — không bao giờ lưu dạng chữ thường.
+
+**15b.** Chạy migration `…0900_life.sql` qua Actions → **Nâng cấp database**.
+
+**15c.** Supabase → **Exposed schemas** → thêm `health`, `calendar`, `home`, `documents`, `family_vault`, `tasks`, `notebook` → Save.
+
+**15d.** Family Vault không cần cài gì thêm: mỗi người tự đặt mật khẩu kho trong ứng dụng và tự chép mã khôi phục 24 tiếng.
+
+## Bước 16 — Kiểm tra cổng Giai đoạn 4
+
+Làm theo [GIAI-DOAN-4.md](GIAI-DOAN-4.md#danh-sach-kiem-tra-cong).
+
 ---
 
 ### Giới hạn gói miễn phí cần nhớ

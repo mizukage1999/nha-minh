@@ -71,3 +71,10 @@ grant select, insert, update, delete on storage.objects to authenticated;
 create or replace function storage.foldername(name text) returns text[] language sql immutable as $$
   select (string_to_array(name, '/'))[1:array_length(string_to_array(name, '/'), 1) - 1]
 $$;
+
+-- Supabase Vault (giả lập): lưu bí mật ứng dụng (khóa mã hóa cột...). Trên Supabase thật đã có sẵn.
+create schema if not exists vault;
+create table if not exists vault.secrets (id uuid primary key default gen_random_uuid(), name text unique, secret text not null);
+create or replace view vault.decrypted_secrets as select id, name, secret as decrypted_secret from vault.secrets;
+create or replace function vault.create_secret(new_secret text, new_name text default null) returns uuid language sql as $$
+  insert into vault.secrets (name, secret) values (new_name, new_secret) returning id $$;

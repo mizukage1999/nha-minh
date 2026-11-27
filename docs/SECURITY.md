@@ -63,14 +63,25 @@ Tổng Giai đoạn 2: **179 kiểm thử database đạt**.
 | Hộp thời gian | Sau niêm phong: database **từ chối** đọc thư và tệp đính kèm với mọi tài khoản (kể cả người tạo, quản trị) cho tới ngày mở; không sửa ngày mở, không thêm thư; hộp tự được bảo vệ khỏi xóa nhầm | có |
 | Giới hạn trung thực | Người nắm quyền quản trị **máy chủ database** (khóa `service_role`, mật khẩu database) về kỹ thuật vẫn đọc được dữ liệu. Hộp thời gian là khóa theo quyền, không phải mã hóa đầu cuối | — |
 
-Tổng: **230 kiểm thử database đạt**.
+Tổng Giai đoạn 3: **230 kiểm thử database đạt**.
+
+## Thêm ở Giai đoạn 4
+
+| Lớp | Cách làm | Kiểm thử |
+| --- | --- | --- |
+| Mã hóa cột nhạy cảm | Số giấy tờ và ghi chú khám mã hóa AES-256 (pgcrypto) bằng khóa trong Supabase Vault; bản sao lưu chỉ chứa dữ liệu đã mã hóa; không có khóa thì **từ chối lưu** chứ không lưu chữ thường; nhật ký không ghi giá trị | `tests/db/16_life.sql` |
+| Xem số giấy tờ | Chỉ hiện 4 số cuối; xem đủ phải bấm riêng, tự ẩn sau 30 giây, **mỗi lần xem ghi nhật ký** | có |
+| Sức khỏe & giấy tờ riêng tư | Mặc định "Chỉ mình tôi" — quản trị cũng không thấy; trẻ em không có quyền module Sức khỏe, Giấy tờ | có |
+| Không chẩn đoán | Ứng dụng chỉ ghi và nhắc; liều thuốc là chữ người dùng chép từ đơn; không có chức năng gợi ý, đổi liều, đánh giá | — |
+| Family Vault | Mã hóa đầu cuối trên thiết bị (Web Crypto: PBKDF2-SHA256 600.000 vòng → bọc khóa AES-256-GCM); mã khôi phục 24 tiếng (192 bit); máy chủ không có mật khẩu/khóa; RLS chỉ chủ kho; sai 5 lần → khóa tạm tăng dần + báo chủ kho; tự khóa khi không dùng hoặc rời tab; chặn lưu PIN/OTP/mật khẩu Internet Banking; không có trong ZIP xuất | có (DB + đơn vị mã hóa) |
+| Việc của trẻ em | Trẻ em xem/đánh dấu việc chung, tạo việc; không xóa | có |
+
+Tổng: **285 kiểm thử database** + 38 kiểm thử đơn vị.
 
 ## Chưa có (đã lên lịch)
 
 | Việc | Giai đoạn | Ghi chú |
 | --- | --- | --- |
-| Family Vault (mã hóa đầu cuối, mật khẩu kho riêng, mã khôi phục 24 từ) | 4 | Thiết kế đã chốt trong tài liệu kiến trúc |
-| Mã hóa thêm cột nhạy cảm (số CCCD, sức khỏe) | 4 | Cùng lúc với module Giấy tờ, Sức khỏe |
 | Cảnh báo qua email | Khi có tên miền riêng đã xác minh | Đã có cảnh báo trong ứng dụng + thông báo đẩy |
 | Passkey (vân tay/Face ID) | Sau khi Supabase hỗ trợ ổn định | |
 

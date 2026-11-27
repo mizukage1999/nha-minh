@@ -7,7 +7,7 @@ import { sha256Hex } from './security';
 
 export const BUCKET = 'family-files';
 export const ACCEPT = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif', 'application/pdf',
-  'video/mp4', 'video/quicktime', 'video/webm', 'audio/mpeg', 'audio/mp4', 'audio/webm', 'audio/ogg'];
+  'video/mp4', 'video/quicktime', 'video/webm', 'audio/mpeg', 'audio/mp4', 'audio/webm', 'audio/ogg', 'application/octet-stream'];
 export const ACCEPT_IMAGES = 'image/jpeg,image/png,image/webp,image/heic,image/heif';
 
 interface Reserved { file_id: string; object_path: string; already_exists: boolean }

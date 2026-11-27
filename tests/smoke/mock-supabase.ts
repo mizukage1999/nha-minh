@@ -74,6 +74,22 @@ const db: Record<string, any[]> = {
   'album.item_people': [{ item_id: 'ai0', person_id: 'p2' }],
   'baby.growth': [{ id: 'g1', person_id: 'p2', measured_on: ymd(-200), weight_kg: 3.2, height_cm: 50, head_cm: 34, note: 'Lúc sinh', owner_id: ME }, { id: 'g2', person_id: 'p2', measured_on: ymd(-100), weight_kg: 6.8, height_cm: 63, head_cm: null, note: null, owner_id: ME }, { id: 'g3', person_id: 'p2', measured_on: ymd(-5), weight_kg: 9.1, height_cm: 72.5, head_cm: 45, note: null, owner_id: ME }],
   'time_capsule.entries': [{ id: 'te1', capsule_id: 'c1', author_id: ME, body: 'Bin ơi, hôm nay con tròn 9 tháng…', file_id: null, created_at: iso(today) }],
+  'health.records_v': [{ id: 'hr1', owner_id: ME, visibility: 'private', person_id: 'p2', kind: 'kham', title: 'Khám nhi định kỳ', occurred_on: ymd(-3), facility: 'BV Nhi Đồng 1', doctor: 'Lan', notes: 'Dặn uống nhiều nước', file_ids: ['fo0'] }],
+  'health.medications': [{ id: 'hm1', owner_id: ME, visibility: 'private', person_id: 'p2', name: 'Siro ho Prospan', dosage_text: '2,5 ml × 2 lần/ngày sau ăn', times: ['08:00', '20:00'], start_on: ymd(-2), end_on: ymd(5), prescribed_by: 'BS Lan', notes: null, active: true }],
+  'health.vaccinations': [{ id: 'hv1', owner_id: ME, visibility: 'private', person_id: 'p2', vaccine: '6 trong 1', dose_no: 3, given_on: null, next_due_on: ymd(5), place: 'VNVC', notes: null, file_ids: [] }],
+  'calendar.events': [{ id: 'ev1', owner_id: ME, visibility: 'family', title: 'Đưa Bin đi bơi', category: 'gia_dinh', starts_at: iso(today), ends_at: null, all_day: false, location: 'Hồ bơi Q7', notes: null, recurrence: 'weekly', recur_until: null, remind_minutes: [30] }],
+  'home.items': [{ id: 'hi1', owner_id: ME, visibility: 'family', name: 'Máy lạnh phòng ngủ', category: 'dien_lanh', brand: 'Daikin', model: 'FTKB25', serial_no: null, location: 'Phòng ngủ', purchased_on: ymd(-700), price: 8900000, shop: 'Điện Máy Xanh', warranty_until: ymd(20), file_ids: [], notes: null }],
+  'home.maintenance': [{ id: 'mt1', owner_id: ME, visibility: 'family', item_id: 'hi1', title: 'Vệ sinh máy lạnh', every_months: 6, next_due_on: ymd(2), last_done_on: ymd(-180), notes: null }],
+  'home.service_log': [{ id: 'sl1', item_id: 'hi1', done_on: ymd(-180), title: 'Vệ sinh máy lạnh', cost: 250000, vendor: 'Điện lạnh Hùng', notes: null }],
+  'documents.documents_v': [{ id: 'dc1', owner_id: ME, visibility: 'private', person_id: 'p1', kind: 'cccd', title: 'CCCD của mẹ', number_last4: '6789', issued_on: '2021-05-01', expires_on: ymd(40), issuer: 'Cục CS QLHC', storage_place: 'Tủ sắt phòng ngủ', notes: null, file_ids: ['fo1'], is_protected: true, days_to_expiry: 40 },
+    { id: 'dc2', owner_id: ME, visibility: 'family', person_id: null, kind: 'so_do', title: 'Sổ hồng căn hộ', number_last4: null, issued_on: null, expires_on: null, issuer: null, storage_place: 'Két sắt', notes: null, file_ids: [], is_protected: true, days_to_expiry: null }],
+  'family_vault.keys': [],
+  'tasks.tasks': [{ id: 'tk1', owner_id: ME, visibility: 'family', title: 'Đổ rác', notes: null, category: 'viec_nha', assignee: ME, due_on: ymd(0), priority: 2, status: 'todo', recurrence: 'daily', points: 2, done_at: null, done_by: null },
+    { id: 'tk2', owner_id: ME, visibility: 'family', title: 'Đóng học phí', notes: null, category: 'giay_to', assignee: 'u2', due_on: ymd(-1), priority: 1, status: 'todo', recurrence: 'none', points: 0, done_at: null, done_by: null },
+    { id: 'tk3', owner_id: ME, visibility: 'family', title: 'Tưới cây', notes: null, category: 'viec_nha', assignee: ME, due_on: ymd(0), priority: 3, status: 'done', recurrence: 'daily', points: 5, done_at: iso(today), done_by: ME }],
+  'notebook.recipes': [{ id: 'rc1', owner_id: ME, visibility: 'family', title: 'Cháo bí đỏ', ingredients: 'Bí đỏ 100g\nGạo 2 thìa\nThịt bằm 30g', steps: 'Nấu cháo nhừ rồi cho bí', servings: 1, minutes: 40, tags: ['ăn dặm'], for_baby: true, source: null }],
+  'notebook.meal_plans': [{ id: 'mp1', owner_id: ME, visibility: 'family', plan_date: ymd(0), meal: 'trua', recipe_id: 'rc1', title: null, note: null }],
+  'notebook.notes': [{ id: 'nt1', owner_id: ME, visibility: 'family', title: 'Wifi cho khách', body: 'Mạng: NhaMinh-Guest', pinned: true, color: 'vang', tags: ['nha'], updated_at: iso(today) }],
   'shopping.lists': [{ id: 'l1', family_id: FAM, owner_id: ME, visibility: 'family', name: 'Đi siêu thị cuối tuần', status: 'open', created_at: iso(today) }],
   'shopping.items': [
     { id: 'i1', family_id: FAM, list_id: 'l1', name: 'Sữa Meiji', quantity: 2, unit: 'hộp', expected_price: 900000, actual_price: null, for_baby: true, proposed_by: ME, assigned_to: 'u2', bought: false, bought_at: null, bought_by: null, transaction_id: null, note: 'Loại 800g', sort_order: 0 },
@@ -112,7 +128,7 @@ const rpcs: Record<string, (a: any) => any> = {
     { period_id: 'bp3', utility_id: 'u1', utility_name: 'Điện nhà', kind: 'dien', period_month: m(2), amount: 790000, usage: 281, due_date: ymd(-57), paid_on: ymd(-58), prev_amount: 760000, avg_prev3: null, change_pct: null, is_spike: false, status: 'paid' },
     { period_id: 'bp4', utility_id: 'u2', utility_name: 'Internet FPT', kind: 'internet', period_month: m(0), amount: 300000, usage: null, due_date: ymd(-2), paid_on: null, prev_amount: 300000, avg_prev3: 300000, change_pct: 0, is_spike: false, status: 'overdue' },
   ],
-  my_permissions: () => ['people', 'finance', 'bills', 'shopping', 'album', 'baby', 'family_tree', 'time_capsule', 'notifications']
+  my_permissions: () => ['people', 'finance', 'bills', 'shopping', 'album', 'baby', 'family_tree', 'time_capsule', 'notifications', 'health', 'calendar', 'home', 'documents', 'vault', 'tasks', 'notebook']
     .flatMap((m) => ['view', 'create', 'edit', 'delete', 'download', 'share'].map((a) => ({ module_key: m, action: a }))),
   album_summary: () => [{ album_id: 'al1', title: 'Thôi nôi Bin', event_date: ymd(-40), visibility: 'family', owner_id: ME, item_count: 3, cover_thumb: 'ft0', first_at: iso(today), last_at: iso(today), is_protected: false }],
   on_this_day: () => [{ item_id: 'ai3', years_ago: 1, taken_at: iso(today), thumb_file_id: 'ft3', caption: null, media_type: 'photo' }],
@@ -128,6 +144,15 @@ const rpcs: Record<string, (a: any) => any> = {
     { capsule_id: 'c1', title: 'Gửi Bin năm 18 tuổi', owner_id: ME, for_person_id: 'p2', recipients: [], open_on: '2044-02-10', sealed_at: null, entry_count: 2, my_entries: 1, is_open: false, can_read: false, days_left: 6280, is_protected: false },
     { capsule_id: 'c2', title: 'Nhà mình 5 năm nữa', owner_id: 'u2', for_person_id: null, recipients: [], open_on: ymd(40), sealed_at: iso(today), entry_count: 4, my_entries: 1, is_open: false, can_read: false, days_left: 40, is_protected: true },
   ],
+  agenda: () => [
+    { source: 'event', ref_id: 'ev1', title: 'Đưa Bin đi bơi', starts_at: iso(today), ends_at: null, all_day: false, category: 'gia_dinh', link: '/lich', detail: 'Hồ bơi Q7' },
+    { source: 'person_event', ref_id: 'e2', title: 'Giỗ bà ngoại', starts_at: ymd(5) + 'T00:00:00+07:00', ends_at: null, all_day: true, category: 'ky_niem', link: '/thanh-vien/p3', detail: '12/10 âm lịch' },
+    { source: 'vaccine', ref_id: 'hv1', title: 'Tiêm: 6 trong 1 (mũi 3)', starts_at: ymd(5) + 'T00:00:00+07:00', ends_at: null, all_day: true, category: 'kham', link: '/suc-khoe', detail: null },
+    { source: 'task', ref_id: 'tk1', title: 'Đổ rác', starts_at: ymd(0) + 'T00:00:00+07:00', ends_at: null, all_day: true, category: 'gia_dinh', link: '/cong-viec', detail: null },
+  ],
+  points_board: () => [{ user_id: ME, display_name: 'Rose', done_count: 3, points: 9 }],
+  status: () => [{ has_vault: false, item_count: 0, locked_until: null, auto_lock_minutes: null }],
+  reveal_number: () => '0791 2345 6789',
   price_history: () => [{ bought_at: iso(today), quantity: 2, unit: 'hộp', actual_price: 880000, unit_price: 440000, list_name: 'Siêu thị' }, { bought_at: ymd(-30), quantity: 1, unit: 'hộp', actual_price: 465000, unit_price: 465000, list_name: 'Đi chợ' }],
 };
 

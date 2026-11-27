@@ -1,5 +1,12 @@
 // Điều hướng + kiểm tra trạng thái tài khoản trước khi vào ứng dụng.
 import { AlbumPage } from './pages/Album';
+import { CalendarPage } from './pages/Calendar';
+import { DocumentsPage } from './pages/Documents';
+import { HealthPage } from './pages/Health';
+import { HomePage } from './pages/Home';
+import { NotebookPage } from './pages/Notebook';
+import { TasksPage } from './pages/Tasks';
+import { VaultPage } from './pages/Vault';
 import { BabyPage } from './pages/Baby';
 import { FamilyTreePage } from './pages/FamilyTree';
 import { TimeCapsulePage } from './pages/TimeCapsule';
@@ -55,6 +62,13 @@ function Routes({ path }: { path: string }) {
     case '/tai-chinh': return <FinancePage />;
     case '/hoa-don': return <BillsPage />;
     case '/mua-sam': return <ShoppingPage />;
+    case '/lich': return <CalendarPage />;
+    case '/cong-viec': return <TasksPage />;
+    case '/suc-khoe': return <HealthPage />;
+    case '/giay-to': return <DocumentsPage />;
+    case '/kho-bao-mat': return <VaultPage />;
+    case '/nha-cua': return <HomePage />;
+    case '/so-tay': return <NotebookPage />;
     case '/album': return <AlbumPage />;
     case '/hanh-trinh-cua-be': return <BabyPage />;
     case '/cay-gia-dinh': return <FamilyTreePage />;

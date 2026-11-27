@@ -109,6 +109,24 @@ Cây gia đình (Module 16) dùng `people.persons` + `people.relationships`; th�
 
 Hàm: `core.my_permissions`, `album.album_summary`, `album.on_this_day`, `album.set_people`, `baby.timeline`, `time_capsule.list`, `time_capsule.seal`, `time_capsule.queue_openings` (cron 08:00).
 
+## Giai đoạn 4 — Cuộc sống hằng ngày
+
+Mọi bảng mới dùng `core.setup_std_table()`: trigger phiên bản + nhật ký, thùng rác, RLS theo `owner_id`/`visibility`, kiểm tra `person_id` và `file_ids` cùng gia đình.
+
+| Schema.bảng | Vai trò |
+| --- | --- |
+| `health.records` (+ view `records_v`) | Lần khám, xét nghiệm, dị ứng, bệnh mạn tính… Ghi chú **mã hóa** (`notes_enc`). Mặc định riêng tư |
+| `health.medications` | Thuốc theo đơn: liều là chữ người dùng chép, giờ nhắc `times` (HH:MM) |
+| `health.vaccinations` | Mũi đã tiêm, hẹn mũi tiếp (nhắc trước 7 và 1 ngày) |
+| `calendar.events` | Sự kiện, lặp ngày/tuần/tháng/năm, nhắc trước 0–10080 phút; `calendar.agenda()` gộp mọi nguồn có ngày |
+| `home.items` · `home.maintenance` · `home.service_log` | Đồ dùng + bảo hành, lịch bảo dưỡng, lịch sử sửa chữa (`home.record_service()` dời hạn + tùy chọn ghi chi) |
+| `documents.documents` (+ view `documents_v`) | Giấy tờ: số **mã hóa** (`number_enc`), chỉ giữ 4 số cuối; `documents.reveal_number()` ghi nhật ký mỗi lần xem. Mặc định riêng tư + được bảo vệ |
+| `family_vault.keys` · `family_vault.items` | Family Vault — chỉ chứa khóa đã bọc và dữ liệu đã mã hóa trên thiết bị; RLS chỉ chủ kho (không có nhánh quản trị) |
+| `tasks.tasks` | Việc gia đình: giao người, hạn, lặp lại (xong → tự tạo kỳ sau), điểm thưởng; `tasks.points_board()` |
+| `notebook.recipes` · `meal_plans` · `notes` | Công thức, thực đơn tuần, ghi chú; `notebook.add_to_shopping()` đưa nguyên liệu vào Mua sắm |
+
+Mã hóa cột: `core.enc()` / `core.dec()` dùng pgcrypto AES-256 với khóa `column_key` trong Supabase Vault.
+
 ## Hàm chính (gọi từ giao diện)
 
 | Hàm | Việc |
@@ -137,6 +155,9 @@ Hàm **chỉ máy chủ** gọi được (giao diện bị chặn): `create_invi
 | 07:00 hằng ngày | `people.queue_event_reminders()` — thông báo sinh nhật/giỗ/kỷ niệm, theo quyền xem của từng người |
 | 07:05 hằng ngày | `finance.process_recurring()` — nhắc khoản định kỳ đến hạn (chỉ nhắc, không tự ghi tiền) |
 | 07:10 hằng ngày | `bills.queue_due_reminders()` — nhắc hóa đơn trước hạn 3 ngày, đúng hạn, quá hạn |
+| 07:15 hằng ngày | `core.queue_life_reminders()` — giấy tờ hết hạn, lịch tiêm, bảo hành, bảo dưỡng, việc hôm nay |
+| Mỗi 15 phút | `health.queue_med_reminders()` — nhắc giờ thuốc |
+| Mỗi 5 phút | `calendar.queue_reminders()` — nhắc sự kiện trước giờ hẹn |
 | 08:00 hằng ngày | `time_capsule.queue_openings()` — báo người nhận khi hộp thời gian tới ngày mở |
 | Mỗi 5 phút | `nha-minh-send-push` — gọi Edge Function `send-push` gửi thông báo đẩy (tôn trọng giờ yên lặng) |
 | 02:30 hằng ngày (GitHub Actions) | Sao lưu + khôi phục thử + dọn tệp đã hết hạn |

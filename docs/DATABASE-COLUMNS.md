@@ -188,6 +188,35 @@ _Tự sinh từ migration bằng scripts/gen-db-docs.sql. Không sửa tay._
 | deleted_by | uuid |  |  |
 | delete_batch | uuid |  |  |
 
+## calendar.events
+
+| Cột | Kiểu | Bắt buộc | Mặc định |
+| --- | --- | --- | --- |
+| id | uuid | có | gen_random_uuid() |
+| family_id | uuid | có |  |
+| owner_id | uuid | có | auth.uid() |
+| visibility | text | có | 'family'::text |
+| title | text | có |  |
+| category | text | có | 'gia_dinh'::text |
+| starts_at | timestamp with time zone | có |  |
+| ends_at | timestamp with time zone |  |  |
+| all_day | boolean | có | false |
+| location | text |  |  |
+| notes | text |  |  |
+| person_ids | ARRAY | có | '{}'::uuid[] |
+| recurrence | text | có | 'none'::text |
+| recur_until | date |  |  |
+| remind_minutes | ARRAY | có | '{60}'::integer[] |
+| is_protected | boolean | có | false |
+| version | integer | có | 1 |
+| created_by | uuid | có | auth.uid() |
+| created_at | timestamp with time zone | có | now() |
+| updated_by | uuid |  |  |
+| updated_at | timestamp with time zone | có | now() |
+| deleted_at | timestamp with time zone |  |  |
+| deleted_by | uuid |  |  |
+| delete_batch | uuid |  |  |
+
 ## core.activity_log
 
 | Cột | Kiểu | Bắt buộc | Mặc định |
@@ -500,6 +529,77 @@ _Tự sinh từ migration bằng scripts/gen-db-docs.sql. Không sửa tay._
 | data_kind | text | có |  |
 | title_column | text | có |  |
 
+## documents.documents
+
+| Cột | Kiểu | Bắt buộc | Mặc định |
+| --- | --- | --- | --- |
+| id | uuid | có | gen_random_uuid() |
+| family_id | uuid | có |  |
+| owner_id | uuid | có | auth.uid() |
+| visibility | text | có | 'private'::text |
+| person_id | uuid |  |  |
+| kind | text | có |  |
+| title | text | có |  |
+| number | text |  |  |
+| number_enc | bytea |  |  |
+| number_last4 | text |  |  |
+| issued_on | date |  |  |
+| expires_on | date |  |  |
+| issuer | text |  |  |
+| storage_place | text |  |  |
+| notes | text |  |  |
+| file_ids | ARRAY | có | '{}'::uuid[] |
+| remind_days | ARRAY | có | '{60,30,7}'::integer[] |
+| is_protected | boolean | có | true |
+| version | integer | có | 1 |
+| created_by | uuid | có | auth.uid() |
+| created_at | timestamp with time zone | có | now() |
+| updated_by | uuid |  |  |
+| updated_at | timestamp with time zone | có | now() |
+| deleted_at | timestamp with time zone |  |  |
+| deleted_by | uuid |  |  |
+| delete_batch | uuid |  |  |
+
+## family_vault.items
+
+| Cột | Kiểu | Bắt buộc | Mặc định |
+| --- | --- | --- | --- |
+| id | uuid | có | gen_random_uuid() |
+| family_id | uuid | có |  |
+| owner_id | uuid | có | auth.uid() |
+| ciphertext | text | có |  |
+| iv | text | có |  |
+| file_ids | ARRAY | có | '{}'::uuid[] |
+| is_protected | boolean | có | false |
+| version | integer | có | 1 |
+| created_by | uuid | có | auth.uid() |
+| created_at | timestamp with time zone | có | now() |
+| updated_by | uuid |  |  |
+| updated_at | timestamp with time zone | có | now() |
+| deleted_at | timestamp with time zone |  |  |
+| deleted_by | uuid |  |  |
+| delete_batch | uuid |  |  |
+
+## family_vault.keys
+
+| Cột | Kiểu | Bắt buộc | Mặc định |
+| --- | --- | --- | --- |
+| user_id | uuid | có |  |
+| family_id | uuid | có |  |
+| kdf | text | có | 'PBKDF2-SHA256'::text |
+| kdf_iterations | integer | có |  |
+| salt | text | có |  |
+| wrapped_key | text | có |  |
+| wrap_iv | text | có |  |
+| recovery_wrapped_key | text | có |  |
+| recovery_iv | text | có |  |
+| recovery_salt | text | có |  |
+| auto_lock_minutes | smallint | có | 5 |
+| created_at | timestamp with time zone | có | now() |
+| updated_at | timestamp with time zone | có | now() |
+| failed_unlocks | integer | có | 0 |
+| locked_until | timestamp with time zone |  |  |
+
 ## finance.accounts
 
 | Cột | Kiểu | Bắt buộc | Mặc định |
@@ -747,6 +847,242 @@ _Tự sinh từ migration bằng scripts/gen-db-docs.sql. Không sửa tay._
 | deleted_by | uuid |  |  |
 | delete_batch | uuid |  |  |
 
+## health.medications
+
+| Cột | Kiểu | Bắt buộc | Mặc định |
+| --- | --- | --- | --- |
+| id | uuid | có | gen_random_uuid() |
+| family_id | uuid | có |  |
+| owner_id | uuid | có | auth.uid() |
+| visibility | text | có | 'private'::text |
+| person_id | uuid | có |  |
+| name | text | có |  |
+| dosage_text | text | có |  |
+| times | ARRAY | có | '{}'::text[] |
+| start_on | date | có | ((now() AT TIME ZONE 'Asia/Ho_Chi_Minh': |
+| end_on | date |  |  |
+| prescribed_by | text |  |  |
+| record_id | uuid |  |  |
+| notes | text |  |  |
+| active | boolean | có | true |
+| is_protected | boolean | có | false |
+| version | integer | có | 1 |
+| created_by | uuid | có | auth.uid() |
+| created_at | timestamp with time zone | có | now() |
+| updated_by | uuid |  |  |
+| updated_at | timestamp with time zone | có | now() |
+| deleted_at | timestamp with time zone |  |  |
+| deleted_by | uuid |  |  |
+| delete_batch | uuid |  |  |
+
+## health.records
+
+| Cột | Kiểu | Bắt buộc | Mặc định |
+| --- | --- | --- | --- |
+| id | uuid | có | gen_random_uuid() |
+| family_id | uuid | có |  |
+| owner_id | uuid | có | auth.uid() |
+| visibility | text | có | 'private'::text |
+| person_id | uuid | có |  |
+| kind | text | có |  |
+| title | text | có |  |
+| occurred_on | date | có |  |
+| facility | text |  |  |
+| doctor | text |  |  |
+| notes | text |  |  |
+| notes_enc | bytea |  |  |
+| file_ids | ARRAY | có | '{}'::uuid[] |
+| is_protected | boolean | có | false |
+| version | integer | có | 1 |
+| created_by | uuid | có | auth.uid() |
+| created_at | timestamp with time zone | có | now() |
+| updated_by | uuid |  |  |
+| updated_at | timestamp with time zone | có | now() |
+| deleted_at | timestamp with time zone |  |  |
+| deleted_by | uuid |  |  |
+| delete_batch | uuid |  |  |
+
+## health.vaccinations
+
+| Cột | Kiểu | Bắt buộc | Mặc định |
+| --- | --- | --- | --- |
+| id | uuid | có | gen_random_uuid() |
+| family_id | uuid | có |  |
+| owner_id | uuid | có | auth.uid() |
+| visibility | text | có | 'private'::text |
+| person_id | uuid | có |  |
+| vaccine | text | có |  |
+| dose_no | smallint |  |  |
+| given_on | date |  |  |
+| next_due_on | date |  |  |
+| place | text |  |  |
+| batch_no | text |  |  |
+| notes | text |  |  |
+| file_ids | ARRAY | có | '{}'::uuid[] |
+| is_protected | boolean | có | false |
+| version | integer | có | 1 |
+| created_by | uuid | có | auth.uid() |
+| created_at | timestamp with time zone | có | now() |
+| updated_by | uuid |  |  |
+| updated_at | timestamp with time zone | có | now() |
+| deleted_at | timestamp with time zone |  |  |
+| deleted_by | uuid |  |  |
+| delete_batch | uuid |  |  |
+
+## home.items
+
+| Cột | Kiểu | Bắt buộc | Mặc định |
+| --- | --- | --- | --- |
+| id | uuid | có | gen_random_uuid() |
+| family_id | uuid | có |  |
+| owner_id | uuid | có | auth.uid() |
+| visibility | text | có | 'family'::text |
+| name | text | có |  |
+| category | text | có | 'dien_tu'::text |
+| brand | text |  |  |
+| model | text |  |  |
+| serial_no | text |  |  |
+| location | text |  |  |
+| purchased_on | date |  |  |
+| price | bigint |  |  |
+| shop | text |  |  |
+| warranty_until | date |  |  |
+| file_ids | ARRAY | có | '{}'::uuid[] |
+| notes | text |  |  |
+| is_protected | boolean | có | false |
+| version | integer | có | 1 |
+| created_by | uuid | có | auth.uid() |
+| created_at | timestamp with time zone | có | now() |
+| updated_by | uuid |  |  |
+| updated_at | timestamp with time zone | có | now() |
+| deleted_at | timestamp with time zone |  |  |
+| deleted_by | uuid |  |  |
+| delete_batch | uuid |  |  |
+
+## home.maintenance
+
+| Cột | Kiểu | Bắt buộc | Mặc định |
+| --- | --- | --- | --- |
+| id | uuid | có | gen_random_uuid() |
+| family_id | uuid | có |  |
+| owner_id | uuid | có | auth.uid() |
+| visibility | text | có | 'family'::text |
+| item_id | uuid |  |  |
+| title | text | có |  |
+| every_months | smallint |  |  |
+| next_due_on | date |  |  |
+| last_done_on | date |  |  |
+| notes | text |  |  |
+| is_protected | boolean | có | false |
+| version | integer | có | 1 |
+| created_by | uuid | có | auth.uid() |
+| created_at | timestamp with time zone | có | now() |
+| updated_by | uuid |  |  |
+| updated_at | timestamp with time zone | có | now() |
+| deleted_at | timestamp with time zone |  |  |
+| deleted_by | uuid |  |  |
+| delete_batch | uuid |  |  |
+
+## home.service_log
+
+| Cột | Kiểu | Bắt buộc | Mặc định |
+| --- | --- | --- | --- |
+| id | uuid | có | gen_random_uuid() |
+| family_id | uuid | có |  |
+| owner_id | uuid | có | auth.uid() |
+| visibility | text | có | 'family'::text |
+| item_id | uuid |  |  |
+| maintenance_id | uuid |  |  |
+| done_on | date | có |  |
+| title | text | có |  |
+| cost | bigint |  |  |
+| vendor | text |  |  |
+| transaction_id | uuid |  |  |
+| notes | text |  |  |
+| file_ids | ARRAY | có | '{}'::uuid[] |
+| is_protected | boolean | có | false |
+| version | integer | có | 1 |
+| created_by | uuid | có | auth.uid() |
+| created_at | timestamp with time zone | có | now() |
+| updated_by | uuid |  |  |
+| updated_at | timestamp with time zone | có | now() |
+| deleted_at | timestamp with time zone |  |  |
+| deleted_by | uuid |  |  |
+| delete_batch | uuid |  |  |
+
+## notebook.meal_plans
+
+| Cột | Kiểu | Bắt buộc | Mặc định |
+| --- | --- | --- | --- |
+| id | uuid | có | gen_random_uuid() |
+| family_id | uuid | có |  |
+| owner_id | uuid | có | auth.uid() |
+| visibility | text | có | 'family'::text |
+| plan_date | date | có |  |
+| meal | text | có |  |
+| recipe_id | uuid |  |  |
+| title | text |  |  |
+| note | text |  |  |
+| is_protected | boolean | có | false |
+| version | integer | có | 1 |
+| created_by | uuid | có | auth.uid() |
+| created_at | timestamp with time zone | có | now() |
+| updated_by | uuid |  |  |
+| updated_at | timestamp with time zone | có | now() |
+| deleted_at | timestamp with time zone |  |  |
+| deleted_by | uuid |  |  |
+| delete_batch | uuid |  |  |
+
+## notebook.notes
+
+| Cột | Kiểu | Bắt buộc | Mặc định |
+| --- | --- | --- | --- |
+| id | uuid | có | gen_random_uuid() |
+| family_id | uuid | có |  |
+| owner_id | uuid | có | auth.uid() |
+| visibility | text | có | 'family'::text |
+| title | text | có |  |
+| body | text |  |  |
+| pinned | boolean | có | false |
+| color | text | có | 'kem'::text |
+| tags | ARRAY | có | '{}'::text[] |
+| is_protected | boolean | có | false |
+| version | integer | có | 1 |
+| created_by | uuid | có | auth.uid() |
+| created_at | timestamp with time zone | có | now() |
+| updated_by | uuid |  |  |
+| updated_at | timestamp with time zone | có | now() |
+| deleted_at | timestamp with time zone |  |  |
+| deleted_by | uuid |  |  |
+| delete_batch | uuid |  |  |
+
+## notebook.recipes
+
+| Cột | Kiểu | Bắt buộc | Mặc định |
+| --- | --- | --- | --- |
+| id | uuid | có | gen_random_uuid() |
+| family_id | uuid | có |  |
+| owner_id | uuid | có | auth.uid() |
+| visibility | text | có | 'family'::text |
+| title | text | có |  |
+| ingredients | text |  |  |
+| steps | text |  |  |
+| servings | smallint |  |  |
+| minutes | smallint |  |  |
+| tags | ARRAY | có | '{}'::text[] |
+| for_baby | boolean | có | false |
+| photo_file_id | uuid |  |  |
+| source | text |  |  |
+| is_protected | boolean | có | false |
+| version | integer | có | 1 |
+| created_by | uuid | có | auth.uid() |
+| created_at | timestamp with time zone | có | now() |
+| updated_by | uuid |  |  |
+| updated_at | timestamp with time zone | có | now() |
+| deleted_at | timestamp with time zone |  |  |
+| deleted_by | uuid |  |  |
+| delete_batch | uuid |  |  |
+
 ## people.custom_fields
 
 | Cột | Kiểu | Bắt buộc | Mặc định |
@@ -908,6 +1244,35 @@ _Tự sinh từ migration bằng scripts/gen-db-docs.sql. Không sửa tay._
 | visibility | text | có | 'family'::text |
 | name | text | có |  |
 | status | text | có | 'open'::text |
+| is_protected | boolean | có | false |
+| version | integer | có | 1 |
+| created_by | uuid | có | auth.uid() |
+| created_at | timestamp with time zone | có | now() |
+| updated_by | uuid |  |  |
+| updated_at | timestamp with time zone | có | now() |
+| deleted_at | timestamp with time zone |  |  |
+| deleted_by | uuid |  |  |
+| delete_batch | uuid |  |  |
+
+## tasks.tasks
+
+| Cột | Kiểu | Bắt buộc | Mặc định |
+| --- | --- | --- | --- |
+| id | uuid | có | gen_random_uuid() |
+| family_id | uuid | có |  |
+| owner_id | uuid | có | auth.uid() |
+| visibility | text | có | 'family'::text |
+| title | text | có |  |
+| notes | text |  |  |
+| category | text | có | 'viec_nha'::text |
+| assignee | uuid |  |  |
+| due_on | date |  |  |
+| priority | smallint | có | 2 |
+| status | text | có | 'todo'::text |
+| recurrence | text | có | 'none'::text |
+| points | smallint | có | 0 |
+| done_at | timestamp with time zone |  |  |
+| done_by | uuid |  |  |
 | is_protected | boolean | có | false |
 | version | integer | có | 1 |
 | created_by | uuid | có | auth.uid() |
