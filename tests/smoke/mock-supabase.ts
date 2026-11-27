@@ -1,3 +1,11 @@
+// Ảnh minh họa cho bản xem thử: mỗi tệp một bức tranh phong cảnh vẽ bằng SVG (không tải ảnh thật).
+const PALETTES = [['#F2C9A0', '#C97B4A', '#7A4A2E'], ['#BFE0D4', '#6FA58C', '#2F5D4E'], ['#F6D8A8', '#E0A458', '#8B5E3C'], ['#D9C8E8', '#9B7BB8', '#4E3A66'], ['#BFD7EA', '#6B9AC4', '#2E4C6D'], ['#F4C7C3', '#D97C74', '#7D3B35']];
+export function demoImg(path: string): string {
+  let h = 0; for (const c of String(path)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const [a, b, c] = PALETTES[h % PALETTES.length]; const sx = 120 + (h % 160), sy = 70 + (h % 40);
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 300'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='${a}'/><stop offset='1' stop-color='#FFF8EE'/></linearGradient></defs><rect width='400' height='300' fill='url(#g)'/><circle cx='${sx}' cy='${sy}' r='28' fill='#FFF3D6'/><path d='M0 210 Q100 ${140 + (h % 50)} 200 200 T400 ${180 + (h % 30)} V300 H0Z' fill='${b}'/><path d='M0 250 Q120 ${210 + (h % 30)} 260 250 T400 240 V300 H0Z' fill='${c}'/></svg>`;
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
 // Máy chủ Supabase GIẢ — chỉ để chạy thử giao diện trong trình duyệt tự động (tests/smoke).
 // Không dùng trong ứng dụng thật.
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -214,7 +222,7 @@ export function createClient() {
       rpc: async (fn: string, a: any) => ({ data: rpcs[`${s}.${fn}`] ? rpcs[`${s}.${fn}`](a) : rpcs[fn] ? rpcs[fn](a) : null, error: null }),
       from: (t: string) => query(`${s}.${t}`),
     }),
-    storage: { from: () => ({ createSignedUrl: async () => ({ data: { signedUrl: '/icon.svg' }, error: null }), createSignedUrls: async (paths: string[]) => ({ data: paths.map((p) => ({ path: p, signedUrl: '/icon.svg' })), error: null }), upload: async () => ({ error: null }), download: async () => ({ data: null }) }) },
+    storage: { from: () => ({ createSignedUrl: async (p: string) => ({ data: { signedUrl: demoImg(p) }, error: null }), createSignedUrls: async (paths: string[]) => ({ data: paths.map((p) => ({ path: p, signedUrl: demoImg(p) })), error: null }), upload: async () => ({ error: null }), download: async () => ({ data: null }) }) },
     functions: { invoke: async (name: string, o: any) => {
       if (name !== 'ai-assist') return { data: { ok: true }, error: null };
       const b = o?.body ?? {};
