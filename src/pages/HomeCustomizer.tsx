@@ -4,19 +4,23 @@ import { usePerms } from '../lib/auth';
 import { useUiPrefs } from '../lib/uiPrefs';
 import { Modal, Spinner, useToast } from '../ui/kit';
 import { NAV, navAllowed } from '../ui/Layout';
+import { Icon, NAV_ICON } from '../ui/icons';
 
-/** [mã, tên, nửa cột trên máy tính, chỉ quản trị] */
-export const HOME_BLOCKS: [string, string, boolean, boolean][] = [
-  ['loi_chao', '👋 Lời chào', false, false],
-  ['the_thong_tin', '🪪 Thẻ thông tin (đi tiêm, đi khám)', false, false],
-  ['hom_nay', '📅 Hôm nay & việc của tôi', false, false],
-  ['tai_chinh', '💰 Chi tiêu tháng, hóa đơn, cần mua', false, false],
-  ['ky_niem', '🖼️ Ngày này năm xưa, hộp thời gian', false, false],
-  ['su_kien', '🎂 Sinh nhật, ngày giỗ sắp tới', true, false],
-  ['thong_bao', '🔔 Thông báo mới', true, false],
-  ['thanh_vien', '👨‍👩‍👧 Số hồ sơ, tài khoản', true, false],
-  ['sao_luu', '💾 Tình trạng sao lưu', true, true],
+/** [mã, tên, cỡ trên máy tính (full = cả hàng, main = cột rộng, side = cột hẹp), chỉ quản trị] */
+export const HOME_BLOCKS: [string, string, 'full' | 'main' | 'side', boolean][] = [
+  ['loi_chao', 'Lời chào & điểm nổi bật hôm nay', 'full', false],
+  ['thanh_vien', 'Thành viên', 'full', false],
+  ['the_thong_tin', 'Lối tắt (ghi thu chi, ghi nhanh, thẻ thông tin…)', 'full', false],
+  ['hom_nay', 'Hôm nay & sắp tới', 'main', false],
+  ['tai_chinh', 'Tài chính tháng này', 'side', false],
+  ['viec', 'Việc nhà', 'main', false],
+  ['tien_ich', 'Hóa đơn · Mua sắm · Tiêm chủng · Sinh nhật', 'side', false],
+  ['ky_niem', 'Kỷ niệm gia đình', 'side', false],
+  ['thong_bao', 'Thông báo mới', 'main', false],
+  ['sao_luu', 'Tình trạng sao lưu', 'side', true],
 ];
+/** Mã khối của phiên bản trang chính trước (để khối mới tự hiện cho người đã tùy chỉnh). */
+export const LEGACY_HOME = ['loi_chao', 'the_thong_tin', 'hom_nay', 'tai_chinh', 'ky_niem', 'su_kien', 'thong_bao', 'thanh_vien', 'sao_luu'];
 export const DEFAULT_HOME = HOME_BLOCKS.map((b) => b[0]);
 export const DEFAULT_BOTTOM = NAV.filter((n) => n.mobile && n.to !== '/').map((n) => n.to);
 
@@ -26,7 +30,8 @@ export function HomeCustomizer({ onClose }: { onClose: () => void }) {
   const { prefs, save } = useUiPrefs();
   const [tab, setTab] = useState<'home' | 'bottom'>('home');
   const blocks = HOME_BLOCKS.filter((b) => !b[3] || perms.isAdmin);
-  const shown0 = (prefs.home_blocks ?? DEFAULT_HOME).filter((k) => blocks.some((b) => b[0] === k));
+  const saved = prefs.home_blocks;
+  const shown0 = (saved ? [...saved, ...DEFAULT_HOME.filter((k) => !saved.includes(k) && !LEGACY_HOME.includes(k))] : DEFAULT_HOME).filter((k) => blocks.some((b) => b[0] === k));
   const [shown, setShown] = useState<string[]>(shown0);
   const hidden = blocks.filter((b) => !shown.includes(b[0])).map((b) => b[0]);
   const navChoices = NAV.filter((n) => n.to !== '/' && navAllowed(n, perms) && !n.admin);
@@ -66,12 +71,12 @@ export function HomeCustomizer({ onClose }: { onClose: () => void }) {
             <div className="chips">{navChoices.map((n) => {
               const on = bottom.includes(n.to);
               return <button key={n.to} type="button" className={`chip ${on ? 'on' : ''}`} aria-pressed={on} disabled={!on && bottom.length >= 4}
-                onClick={() => setBottom(on ? bottom.filter((x) => x !== n.to) : [...bottom, n.to])}>{n.icon} {n.short ?? n.label}</button>;
+                onClick={() => setBottom(on ? bottom.filter((x) => x !== n.to) : [...bottom, n.to])}><Icon name={NAV_ICON[n.to] ?? 'circle'} size={16} /> {n.short ?? n.label}</button>;
             })}</div>
             <div className="bottom-preview">
-              <span>🏠<small>Tổng quan</small></span>
-              {bottom.map((t) => { const n = NAV.find((x) => x.to === t)!; return <span key={t}>{n.icon}<small>{n.short ?? n.label}</small></span>; })}
-              <span>☰<small>Thêm</small></span>
+              <span><Icon name="home" /><small>Tổng quan</small></span>
+              {bottom.map((t) => { const n = NAV.find((x) => x.to === t)!; return <span key={t}><Icon name={NAV_ICON[t] ?? 'circle'} /><small>{n.short ?? n.label}</small></span>; })}
+              <span><Icon name="menu" /><small>Thêm</small></span>
             </div>
           </>
         )}

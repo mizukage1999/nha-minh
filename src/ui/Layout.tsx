@@ -1,4 +1,5 @@
 // Khung ứng dụng: thanh bên (máy tính), thanh trên + thanh dưới (điện thoại), tự khóa, báo mất mạng.
+import { Icon, NAV_ICON } from './icons';
 import { useUiPrefs } from '../lib/uiPrefs';
 import { store } from '../lib/store';
 import { PalettePicker } from './PalettePicker';
@@ -135,18 +136,18 @@ export function Layout({ children }: { children: ReactNode }) {
       {!online && <div className="offline-banner">Đang mất mạng — dữ liệu sẽ không lưu được cho đến khi có mạng lại.</div>}
       <header className="topbar">
         <div className="brand"><img src="/icon.svg" alt="" />Nhà Mình</div>
-        <span className="row" style={{ gap: 4 }}><Link to="/tim-kiem" className="btn ghost small" aria-label="Tìm kiếm">🔍</Link><Link to="/menu" className="btn ghost small" aria-label="Menu">☰</Link></span>
+        <span className="row" style={{ gap: 4 }}><Link to="/tim-kiem" className="btn ghost small" aria-label="Tìm kiếm"><Icon name="search" /></Link><Link to="/menu" className="btn ghost small" aria-label="Menu"><Icon name="menu" /></Link></span>
       </header>
       <div className="shell">
         <nav className="sidebar" aria-label="Điều hướng chính">
           <div className="brand"><img src="/icon.svg" alt="" /><div>{me?.membership?.family_name ?? 'Nhà Mình'}<small>NHÀ MÌNH · FAMILY HUB</small></div></div>
-          <Link to="/tim-kiem" className={`nav-link search-link ${isActive('/tim-kiem') ? 'active' : ''}`}><span className="ico" aria-hidden>🔍</span>Tìm kiếm…</Link>
+          <Link to="/tim-kiem" className={`nav-link search-link ${isActive('/tim-kiem') ? 'active' : ''}`}><span className="ico" aria-hidden><Icon name="search" size={18} /></span>Tìm kiếm…</Link>
           {GROUPS.map((g, gi) => {
             const list = items.filter((n) => n.group === g);
             if (!list.length) return null;
             return <div key={g} className="nav-group" data-g={gi}><div className="nav-group-title">{g}</div>{list.map((n) => (
               <Link key={n.to} to={n.to} className={`nav-link ${isActive(n.to) ? 'active' : ''}`}>
-                <span className="ico" aria-hidden>{n.icon}</span>{n.label}
+                <span className="ico" aria-hidden><Icon name={NAV_ICON[n.to] ?? "circle"} size={18} /></span>{n.label}
                 {n.to === '/thong-bao' && unread > 0 && <span className="nav-badge">{unread}</span>}
               </Link>))}</div>;
           })}
@@ -163,11 +164,11 @@ export function Layout({ children }: { children: ReactNode }) {
       <nav className="bottom-nav" aria-label="Điều hướng nhanh">
         {bottomItems.map((n) => (
           <Link key={n.to} to={n.to} className={isActive(n.to) ? 'active' : ''}>
-            <span className="ico" aria-hidden>{n.icon}</span>{n.short ?? n.label}
-            {n.to === '/thong-bao' && unread > 0 ? ` (${unread})` : ''}
+            <span className="ico" aria-hidden><Icon name={NAV_ICON[n.to] ?? "circle"} size={22} /></span><span className="lbl">{n.to === '/' ? 'Trang chủ' : (n.short ?? n.label)}</span>
+            {n.to === '/thong-bao' && unread > 0 && <span className="dot-badge">{unread}</span>}
           </Link>
         ))}
-        <Link to="/menu" className={path === '/menu' ? 'active' : ''}><span className="ico" aria-hidden>☰</span>Thêm</Link>
+        <Link to="/menu" className={path === '/menu' ? 'active' : ''}><span className="ico" aria-hidden><Icon name="menu" size={22} /></span><span className="lbl">Thêm</span></Link>
       </nav>
     </>
   );
@@ -180,12 +181,12 @@ export function MenuPage() {
   return (
     <div className="stack">
       <h1>Menu</h1>
-      <Link to="/tim-kiem" className="card row" style={{ color: 'inherit' }}>🔍 Tìm trong cả nhà…</Link>
+      <Link to="/tim-kiem" className="card row" style={{ color: 'inherit' }}><Icon name="search" /> Tìm trong cả nhà…</Link>
       {GROUPS.map((g, gi) => {
         const list = NAV.filter((n) => n.group === g && navAllowed(n, perms));
         if (!list.length) return null;
         return <div key={g} className="card nav-group" data-g={gi}><div className="nav-group-title">{g}</div><ul className="list menu-grid">
-          {list.map((n) => <li key={n.to}><Link to={n.to} className="grow row" style={{ color: 'inherit' }}><span aria-hidden>{n.icon}</span>{n.label}</Link></li>)}
+          {list.map((n) => <li key={n.to}><Link to={n.to} className="grow row" style={{ color: 'inherit' }}><span className="menu-ico" aria-hidden><Icon name={NAV_ICON[n.to] ?? "circle"} size={18} /></span>{n.label}</Link></li>)}
         </ul></div>;
       })}
       <div className="card row">
