@@ -5,7 +5,8 @@ import { unwrap } from '../lib/errors';
 import { fileUrl, uploadDocument } from '../lib/files';
 import { parseMoney, vnd } from '../lib/money';
 import { core, people, supabase } from '../lib/supabase';
-import { Confirm, Modal, Spinner, useAction, useLoad, useToast } from './kit';
+import { ShareButton } from './ShareDialog';
+import { Confirm, Modal, Spinner, useAction, useLoad, useToast, VisibilitySelect } from './kit';
 
 export type FieldType = 'text' | 'textarea' | 'date' | 'datetime' | 'number' | 'money' | 'select' | 'person' | 'member' | 'check' | 'tags' | 'times' | 'files';
 export interface Field {
@@ -107,13 +108,10 @@ export function RecordForm({ title, schema, table, fields, initial, defaults, fi
             : <label key={f.key} className="field" style={f.wide || f.type === 'textarea' || f.type === 'files' ? { gridColumn: '1 / -1' } : undefined}>{f.label}{input(f)}{f.hint && <span className="hint">{f.hint}</span>}</label>)}
         </div>
         {withVisibility && (
-          <label className="field">Ai được xem
-            <select value={v.visibility as string} onChange={(e) => set('visibility', e.target.value)}>
-              <option value="family">Cả nhà (người có quyền)</option><option value="admins">Chỉ quản trị viên</option><option value="private">Chỉ mình tôi</option>
-            </select>
-          </label>
+          <VisibilitySelect value={v.visibility as string} onChange={(x) => set('visibility', x)} />
         )}
         {footer}
+        {typeof initial?.id === 'string' && (initial.owner_id === perms.userId) && <div className="row"><ShareButton table={`${schema}.${table}`} id={initial.id} /></div>}
         <div className="form-actions"><button type="button" className="btn secondary" onClick={onClose}>Hủy</button><button className="btn" disabled={busy || uploading}>{busy ? <Spinner /> : 'Lưu'}</button></div>
       </form>
     </Modal>
@@ -163,5 +161,5 @@ export function TrashButton({ table, id, label = 'Xóa', what = 'Mục này', on
 export function useCanEdit(module: string) {
   const perms = usePerms();
   return (row: { owner_id: string; visibility: string }) => row.owner_id === perms.userId
-    || (row.visibility === 'family' && perms.can(module, 'edit')) || (row.visibility === 'admins' && perms.isAdmin);
+    || ((row.visibility === 'family' || (row.visibility === 'adults' && perms.isAdult)) && perms.can(module, 'edit')) || (row.visibility === 'admins' && perms.isAdmin);
 }

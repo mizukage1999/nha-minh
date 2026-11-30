@@ -10,7 +10,7 @@ import { Link, useRouter } from '../lib/router';
 import { core, supabase } from '../lib/supabase';
 import { ROLE_LABEL, Spinner } from './kit';
 
-export interface NavItem { to: string; label: string; icon: string; admin?: boolean; owner?: boolean; mobile?: boolean; short?: string; need?: string; group: string }
+export interface NavItem { to: string; label: string; icon: string; admin?: boolean; owner?: boolean; adult?: boolean; mobile?: boolean; short?: string; need?: string; group: string }
 export const NAV: NavItem[] = [
   { to: '/', label: 'Tổng quan', icon: '🏠', mobile: true, group: 'Hằng ngày' },
   { to: '/hop-thu', label: 'Family Inbox', icon: '📥', need: 'inbox', short: 'Inbox', group: 'Hằng ngày' },
@@ -19,9 +19,9 @@ export const NAV: NavItem[] = [
   { to: '/thong-bao', label: 'Thông báo', icon: '🔔', mobile: true, group: 'Hằng ngày' },
   { to: '/tro-ly', label: 'Trợ lý AI', icon: '✨', need: 'assistant', group: 'Hằng ngày' },
   { to: '/tai-chinh', label: 'Tài chính', icon: '💰', mobile: true, need: 'finance', group: 'Tiền bạc' },
-  { to: '/hoa-don', label: 'Hóa đơn', icon: '🧾', need: 'finance', group: 'Tiền bạc' },
+  { to: '/hoa-don', label: 'Hóa đơn', icon: '🧾', need: 'bills', group: 'Tiền bạc' },
   { to: '/mua-sam', label: 'Mua sắm', icon: '🛒', mobile: true, need: 'shopping', group: 'Tiền bạc' },
-  { to: '/the-thong-tin', label: 'Thẻ thông tin', icon: '🪪', group: 'Gia đình' },
+  { to: '/the-thong-tin', label: 'Thẻ thông tin', icon: '🪪', need: 'infocard', group: 'Gia đình' },
   { to: '/thanh-vien', label: 'Hồ sơ thành viên', icon: '👨‍👩‍👧', mobile: true, short: 'Thành viên', group: 'Gia đình' },
   { to: '/cay-gia-dinh', label: 'Cây gia đình', icon: '🌳', need: 'family_tree', group: 'Gia đình' },
   { to: '/suc-khoe', label: 'Sức khỏe', icon: '🩺', need: 'health', group: 'Gia đình' },
@@ -34,9 +34,9 @@ export const NAV: NavItem[] = [
   { to: '/hop-thoi-gian', label: 'Hộp thời gian', icon: '⏳', need: 'time_capsule', group: 'Kỷ niệm' },
   { to: '/tai-khoan-gia-dinh', label: 'Tài khoản & vai trò', icon: '🔑', group: 'Hệ thống' },
   { to: '/phan-quyen', label: 'Phân quyền', icon: '🧩', admin: true, group: 'Hệ thống' },
-  { to: '/thung-rac', label: 'Thùng rác', icon: '🗑️', group: 'Hệ thống' },
-  { to: '/nhat-ky', label: 'Nhật ký hoạt động', icon: '📜', group: 'Hệ thống' },
-  { to: '/sao-luu', label: 'Sao lưu & xuất dữ liệu', icon: '💾', group: 'Hệ thống' },
+  { to: '/thung-rac', adult: true, label: 'Thùng rác', icon: '🗑️', group: 'Hệ thống' },
+  { to: '/nhat-ky', adult: true, label: 'Nhật ký hoạt động', icon: '📜', group: 'Hệ thống' },
+  { to: '/sao-luu', adult: true, label: 'Sao lưu & xuất dữ liệu', icon: '💾', group: 'Hệ thống' },
   { to: '/tinh-trang', label: 'Tình trạng hệ thống', icon: '🩻', admin: true, group: 'Hệ thống' },
   { to: '/bao-mat', label: 'Bảo mật', icon: '🛡️', group: 'Hệ thống' },
   { to: '/cai-dat', label: 'Cài đặt', icon: '⚙️', admin: true, group: 'Hệ thống' },
@@ -46,7 +46,9 @@ const GROUPS = ['Hằng ngày', 'Tiền bạc', 'Gia đình', 'Kỷ niệm', 'H�
 type Perms = ReturnType<typeof usePerms>;
 export function navAllowed(n: NavItem, perms: Perms) {
   if (n.admin && !perms.isAdmin) return false;
+  if (n.adult && !perms.isAdult) return false;
   if (!n.need) return true;
+  if (n.need === 'infocard') return perms.can('health') || perms.can('documents');
   if (n.need === 'finance') return perms.canFinance;
   if (n.need === 'shopping') return perms.canShopping;
   return perms.can(n.need);

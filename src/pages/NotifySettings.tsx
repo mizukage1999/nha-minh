@@ -23,10 +23,10 @@ export function NotifySettings() {
   const act = useAction();
   const prefs = useLoad(async () => (await unwrap(core().from('notification_prefs').select('*').maybeSingle())) as NotificationPrefs | null, []);
   const subs = useLoad(async () => (await unwrap(core().from('push_subscriptions').select('id, device_label, created_at, last_success_at'))) as { id: string; device_label: string }[], []);
-  const [p, setP] = useState<{ push: boolean; qs: string; qe: string; muted: string[] } | null>(null);
+  const [p, setP] = useState<{ push: boolean; qs: string; qe: string; muted: string[]; hide: boolean } | null>(null);
   useEffect(() => { pushStatus().then(setStatus, () => setStatus('unsupported')); }, []);
   useEffect(() => { if (!prefs.loading) setP({ push: prefs.data?.push_enabled ?? true, qs: (prefs.data?.quiet_start ?? '22:00').slice(0, 5),
-    qe: (prefs.data?.quiet_end ?? '06:30').slice(0, 5), muted: prefs.data?.muted_kinds ?? [] }); }, [prefs.loading, prefs.data]);
+    qe: (prefs.data?.quiet_end ?? '06:30').slice(0, 5), muted: prefs.data?.muted_kinds ?? [], hide: !!(prefs.data as { hide_preview?: boolean } | null)?.hide_preview }); }, [prefs.loading, prefs.data]);
 
   return (
     <section className="card">
@@ -43,6 +43,9 @@ export function NotifySettings() {
       {p && (
         <div className="stack">
           <label className="check"><input type="checkbox" checked={p.push} onChange={(e) => setP({ ...p, push: e.target.checked })} /> Cho phép gửi thông báo đẩy tới tôi</label>
+          <div className="alert info" style={{ margin: 0 }}>🔒 Thông báo về <b>tài chính, hóa đơn, giấy tờ, sức khỏe, thuốc</b> và <b>chia sẻ riêng</b> luôn chỉ hiện
+            “Bạn có thông báo mới — mở ứng dụng để xem” trên màn hình khóa. Nội dung đầy đủ chỉ xem được trong ứng dụng.</div>
+          <label className="check"><input type="checkbox" checked={p.hide} onChange={(e) => setP({ ...p, hide: e.target.checked })} /> Ẩn nội dung của <b>mọi</b> thông báo trên màn hình khóa</label>
           <div className="form-grid">
             <label className="field">Giờ yên lặng từ<input type="time" value={p.qs} onChange={(e) => setP({ ...p, qs: e.target.value })} /></label>
             <label className="field">đến<input type="time" value={p.qe} onChange={(e) => setP({ ...p, qe: e.target.value })} /></label>
@@ -54,6 +57,7 @@ export function NotifySettings() {
           </div>
           <div className="form-actions"><button className="btn" disabled={act.busy} onClick={() => act.run(async () => {
             await unwrap(core().rpc('set_notification_prefs', { p_push: p.push, p_quiet_start: p.qs, p_quiet_end: p.qe, p_muted: p.muted }));
+            await unwrap(core().rpc('set_push_privacy', { p_hide: p.hide }));
           }, 'Đã lưu cài đặt thông báo')}>Lưu</button></div>
         </div>
       )}

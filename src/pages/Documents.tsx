@@ -1,6 +1,7 @@
 // MODULE 11 — Giấy tờ và tài liệu: CCCD, hộ chiếu, khai sinh, sổ đỏ, bảo hiểm… ảnh gốc + nơi cất bản giấy + nhắc hết hạn.
 // Số giấy tờ được mã hóa khi lưu; chỉ hiện 4 số cuối, bấm "Hiện số" mới giải mã và việc xem được ghi nhật ký.
 import { useState } from 'react';
+import { needsReauth, useReauth } from '../lib/reauth';
 import { usePerms } from '../lib/auth';
 import { unwrap } from '../lib/errors';
 import { fmtDate } from '../lib/format';
@@ -31,6 +32,8 @@ export function DocumentsPage() {
   const canEdit = useCanEdit('documents');
   const [form, setForm] = useState<Record<string, unknown> | null | undefined>(undefined);
   const [shown, setShown] = useState<Record<string, string>>({});
+  const reauth = useReauth();
+  const [fresh, setFresh] = useState(() => reauth.isFresh());
   const data = useLoad(() => unwrap(documents().from('documents_v').select('*').order('kind').order('title')) as Promise<Doc[]>, []);
   if (!perms.can('documents')) return <Empty icon="🔒">Bạn chưa được cấp quyền xem giấy tờ.</Empty>;
   if (data.loading || refs.loading) return <Loading />;
@@ -41,8 +44,14 @@ export function DocumentsPage() {
   for (const d of docs) { const k = d.person_id ?? ''; groups.set(k, [...(groups.get(k) ?? []), d]); }
   const reveal = async (id: string) => {
     if (shown[id]) { setShown(({ [id]: _, ...rest }) => rest); return; }
-    try { const n = await unwrap(documents().rpc('reveal_number', { p_id: id })) as string; setShown((s) => ({ ...s, [id]: n })); setTimeout(() => setShown(({ [id]: _, ...rest }) => rest), 30_000); }
-    catch (e) { toast.error(e); }
+    const run = async () => { const n = await unwrap(documents().rpc('reveal_number', { p_id: id })) as string; setShown((s) => ({ ...s, [id]: n })); setTimeout(() => setShown(({ [id]: _, ...rest }) => rest), 30_000); };
+    try { await run(); }
+    catch (e) {
+      if (!needsReauth(e)) { toast.error(e); return; }
+      if (!(await reauth.ensure('Xem số giấy tờ đầy đủ cần xác thực lại.'))) return;
+      setFresh(true);
+      try { await run(); } catch (e2) { toast.error(e2); }
+    }
   };
   const toggleProtect = async (d: Doc) => { try { await unwrap(documents().from('documents').update({ is_protected: !d.is_protected }).eq('id', d.id)); data.reload(); } catch (e) { toast.error(e); } };
   return (
@@ -50,6 +59,12 @@ export function DocumentsPage() {
       <PageHead title="Giấy tờ & tài liệu" sub="Ảnh gốc giấy tờ, nơi cất bản giấy, nhắc trước khi hết hạn. Số giấy tờ được mã hóa; mặc định chỉ mình bạn xem.">
         {perms.can('documents', 'create') && <button className="btn" onClick={() => setForm(null)}>+ Giấy tờ</button>}
       </PageHead>
+      {!fresh && docs.some((d) => d.is_protected && d.file_ids.length > 0) && (
+        <div className="private-gate" style={{ marginBottom: 12 }}>
+          <span className="pg-ico">🛡</span>
+          <div className="grow"><b>Ảnh giấy tờ được bảo vệ đang khóa</b><span className="faint">Xác thực lại để mở ảnh / bản scan trong 10 phút. Lần mở được ghi vào nhật ký.</span></div>
+          <button className="btn small" onClick={async () => { if (await reauth.ensure('Mở ảnh giấy tờ được bảo vệ cần xác thực lại.')) { setFresh(true); data.reload(); } }}>Mở khóa</button>
+        </div>)}
       {soon.length > 0 && <div className="alert warn" style={{ marginBottom: 12 }}>⏰ Sắp hết hạn: {soon.map((d) => `${d.title} (${d.days_to_expiry! < 0 ? 'đã hết hạn' : d.days_to_expiry === 0 ? 'hôm nay' : `còn ${d.days_to_expiry} ngày`})`).join(' · ')}</div>}
       {docs.length === 0 ? <div className="card"><Empty icon="🪪">Chưa có giấy tờ nào. Chụp CCCD, khai sinh, bảo hiểm… để khi cần là có ngay.</Empty></div> :
         [...groups.entries()].map(([pid, list]) => (
@@ -58,6 +73,8 @@ export function DocumentsPage() {
               <li key={d.id} className="stack" style={{ gap: 4 }}>
                 <div className="row"><span style={{ fontSize: '1.3rem' }}>{DOC_KINDS.find(([k]) => k === d.kind)?.[2]}</span><b>{d.title}</b>
                   {d.visibility === 'private' && <span className="faint" title="Chỉ mình tôi">🔒</span>}
+                  {d.visibility === 'adults' && <Badge>Người lớn</Badge>}{d.visibility === 'family' && <Badge>Cả nhà</Badge>}
+                  {d.owner_id !== perms.userId && <Badge tone="amber">Được chia sẻ</Badge>}
                   {d.days_to_expiry !== null && (d.days_to_expiry < 0 ? <Badge tone="red">Đã hết hạn</Badge> : d.days_to_expiry <= 60 ? <Badge tone="amber">Còn {d.days_to_expiry} ngày</Badge> : null)}
                   <span className="spacer" />
                   {canEdit(d) && <><button className="btn ghost small" onClick={() => setForm(d as unknown as Record<string, unknown>)}>Sửa</button>
@@ -70,7 +87,7 @@ export function DocumentsPage() {
                 </span>
                 {d.storage_place && <span className="faint">📍 Bản giấy: {d.storage_place}</span>}
                 {d.notes && <p className="pre">{d.notes}</p>}
-                <FileLinks ids={d.file_ids} />
+                {d.is_protected && !fresh && d.file_ids.length > 0 ? <span className="faint">🔒 {d.file_ids.length} tệp — mở khóa để xem</span> : <FileLinks ids={d.file_ids} />}
               </li>))}</ul></div>
           </section>))}
       {form !== undefined && <RecordForm title={form ? 'Sửa giấy tờ' : 'Giấy tờ mới'} schema="documents" table="documents" fields={FIELDS} refs={refs.data}

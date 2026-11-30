@@ -420,7 +420,7 @@ create policy shareable_read on core.shareable_tables for select to authenticate
 grant select on core.shareable_tables to authenticated;
 insert into core.shareable_tables values
   ('album.albums','album','title','/album'), ('album.items','album','caption','/album'),
-  ('baby.milestones','baby','title','/hanh-trinh-be'), ('baby.diary','baby','body','/hanh-trinh-be'),
+  ('baby.milestones','baby','title','/hanh-trinh-cua-be'), ('baby.diary','baby','body','/hanh-trinh-cua-be'),
   ('bills.utility_accounts','bills','name','/hoa-don'),
   ('calendar.events','calendar','title','/lich'),
   ('documents.documents','documents','title','/giay-to'),

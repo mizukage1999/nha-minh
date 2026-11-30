@@ -664,3 +664,48 @@ a { color: var(--brown-dark); }
   .greet-date, .greet h1, .greet p { padding-right: 84px; }
   .greet-chips { margin-right: -18px; }
 }
+
+/* Khu vực riêng / cổng xác thực lại */
+.private-gate { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 16px; background: var(--gold-bg); border: 1px solid #EADBB2; }
+.private-gate .grow { display: flex; flex-direction: column; min-width: 0; }
+.private-gate .faint { font-size: .84rem; }
+.pg-ico { width: 38px; height: 38px; border-radius: 12px; background: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 1.15rem; flex-shrink: 0; }
+
+/* Khu vực riêng trên trang chính */
+.h-card.private .h-ico { background: var(--gold-bg); color: #7C5F22; }
+.pa-locked { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+.pa-locked p { margin: 0; color: var(--ink-2); font-size: .92rem; }
+.pa-bill { display: flex; align-items: center; gap: 10px; margin-top: 14px; padding: 12px; border-radius: 14px; background: var(--cream); color: var(--ink); text-decoration: none; }
+.pa-bill.is-warn { background: var(--red-bg); }
+.pa-bill .tile-ico { margin: 0; width: 36px; height: 36px; }
+.pa-bill > span:last-child { display: flex; flex-direction: column; min-width: 0; } .pa-bill small { color: var(--ink-3); font-size: .8rem; }
+.pa-close { margin-top: 10px; }
+
+/* Giao diện trẻ em: chữ to hơn, nút lớn, màu tươi hơn */
+.home.kid .greet { background: linear-gradient(135deg, #FFF1D6 0%, #F2F7EC 60%, #E7F1F6 100%); }
+.home.kid .chore-title { font-size: 1.05rem; }
+.home.kid .chk { width: 52px; height: 52px; }
+.home.kid .h-head h2 { font-size: 1.15rem; }
+.home.kid .sc { font-size: .98rem; }
+
+/* Phân quyền */
+.access-grid th { vertical-align: bottom; white-space: nowrap; }
+.access-grid th small { display: block; font-weight: 500; color: var(--ink-3); font-size: .72rem; }
+.access-grid th .link-btn.on { color: var(--brown-dark); text-decoration: underline; }
+.access-grid td { white-space: nowrap; }
+.lv { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: .74rem; font-weight: 650; }
+.lv-full { background: var(--sage-bg); color: var(--brown-dark); } .lv-add { background: var(--gold-bg); color: #7C5F22; }
+.lv-view { background: #E6EEF3; color: #4D6878; } .lv-none { color: var(--ink-3); } .lv-lock { background: var(--red-bg); color: var(--red); }
+.lv-mark { color: var(--accent); font-size: .6rem; margin-left: 3px; vertical-align: super; }
+.pm { min-width: 34px; height: 30px; border-radius: 8px; border: 1px solid var(--line); background: #fff; cursor: pointer; font: inherit; font-weight: 700; color: var(--ink-3); }
+.pm.on { background: var(--sage-bg); color: var(--brown-dark); border-color: var(--brown-soft); }
+.pm.allow { box-shadow: inset 0 0 0 2px var(--gold); } .pm.deny { background: var(--red-bg); border-color: #E8C4BD; color: var(--red); }
+.pm sup { color: #9A7420; }
+.ok-t { color: var(--green); } .bad-t { color: var(--red); }
+
+.vault-open { position: sticky; top: 8px; z-index: 5; display: flex; align-items: center; gap: 10px; justify-content: space-between; padding: 10px 14px; border-radius: 14px; background: var(--gold-bg); border: 1px solid #EADBB2; font-size: .9rem; }
+.matrix th:first-child, .matrix td:first-child { z-index: 1; }
+@media (max-width: 600px) {
+  .matrix th:first-child, .matrix td:first-child { white-space: normal; min-width: 108px; max-width: 120px; font-size: .82rem; box-shadow: 1px 0 0 var(--line); }
+  .matrix .pm { min-width: 30px; height: 30px; }
+}

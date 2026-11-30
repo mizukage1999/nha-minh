@@ -180,7 +180,7 @@ function Notes() {
             {n.body && <p className="pre">{n.body}</p>}
             <span className="faint">{n.tags.map((t) => '#' + t).join(' ')} · {fmtDate(n.updated_at)}</span>
           </div>))}</div>)}
-      {form !== undefined && <RecordForm title={form ? 'Sửa ghi chú' : 'Ghi chú mới'} schema="notebook" table="notes" fields={NOTE_FIELDS} initial={form} defaults={{ color: 'kem' }}
+      {form !== undefined && <RecordForm title={form ? 'Sửa ghi chú' : 'Ghi chú mới'} schema="notebook" table="notes" defaultVisibility="private" fields={NOTE_FIELDS} initial={form} defaults={{ color: 'kem' }}
         footer={form?.id && canEdit(form as { owner_id: string; visibility: string }) ? <TrashButton table="notebook.notes" id={form.id as string} onDone={() => { setForm(undefined); data.reload(); }} /> : undefined}
         onClose={() => setForm(undefined)} onSaved={() => { setForm(undefined); data.reload(); }} />}
     </>

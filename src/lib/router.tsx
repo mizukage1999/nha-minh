@@ -26,6 +26,8 @@ export function RouterProvider({ children }: { children: ReactNode }) {
     setPath(u.pathname);
     window.scrollTo(0, 0);
   };
+  // Bản xem thử (khung nhúng): cho thanh "Xem như…" chuyển trang.
+  if (memory()) (window as unknown as { __NM_NAV__?: (to: string) => void }).__NM_NAV__ = navigate;
   return <Ctx.Provider value={{ path, navigate }}>{children}</Ctx.Provider>;
 }
 

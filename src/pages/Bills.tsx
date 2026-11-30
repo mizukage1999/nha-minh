@@ -31,7 +31,7 @@ export function BillsPage() {
     ]);
     return { utils, trends, accounts };
   }, []);
-  if (!perms.canFinance) return <Empty icon="🔒">Bạn không có quyền xem hóa đơn gia đình.</Empty>;
+  if (!perms.can('bills')) return <Empty icon="🔒">Bạn không có quyền xem hóa đơn gia đình.</Empty>;
   if (data.loading) return <Loading />;
   if (data.error) return <ErrorBox error={data.error} onRetry={data.reload} />;
   const { utils, trends, accounts } = data.data!;

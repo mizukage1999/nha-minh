@@ -137,4 +137,21 @@ export const ROLE_LABEL: Record<string, string> = {
   owner: 'Chủ hệ thống', admin: 'Quản trị viên', backup_admin: 'Quản trị dự phòng',
   adult: 'Người lớn', child: 'Con', guest: 'Khách',
 };
-export const VIS_LABEL: Record<string, string> = { private: 'Riêng tư', admins: 'Quản trị viên', family: 'Cả nhà' };
+export const VIS_LABEL: Record<string, string> = { private: 'Chỉ mình tôi', admins: 'Quản trị viên', adults: 'Người lớn', family: 'Cả nhà' };
+const VIS_OPTIONS: [string, string][] = [
+  ['private', 'Chỉ mình tôi'],
+  ['adults', 'Người lớn trong nhà (trẻ em không thấy)'],
+  ['family', 'Cả nhà (kể cả trẻ em có quyền)'],
+  ['admins', 'Chỉ quản trị viên'],
+];
+/** Chọn "Ai được xem" dùng chung — 4 mức, database kiểm tra (core.row_visible). */
+export function VisibilitySelect({ value, onChange, label = 'Ai được xem', hint }: { value: string; onChange: (v: string) => void; label?: string; hint?: string }) {
+  return (
+    <label className="field">{label}
+      <select value={value} onChange={(e) => onChange(e.target.value)}>
+        {VIS_OPTIONS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+      </select>
+      {hint && <span className="hint">{hint}</span>}
+    </label>
+  );
+}

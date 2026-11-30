@@ -116,3 +116,16 @@ Tổng cuối: **349 kiểm thử database** · 52 kiểm thử đơn vị · 6 
 - Supabase Free tự tạm dừng khi ít hoạt động: dữ liệu không mất, bấm Restore.
 - Đổi mật khẩu database Supabase → nhớ cập nhật secret `SUPABASE_DB_URL`.
 - Không bao giờ dán `service_role key` vào giao diện, tin nhắn hay email.
+
+## Phân quyền hiển thị theo thành viên (migration 0014)
+
+Chi tiết đầy đủ: [PHAN-QUYEN.md](PHAN-QUYEN.md). Tóm tắt các lớp bảo vệ:
+
+- `core.can()` = vai trò + quyền riêng từng thành viên (`core.member_permissions`, chặn thắng cho phép) + **khóa cứng** 6 module với trẻ em/khách (`core.child_locked`).
+- Mức hiển thị bản ghi: `private` / `admins` / `adults` (mới) / `family`; `core.row_visible()` kiểm tra ở RLS.
+- Tệp đính kèm: `core.files` chỉ đọc được khi đọc được **bản ghi chứa tệp** (`core.file_refs` + `core.file_ref_visible`, chạy với quyền người gọi). Vá lỗ cũ: tệp "Cả nhà" trước đây ai cũng liệt kê được qua API.
+- Chia sẻ riêng: `core.share_record` / `core.revoke_share` — chỉ chủ bản ghi; không chia sẻ module khóa cứng cho trẻ em; kiểm tra lại cả lúc đọc (`core.share_ok`).
+- Xác thực lại: `core.recent_auth(10)` đọc `amr` trong JWT do Supabase Auth ký. Bắt buộc cho `documents.reveal_number` và tệp của giấy tờ được bảo vệ (`documents.file_lock`).
+- Thông báo đẩy: `core.claim_push_batch` thay nội dung các loại nhạy cảm (hóa đơn, khoản định kỳ, giấy tờ, thuốc, tiêm, chia sẻ) bằng câu chung; người dùng có thể ẩn nội dung mọi thông báo (`hide_preview`).
+- Lịch sử: `core.permission_audit` (quản trị) — cấp/thu quyền, chia sẻ, xem số giấy tờ, mở Vault, xác thực lại. Tiêu đề giấy tờ người khác đã xem không hiện cho quản trị.
+- Kiểm thử: `tests/db/21_privacy.sql` đóng vai quản trị / 2 người lớn / trẻ em / khách gọi thẳng bảng và hàm (74 kiểm tra).

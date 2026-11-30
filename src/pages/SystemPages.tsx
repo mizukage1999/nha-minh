@@ -5,7 +5,7 @@ import { unwrap } from '../lib/errors';
 import { fmtBytes, fmtDateTime, fold } from '../lib/format';
 import { Link, currentSearch, replaceUrl } from '../lib/router';
 import { core } from '../lib/supabase';
-import { Badge, Empty, ErrorBox, Loading, PageHead, Spinner, ROLE_LABEL, useLoad, useToast } from '../ui/kit';
+import { Badge, Empty, ErrorBox, Loading, PageHead, useLoad } from '../ui/kit';
 
 const MODULE_LABEL: Record<string, [string, string]> = {
   people: ['👨‍👩‍👧', 'Hồ sơ'], finance: ['💰', 'Tài chính'], bills: ['🧾', 'Hóa đơn'], shopping: ['🛒', 'Mua sắm'], album: ['🖼️', 'Album'], baby: ['👶', 'Hành trình của bé'],
@@ -44,40 +44,6 @@ export function SearchPage() {
   );
 }
 
-const ACTIONS: [string, string][] = [['view', 'Xem'], ['create', 'Thêm'], ['edit', 'Sửa'], ['delete', 'Xóa'], ['download', 'Tải'], ['share', 'Chia sẻ']];
-const ROLES = ['backup_admin', 'adult', 'child', 'guest'];
-
-export function PermissionsPage() {
-  const perms = usePerms();
-  const toast = useToast();
-  const [role, setRole] = useState('adult');
-  const [busy, setBusy] = useState<string | null>(null);
-  const m = useLoad(() => unwrap(core().rpc('permission_matrix', { p_family: perms.familyId })) as Promise<{ role_key: string; module_key: string; module_name: string; module_no: number; actions: string[] }[]>, [perms.familyId]);
-  if (!perms.isAdmin) return <Empty icon="🔒">Chỉ quản trị viên xem được bảng phân quyền.</Empty>;
-  if (m.loading) return <Loading />;
-  if (m.error) return <ErrorBox error={m.error} onRetry={m.reload} />;
-  const rows = m.data!.filter((r) => r.role_key === role);
-  const toggle = async (module: string, action: string, on: boolean) => {
-    const k = `${module}:${action}`; setBusy(k);
-    try { await unwrap(core().rpc('set_role_permission', { p_family: perms.familyId, p_role: role, p_module: module, p_action: action, p_on: on })); toast.ok(on ? 'Đã cấp quyền' : 'Đã bỏ quyền'); m.reload(); }
-    catch (e) { toast.error(e); } finally { setBusy(null); }
-  };
-  return (
-    <div>
-      <PageHead title="Phân quyền" sub={perms.isOwner ? 'Bật / tắt từng quyền theo vai trò. Mọi thay đổi ghi nhật ký và báo cho quản trị viên. Không có quyền nào được cấp tự động.' : 'Chỉ chủ hệ thống thay đổi được. Bạn đang xem.'} />
-      <div className="alert info" style={{ marginBottom: 12 }}>Chủ hệ thống và quản trị viên luôn có toàn quyền (khi đăng nhập 2 lớp). Mục <b>“Chỉ mình tôi”</b> của từng người vẫn riêng tư dù vai trò có quyền xem module. Trẻ em và khách không bao giờ dùng được Trợ lý AI; khách không được xóa / chia sẻ.</div>
-      <div className="seg" style={{ marginBottom: 10 }}>{ROLES.map((r) => <button key={r} className={role === r ? 'on' : ''} onClick={() => setRole(r)}>{ROLE_LABEL[r]}</button>)}</div>
-      <div className="card table-wrap"><table className="table matrix">
-        <thead><tr><th>Module</th>{ACTIONS.map(([, l]) => <th key={l}>{l}</th>)}</tr></thead>
-        <tbody>{rows.map((r) => (
-          <tr key={r.module_key}><td>{r.module_no}. {r.module_name}</td>{ACTIONS.map(([a]) => {
-            const on = r.actions.includes(a); const k = `${r.module_key}:${a}`;
-            return <td key={a}>{busy === k ? <Spinner /> : <input type="checkbox" aria-label={`${r.module_name} – ${a}`} checked={on} disabled={!perms.isOwner} onChange={() => void toggle(r.module_key, a, !on)} />}</td>;
-          })}</tr>))}</tbody>
-      </table></div>
-    </div>
-  );
-}
 
 interface Health { db_bytes: number; db_limit_bytes: number; storage_bytes: number; storage_quota_bytes: number; files: number; last_backup: { at: string; status: string; verified: boolean; kind: string } | null;
   last_verified_backup_at: string | null; column_key: boolean; cron: boolean; push_devices: number; push_pending: number; ai_enabled: boolean; ai_month_spent_usd: number; trash_items: number;

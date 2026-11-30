@@ -153,7 +153,11 @@ function Unlocked({ dek, row, autoLock, onLock, onRekeyed }: { dek: CryptoKey; r
   const cur = items.data?.find((i) => i.id === open);
   return (
     <div className="stack">
-      <div className="alert info">Đang mở · tự khóa sau {autoLock} phút không thao tác. <b>Không lưu</b> mật khẩu Internet Banking, mã PIN thẻ, mã OTP — kể cả trong kho.</div>
+      <div className="vault-open">
+        <span>🔓 Đang mở · tự khóa sau {autoLock} phút không thao tác, hoặc khi rời trang / ẩn ứng dụng quá 1 phút.</span>
+        <button className="btn small" onClick={onLock}>🔒 Khóa ngay</button>
+      </div>
+      <div className="alert info"><b>Không lưu</b> mật khẩu Internet Banking, mã PIN thẻ, mã OTP — kể cả trong kho.</div>
       <div className="row">
         <input className="grow" placeholder="Tìm trong kho (tìm trên máy, không gửi đi)" value={q} onChange={(e) => setQ(e.target.value)} />
         <button className="btn" onClick={() => setEditing(null)}>+ Thêm</button>

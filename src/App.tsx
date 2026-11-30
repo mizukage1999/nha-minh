@@ -1,9 +1,11 @@
 // Điều hướng + kiểm tra trạng thái tài khoản trước khi vào ứng dụng.
 import { UiPrefsProvider } from './lib/uiPrefs';
+import { ReauthProvider } from './lib/reauth';
 import { AuthProvider, useAuth } from './lib/auth';
 import { configError } from './lib/supabase';
 import { matchPath, Redirect, RouterProvider, useRouter } from './lib/router';
-import { Layout, MenuPage } from './ui/Layout';
+import { Layout, MenuPage, NAV, navAllowed } from './ui/Layout';
+import { usePerms } from './lib/auth';
 import { Loading, ToastProvider } from './ui/kit';
 import { AcceptInvitePage, AuthLayout, BootstrapPage, ForgotPasswordPage, LoginPage, NoFamilyPage, ResetPasswordPage } from './pages/AuthPages';
 import { MfaChallengePage, MfaRequiredPage } from './pages/MfaPages';
@@ -44,7 +46,7 @@ const InboxPage = page(() => import('./pages/Inbox'), 'InboxPage');
 const AssistantPage = page(() => import('./pages/Assistant'), 'AssistantPage');
 const InfoCardPage = page(() => import('./pages/InfoCard'), 'InfoCardPage');
 const SearchPage = page(() => import('./pages/SystemPages'), 'SearchPage');
-const PermissionsPage = page(() => import('./pages/SystemPages'), 'PermissionsPage');
+const PermissionsPage = page(() => import('./pages/Permissions'), 'PermissionsPage');
 const SystemHealthPage = page(() => import('./pages/SystemPages'), 'SystemHealthPage');
 
 const PUBLIC = ['/dang-nhap', '/quen-mat-khau'];
@@ -69,10 +71,15 @@ function Gate() {
   // Quản trị bắt buộc có 2 lớp.
   if (['owner', 'admin', 'backup_admin'].includes(me.membership.role) && !me.has_mfa) return <MfaRequiredPage />;
   if (PUBLIC.includes(path) || path === '/chap-nhan-loi-moi') return <Redirect to="/" />;
-  return <UiPrefsProvider><Layout><Suspense fallback={<Loading />}><Routes path={path} /></Suspense></Layout></UiPrefsProvider>;
+  return <UiPrefsProvider><ReauthProvider><Layout><Suspense fallback={<Loading />}><Routes path={path} /></Suspense></Layout></ReauthProvider></UiPrefsProvider>;
 }
 
 function Routes({ path }: { path: string }) {
+  const perms = usePerms();
+  const { me } = useAuth();
+  // Chặn mở thẳng bằng địa chỉ trang khi không có quyền (database vẫn chặn dữ liệu — đây chỉ để báo rõ ràng).
+  const nav = NAV.find((n) => n.to === path);
+  if (me && nav && !navAllowed(nav, perms)) return <div className="empty"><span className="ico">🔒</span>Tài khoản của bạn không được mở mục này. <a href="/">Về Trang chủ</a></div>;
   const person = matchPath('/thanh-vien/:id', path);
   if (person) return <PersonDetailPage id={person.id} />;
   switch (path) {

@@ -48,3 +48,12 @@
 - **Trợ lý AI**: tắt sẵn. Muốn bật: nhập khóa API vào Supabase Secrets, rồi vào Trợ lý AI → Cấu hình (giá, ngân sách tháng nhỏ). Mỗi câu hỏi đều hiện chi phí để đồng ý trước.
 - Giữ an toàn 4 thứ: khóa sao lưu `age`, `column_key`, 10 mã khôi phục 2 lớp, mã khôi phục Family Vault của bạn.
 - Khi mất điện thoại: đăng nhập bằng mật khẩu + **một mã khôi phục** → bật lại 2 lớp. Mất cả mã: nhờ quản trị dự phòng (chờ 48 giờ).
+
+## Ai được xem gì
+
+- Khi thêm mục mới, chọn **Ai được xem**: *Chỉ mình tôi*, *Người lớn trong nhà* (trẻ em không thấy), *Cả nhà* (kể cả trẻ em), *Chỉ quản trị viên*.
+- Muốn cho **một người** xem một mục riêng tư: mở mục đó → **Chia sẻ riêng** → chọn người và thời hạn. Thu hồi bất cứ lúc nào.
+- Trang chính có **Khu vực riêng** cho tài chính và hóa đơn: bấm *Mở khu vực riêng*, nhập mật khẩu (hoặc mã 2 lớp) — số liệu tự ẩn lại sau 5 phút.
+- Xem số giấy tờ đầy đủ hoặc ảnh giấy tờ được bảo vệ cần xác thực lại (có hiệu lực 10 phút).
+- Quản trị viên: **Hệ thống → Phân quyền** để xem bảng *Ai xem được gì*, cấp/chặn quyền cho từng người, xem danh sách chia sẻ và lịch sử.
+- Tài khoản trẻ em có giao diện riêng; tài chính, hóa đơn, giấy tờ, Family Vault, sức khỏe và Trợ lý AI **không bao giờ** mở được cho trẻ em.

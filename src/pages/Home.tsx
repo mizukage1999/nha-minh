@@ -69,7 +69,7 @@ export function HomePage() {
               <b>{i.name}</b><span className="faint">{[i.brand, i.model].filter(Boolean).join(' ')}{i.location ? ' · ' + i.location : ''}</span></div></div>
             <div className="row" style={{ marginTop: 6 }}>{warrantyBadge(i.warranty_until, t)}{i.price ? <span className="faint">{vnd(i.price)}</span> : null}</div>
           </button>))}</div>)}
-      {form !== undefined && <RecordForm title={form ? 'Sửa đồ dùng' : 'Đồ dùng mới'} schema="home" table="items" fields={ITEM_FIELDS} initial={form}
+      {form !== undefined && <RecordForm title={form ? 'Sửa đồ dùng' : 'Đồ dùng mới'} schema="home" table="items" defaultVisibility="adults" fields={ITEM_FIELDS} initial={form}
         defaults={{ category: 'dien_tu' }} onClose={() => setForm(undefined)} onSaved={(id) => { setForm(undefined); data.reload(); setOpen(id); }} />}
       {cur && <ItemDetail item={cur} maint={maint.filter((m) => m.item_id === cur.id)} editable={canEdit(cur)} onEdit={() => { setOpen(null); setForm(cur as unknown as Record<string, unknown>); }}
         onClose={() => setOpen(null)} onChanged={data.reload} />}
@@ -110,7 +110,7 @@ function ItemDetail({ item, maint, editable, onEdit, onClose, onChanged }: { ite
           <li key={l.id} className="row"><span className="faint" style={{ minWidth: 84 }}>{fmtDate(l.done_on)}</span><span className="grow">{l.title}{l.vendor ? ' · ' + l.vendor : ''}</span>{l.cost ? <b>{vnd(l.cost)}</b> : null}</li>))}</ul>}
         {editable && <div className="form-actions"><TrashButton table="home.items" id={item.id} what="Đồ dùng này cùng lịch bảo dưỡng và lịch sử" onDone={() => { onClose(); onChanged(); }} /><button className="btn secondary" onClick={onEdit}>Sửa thông tin</button></div>}
       </div>
-      {mForm !== undefined && <RecordForm title={mForm ? 'Sửa lịch bảo dưỡng' : 'Lịch bảo dưỡng'} schema="home" table="maintenance" fields={MAINT_FIELDS} initial={mForm}
+      {mForm !== undefined && <RecordForm title={mForm ? 'Sửa lịch bảo dưỡng' : 'Lịch bảo dưỡng'} schema="home" table="maintenance" defaultVisibility="adults" fields={MAINT_FIELDS} initial={mForm}
         fixed={{ item_id: item.id, visibility: item.visibility }} withVisibility={false} onClose={() => setMForm(undefined)} onSaved={() => { setMForm(undefined); onChanged(); }} />}
       {done && <ServiceForm m={done} canFinance={perms.canFinance} onClose={() => setDone(null)} onSaved={() => { setDone(null); onChanged(); logs.reload(); }} />}
     </Modal>

@@ -83,8 +83,11 @@ export function usePerms() {
     isOwner: role === 'owner' && aal2,
     isAdmin: (role === 'owner' || role === 'admin') && aal2,
     canCreate: role !== null && ['owner', 'admin', 'backup_admin', 'adult'].includes(role),
-    canFinance: (role === 'adult' || role === 'backup_admin') || ((role === 'owner' || role === 'admin') && aal2),
-    canShopping: role !== null && role !== 'guest',
+    /** Tài chính: có ít nhất mức "Xem tổng quan". Chi tiết từng mức: can('finance', 'view' | 'create' | 'edit'). */
+    canFinance: grants.has('finance:summary'),
+    canShopping: grants.has('shopping:view'),
+    isChild: role === 'child',
+    isAdult: role !== null && ['owner', 'admin', 'backup_admin', 'adult'].includes(role),
     /** Có quyền `action` trên `module` không (theo vai trò + module đã bật). */
     can: (module: string, action = 'view') => grants.has(`${module}:${action}`),
     canEmergency: (role === 'owner' || role === 'admin' || role === 'backup_admin') && aal2,

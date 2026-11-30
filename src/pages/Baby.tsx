@@ -108,7 +108,7 @@ function TrashLink({ table, id, onDone }: { table: string; id: string; onDone: (
 
 function MilestoneForm({ kid, onClose, onSaved }: { kid: Kid; onClose: () => void; onSaved: () => void }) {
   const perms = usePerms();
-  const [f, setF] = useState({ kind: 'cuoi', title: 'Biết cười', occurred_on: todayVN(), note: '', album_item_id: '', visibility: 'family' });
+  const [f, setF] = useState({ kind: 'cuoi', title: 'Biết cười', occurred_on: todayVN(), note: '', album_item_id: '', visibility: 'adults' });
   const photos = useLoad(async () => {
     const tagged = await unwrap(album().from('item_people').select('item_id').eq('person_id', kid.id)) as { item_id: string }[];
     if (!tagged.length) return [];
@@ -147,7 +147,7 @@ function MilestoneForm({ kid, onClose, onSaved }: { kid: Kid; onClose: () => voi
 
 function DiaryForm({ kid, onClose, onSaved }: { kid: Kid; onClose: () => void; onSaved: () => void }) {
   const perms = usePerms();
-  const [f, setF] = useState({ entry_date: todayVN(), body: '', mood: '', visibility: 'family' });
+  const [f, setF] = useState({ entry_date: todayVN(), body: '', mood: '', visibility: 'adults' });
   const { busy, run } = useAction();
   return (
     <Modal title={`Nhật ký của ${kid.nickname || kid.full_name}`} onClose={onClose}>

@@ -1,6 +1,6 @@
 // Kiểu dữ liệu khớp với database (supabase/migrations). Cập nhật khi thêm cột.
 export type Role = 'owner' | 'admin' | 'backup_admin' | 'adult' | 'child' | 'guest';
-export type Visibility = 'private' | 'admins' | 'family';
+export type Visibility = 'private' | 'admins' | 'adults' | 'family';
 
 export interface Membership {
   id: string; family_id: string; family_name: string; role: Role; status: 'active' | 'invited';

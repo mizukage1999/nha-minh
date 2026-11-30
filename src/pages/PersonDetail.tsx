@@ -7,7 +7,8 @@ import { ageParts, fmtDate, fmtDateTime, todayVN } from '../lib/format';
 import { Link, useRouter } from '../lib/router';
 import { core, people } from '../lib/supabase';
 import type { CustomField, Person, PersonDetails, PersonEvent, Relationship, VersionRow, Visibility } from '../lib/types';
-import { Avatar, Badge, Confirm, Empty, ErrorBox, Loading, Modal, Spinner, useAction, useLoad, useToast, VIS_LABEL } from '../ui/kit';
+import { ShareButton } from '../ui/ShareDialog';
+import { Avatar, Badge, Confirm, Empty, ErrorBox, Loading, Modal, Spinner, useAction, useLoad, useToast, VIS_LABEL , VisibilitySelect } from '../ui/kit';
 import { GENDER_LABEL, PersonForm, SIDE_LABEL, useAvatarUrl } from './People';
 
 const KIND_LABEL: Record<string, string> = { birthday: 'Sinh nhật', death_anniversary: 'Ngày giỗ', wedding: 'Ngày cưới', anniversary: 'Kỷ niệm', other: 'Khác' };
@@ -125,7 +126,9 @@ function InfoTab({ p, canEdit }: { p: Person; canEdit: boolean }) {
       </section>
       <section className="card">
         <div className="card-head"><h2>Thông tin cá nhân</h2>
-          {canEdit && <button className="btn secondary small" onClick={() => setEditing(true)}>{d ? 'Sửa' : 'Thêm'}</button>}</div>
+          <span className="row" style={{ gap: 4 }}>
+            {d && (p.owner_id === perms.userId || p.user_id === perms.userId) && <ShareButton table="people.person_details" id={p.id} />}
+            {canEdit && <button className="btn secondary small" onClick={() => setEditing(true)}>{d ? 'Sửa' : 'Thêm'}</button>}</span></div>
         {details.loading ? <Loading /> : details.error ? <ErrorBox error={details.error} /> : !d ? (
           <p className="faint">Chưa có thông tin, hoặc thông tin đang ở chế độ riêng tư.</p>
         ) : (
@@ -180,12 +183,8 @@ function DetailsForm({ p, d, fields, familyId, onClose, onSaved }: { p: Person; 
   return (
     <Modal title={`Thông tin cá nhân · ${p.full_name}`} onClose={onClose}>
       <form onSubmit={submit}>
-        <label className="field" style={{ marginBottom: 12 }}>Ai được xem phần này
-          <select value={f.visibility} onChange={(e) => set('visibility', e.target.value)}>
-            <option value="private">Riêng tư — chỉ người tạo hồ sơ và chính người này</option>
-            <option value="admins">Thêm quản trị viên</option>
-            <option value="family">Cả nhà</option>
-          </select></label>
+        <div style={{ marginBottom: 12 }}><VisibilitySelect label="Ai được xem phần này" value={f.visibility} onChange={(x) => set('visibility', x)}
+          hint="Trẻ em chỉ xem được thông tin chi tiết của chính mình. Muốn cho riêng một người xem, dùng nút Chia sẻ riêng." /></div>
         <div className="form-grid">
           {text('birth_time', 'Giờ sinh', 'time')}{text('birth_place', 'Nơi sinh')}
           {text('phone', 'Số điện thoại', 'tel', 20)}{text('email', 'Email', 'email')}

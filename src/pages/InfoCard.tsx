@@ -3,6 +3,7 @@
 // Không sao chép dữ liệu: đọc trực tiếp từ các module, theo đúng quyền của người xem.
 import { useEffect, useState } from 'react';
 import { usePerms } from '../lib/auth';
+import { needsReauth, useReauth } from '../lib/reauth';
 import { unwrap } from '../lib/errors';
 import { ageLabel, fmtDate, todayVN } from '../lib/format';
 import { currentSearch, replaceUrl, useRouter } from '../lib/router';
@@ -62,6 +63,7 @@ export function InfoCardPage() {
   const persons = useLoad(() => unwrap(people().from('persons').select('id, full_name, nickname, birth_date, gender, hometown, relation_label, is_deceased').eq('is_deceased', false).order('sort_order')) as Promise<Person[]>, []);
   const [sel, setSel] = useState<string | null>(q.get('nguoi'));
   const pid = sel ?? persons.data?.[0]?.id ?? null;
+  const reauth = useReauth();
   useEffect(() => { if (pid) replaceUrl(`/the-thong-tin?nguoi=${pid}&che-do=${mode}`); setRevealed({}); }, [pid, mode]);
   const canDocs = perms.can('documents'), canHealth = perms.can('health');
   const data = useLoad(async () => {
@@ -99,13 +101,15 @@ export function InfoCardPage() {
   const c = (v: string) => void copy(v, toast);
 
   const revealAll = async () => {
+    // Database yêu cầu đã xác thực lại trong 10 phút; hỏi trước một lần cho cả thẻ.
+    if (!(await reauth.ensure('Hiện số giấy tờ đầy đủ cần xác thực lại.'))) return;
     setRevealing(true);
     try {
       const out: Record<string, string> = {};
       for (const x of docs.filter((y) => y.number_last4)) out[x.id] = await unwrap(documents().rpc('reveal_number', { p_id: x.id })) as string;
       setRevealed(out);
       setTimeout(() => setRevealed({}), 60_000);
-    } catch (e) { toast.error(e); } finally { setRevealing(false); }
+    } catch (e) { toast.error(needsReauth(e) ? new Error('Phiên xác thực đã hết hạn — bấm lại để xác thực.') : e); } finally { setRevealing(false); }
   };
   const asText = () => [
     `Họ tên: ${p.full_name}`, p.birth_date && `Ngày sinh: ${fmtDate(p.birth_date)} (${ageLabel(p.birth_date)})`, p.gender && `Giới tính: ${GENDER[p.gender]}`,

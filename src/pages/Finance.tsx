@@ -10,10 +10,13 @@ import { addMonths, monthEnd, monthLabel, monthStart, parseMoney, vnd } from '..
 import { enqueue, isNetworkError, useOutbox } from '../lib/offline';
 import { Link, currentSearch, replaceUrl } from '../lib/router';
 import { core, finance, people } from '../lib/supabase';
-import type { Account, AccountBalance, BudgetStatus, Category, CategoryTotal, Person, Recurring, SummaryRow, Transaction, Visibility } from '../lib/types';
+import type { Account, AccountBalance, BudgetStatus, Category, CategoryTotal, Person, Recurring, Transaction, Visibility } from '../lib/types';
 import { HBar } from '../ui/charts';
-import { Badge, Confirm, Empty, ErrorBox, Loading, Modal, PageHead, Spinner, useAction, useLoad, useToast } from '../ui/kit';
+import { Badge, Confirm, Empty, ErrorBox, Loading, Modal, PageHead, Spinner, useAction, useLoad, useToast , VisibilitySelect } from '../ui/kit';
+import { ShareButton } from '../ui/ShareDialog';
 import { AccountsTab, BudgetsTab, RecurringTab, ReportsTab, SavingsTab } from './FinanceTabs';
+
+interface Overview { income: number; expense: number; by_category: { name: string; total: number }[]; budget: { budget: number; spent: number; overall: boolean } | null }
 
 export const KIND_LABEL = { expense: 'Chi', income: 'Thu', transfer: 'Chuyển' } as const;
 export const ACCOUNT_KIND: Record<string, string> = { cash: 'Tiền mặt', bank: 'Ngân hàng', ewallet: 'Ví điện tử', credit: 'Thẻ tín dụng', savings: 'Tiết kiệm', other: 'Khác' };
@@ -57,7 +60,7 @@ export function TransactionForm({ refs, tx, onClose, onSaved }: { refs: Refs; tx
   const [note, setNote] = useState(tx?.note ?? '');
   const [personId, setPersonId] = useState(tx?.person_id ?? '');
   const [paidBy, setPaidBy] = useState(tx?.paid_by ?? perms.userId);
-  const [visibility, setVisibility] = useState<Visibility>(tx?.visibility ?? 'family');
+  const [visibility, setVisibility] = useState<Visibility>(tx?.visibility ?? 'adults');
   const [receipt, setReceipt] = useState<File | null>(null);
   const [suggested, setSuggested] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
@@ -148,8 +151,7 @@ export function TransactionForm({ refs, tx, onClose, onSaved }: { refs: Refs; tx
           {kind === 'expense' && <label className="field">Chi cho ai<span className="hint">Ví dụ: cho bé, cho ông bà</span>
             <select value={personId} onChange={(e) => setPersonId(e.target.value)}>
               <option value="">— Chung cả nhà —</option>{refs.persons.map((p) => <option key={p.id} value={p.id}>{p.nickname ?? p.full_name}</option>)}</select></label>}
-          <label className="field">Ai được xem<select value={visibility} onChange={(e) => setVisibility(e.target.value as Visibility)}>
-            <option value="family">Cả nhà</option><option value="private">Riêng tư (chỉ tôi)</option></select></label>
+          <VisibilitySelect value={visibility} onChange={(x) => setVisibility(x as Visibility)} />
         </div>
         <label className="field">Ảnh hóa đơn<span className="hint">Không bắt buộc. Bản gốc được giữ nguyên.</span>
           <input type="file" accept={`${ACCEPT_IMAGES},application/pdf`} onChange={(e) => setReceipt(e.target.files?.[0] ?? null)} /></label>
@@ -179,6 +181,10 @@ export function FinancePage() {
   const outbox = useOutbox();
 
   if (!perms.canFinance) return <Empty icon="🔒">Bạn không có quyền xem tài chính gia đình.</Empty>;
+  const detail = perms.can('finance', 'view');
+  const canAdd = perms.can('finance', 'create');
+  const tabs = TABS.filter(([k]) => k === 'overview' || k === 'list' || (k === 'import' ? canAdd : detail));
+  const level = [detail ? 'Xem chi tiết' : 'Xem tổng quan', canAdd && 'Thêm giao dịch', perms.can('finance', 'edit') && 'Quản lý'].filter(Boolean).join(' · ');
   if (refs.loading) return <Loading />;
   if (refs.error) return <ErrorBox error={refs.error} onRetry={refs.reload} />;
   const r = refs.data!;
@@ -187,8 +193,9 @@ export function FinancePage() {
   return (
     <div>
       <PageHead title="Tài chính gia đình" sub="Ghi thu chi thật nhanh, xem tiền đi đâu, tháng này còn bao nhiêu.">
-        <button className="btn" onClick={() => setAdding(true)}>+ Ghi thu chi</button>
+        {canAdd && <button className="btn" onClick={() => setAdding(true)}>+ Ghi thu chi</button>}
       </PageHead>
+      <p className="faint" style={{ margin: '-8px 0 12px', fontSize: '.85rem' }}>Quyền của bạn: <b>{level}</b>{!detail && ' — bạn thấy con số tổng và các khoản do chính mình ghi.'}</p>
       {outbox.items.length > 0 && (
         <div className="alert warn" style={{ marginBottom: 12 }}>
           {outbox.items.length} khoản đang chờ đồng bộ (ghi lúc mất mạng).
@@ -196,11 +203,11 @@ export function FinancePage() {
           <button className="btn small secondary" style={{ marginLeft: 8 }} onClick={() => outbox.flush().then(changed)}>Đồng bộ ngay</button>
         </div>
       )}
-      {r.accounts.length === 0 && (
+      {r.accounts.length === 0 && detail && (
         <div className="alert info" style={{ marginBottom: 12 }}>Bắt đầu bằng việc tạo tài khoản (Tiền mặt, Ngân hàng, Ví MoMo…) ở tab <b>Tài khoản & danh mục</b> để theo dõi số dư.</div>
       )}
       <div className="tabs" role="tablist">
-        {TABS.map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'active' : ''} onClick={() => setTab(k)}>{l}</button>)}
+        {tabs.map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'active' : ''} onClick={() => setTab(k)}>{l}</button>)}
       </div>
       {(tab === 'overview' || tab === 'list' || tab === 'budgets') && (
         <div className="row" style={{ marginBottom: 12 }}>
@@ -218,7 +225,7 @@ export function FinancePage() {
       {tab === 'savings' && <SavingsTab refs={r} />}
       {tab === 'accounts' && <AccountsTab refs={r} onChanged={changed} />}
       {tab === 'import' && <ImportTab refs={r} onChanged={changed} />}
-      <button className="fab" onClick={() => setAdding(true)} aria-label="Ghi thu chi">＋</button>
+      {canAdd && <button className="fab" onClick={() => setAdding(true)} aria-label="Ghi thu chi">＋</button>}
       {adding && <TransactionForm refs={r} onClose={() => { setAdding(false); replaceUrl('/tai-chinh'); }} onSaved={() => { setAdding(false); changed(); }} />}
     </div>
   );
@@ -227,18 +234,24 @@ export function FinancePage() {
 function Overview({ refs, month, onChanged }: { refs: Refs; month: string; onChanged: () => void }) {
   const perms = usePerms();
   const act = useAction();
+  const detail = perms.can('finance', 'view');
   const data = useLoad(async () => {
-    const [sum, cats, balances, budgets, due, recent] = await Promise.all([
-      unwrap(finance().rpc('summary', { p_family: perms.familyId, p_from: month, p_to: monthEnd(month), p_grain: 'month' })) as Promise<SummaryRow[]>,
-      unwrap(finance().rpc('by_category', { p_family: perms.familyId, p_from: month, p_to: monthEnd(month), p_kind: 'expense' })) as Promise<CategoryTotal[]>,
-      unwrap(finance().rpc('account_balances', { p_family: perms.familyId })) as Promise<AccountBalance[]>,
-      unwrap(finance().rpc('budget_status', { p_family: perms.familyId, p_month: month })) as Promise<BudgetStatus[]>,
-      unwrap(finance().from('recurring').select('*').eq('active', true).eq('auto_create', false).lte('next_due', todayVN()).order('next_due')) as Promise<Recurring[]>,
+    // Con số tổng luôn lấy từ finance.overview (database chỉ cộng khoản mình được phép, không cộng khoản riêng tư của người khác).
+    const none = <T,>(v: T) => Promise.resolve(v);
+    const [ov, cats, balances, budgets, due, recent] = await Promise.all([
+      unwrap(finance().rpc('overview', { p_family: perms.familyId, p_month: month })) as Promise<Overview>,
+      detail ? unwrap(finance().rpc('by_category', { p_family: perms.familyId, p_from: month, p_to: monthEnd(month), p_kind: 'expense' })) as Promise<CategoryTotal[]> : none([] as CategoryTotal[]),
+      detail ? unwrap(finance().rpc('account_balances', { p_family: perms.familyId })) as Promise<AccountBalance[]> : none([] as AccountBalance[]),
+      detail ? unwrap(finance().rpc('budget_status', { p_family: perms.familyId, p_month: month })) as Promise<BudgetStatus[]> : none([] as BudgetStatus[]),
+      detail ? unwrap(finance().from('recurring').select('*').eq('active', true).eq('auto_create', false).lte('next_due', todayVN()).order('next_due')) as Promise<Recurring[]> : none([] as Recurring[]),
       unwrap(finance().from('transactions').select('*').gte('occurred_on', month).lte('occurred_on', monthEnd(month))
         .order('occurred_on', { ascending: false }).order('created_at', { ascending: false }).limit(8)) as Promise<Transaction[]>,
     ]);
-    return { s: sum[0] ?? { income: 0, expense: 0, net: 0, tx_count: 0 }, cats, balances, budgets, due, recent };
-  }, [month]);
+    const s = { income: Number(ov.income), expense: Number(ov.expense), net: Number(ov.income) - Number(ov.expense), tx_count: 0 };
+    const catRows: CategoryTotal[] = detail ? cats : ov.by_category.map((c, i) => ({ category_id: `ov-${i}`, name: c.name, icon: '•', total: Number(c.total), tx_count: 0 }));
+    const budgetRows: BudgetStatus[] = detail ? budgets : ov.budget ? [{ budget_id: 'ov', category_id: null, name: ov.budget.overall ? 'Tổng chi cả tháng' : 'Các danh mục có ngân sách', icon: 'Σ', budget: Number(ov.budget.budget), spent: Number(ov.budget.spent) }] : [];
+    return { s, cats: catRows, balances, budgets: budgetRows, due, recent };
+  }, [month, detail]);
   if (data.loading) return <Loading />;
   if (data.error) return <ErrorBox error={data.error} onRetry={data.reload} />;
   const { s, cats, balances, budgets, due, recent } = data.data!;
@@ -275,7 +288,7 @@ function Overview({ refs, month, onChanged }: { refs: Refs; month: string; onCha
           )}
         </section>
         <div className="stack">
-          <section className="card">
+          {detail && <section className="card">
             <h2>Số dư tài khoản</h2>
             {balances.length === 0 ? <p className="faint">Chưa có tài khoản.</p> : (
               <ul className="list">{balances.map((b) => (
@@ -283,7 +296,7 @@ function Overview({ refs, month, onChanged }: { refs: Refs; month: string; onCha
                   <b style={{ color: b.balance < 0 ? 'var(--red)' : undefined }}>{vnd(b.balance)}</b></li>
               ))}</ul>
             )}
-          </section>
+          </section>}
           {budgets.length > 0 && (
             <section className="card">
               <h2>Ngân sách</h2>
@@ -302,7 +315,7 @@ function Overview({ refs, month, onChanged }: { refs: Refs; month: string; onCha
         </div>
       </div>
       <section className="card">
-        <div className="card-head"><h2>Ghi gần đây</h2></div>
+        <div className="card-head"><h2>{detail ? 'Ghi gần đây' : 'Khoản bạn đã ghi gần đây'}</h2></div>
         {recent.length === 0 ? <Empty icon="💰">Chưa có giao dịch nào trong tháng. Bấm <b>+ Ghi thu chi</b> để bắt đầu.</Empty> :
           <ul className="list">{recent.map((t) => <TxRow key={t.id} t={t} refs={refs} />)}</ul>}
       </section>
@@ -381,7 +394,7 @@ function TransactionDetail({ t, refs, onClose, onEdited, onDelete }: { t: Transa
   const [receiptUrl, setReceiptUrl] = useState<string | null>(null);
   useEffect(() => { if (t.receipt_file_id) fileUrl(t.receipt_file_id).then(setReceiptUrl); }, [t.receipt_file_id]);
   if (edit) return <TransactionForm refs={refs} tx={t} onClose={onClose} onSaved={onEdited} />;
-  const canEdit = t.owner_id === perms.userId || (t.visibility === 'family' && perms.canFinance);
+  const canEdit = t.owner_id === perms.userId || ((t.visibility === 'family' || t.visibility === 'adults') && perms.can('finance', 'edit')) || (t.visibility === 'admins' && perms.isAdmin);
   const sourceLabel: Record<string, string> = { bill: 'Từ hóa đơn', shopping: 'Từ danh sách mua sắm', recurring: 'Khoản định kỳ', debt: 'Trả/thu nợ', offline: 'Ghi lúc mất mạng' };
   return (
     <Modal title={`${KIND_LABEL[t.kind]} ${vnd(t.amount)}`} onClose={onClose}>
@@ -398,7 +411,7 @@ function TransactionDetail({ t, refs, onClose, onEdited, onDelete }: { t: Transa
       </dl>
       {receiptUrl && <a href={receiptUrl} target="_blank" rel="noreferrer"><img src={receiptUrl} alt="Ảnh hóa đơn" style={{ maxWidth: '100%', borderRadius: 12, marginTop: 12 }} /></a>}
       {t.receipt_file_id && !receiptUrl && <p className="faint">Hóa đơn là tệp PDF hoặc chưa có bản xem.</p>}
-      {canEdit && <div className="form-actions"><button className="btn ghost" onClick={onDelete}>Xóa</button><button className="btn" onClick={() => setEdit(true)}>Sửa</button></div>}
+      {canEdit && <div className="form-actions">{t.owner_id === perms.userId && <ShareButton table="finance.transactions" id={t.id} />}<button className="btn ghost" onClick={onDelete}>Xóa</button><button className="btn" onClick={() => setEdit(true)}>Sửa</button></div>}
       {t.source === 'bill' && <p className="faint">Giao dịch này tạo từ <Link to="/hoa-don">Hóa đơn</Link>.</p>}
     </Modal>
   );

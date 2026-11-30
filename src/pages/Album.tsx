@@ -7,7 +7,7 @@ import { fileUrl, fileUrls } from '../lib/files';
 import { fmtDate, fmtDateTime } from '../lib/format';
 import { uploadMedia } from '../lib/media';
 import { album, core, people } from '../lib/supabase';
-import { Badge, Confirm, Empty, ErrorBox, Loading, Modal, PageHead, Spinner, VIS_LABEL, useAction, useLoad, useToast } from '../ui/kit';
+import { Badge, Confirm, Empty, ErrorBox, Loading, Modal, PageHead, Spinner, VIS_LABEL, useAction, useLoad, useToast , VisibilitySelect } from '../ui/kit';
 
 export interface AlbumItem {
   id: string; family_id: string; owner_id: string; visibility: string; album_id: string | null; media_type: 'photo' | 'video';
@@ -173,11 +173,7 @@ function AlbumForm({ onClose, onSaved }: { onClose: () => void; onSaved: (id: st
 
 export function VisibilityField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   return (
-    <label className="field">Ai được xem
-      <select value={value} onChange={(e) => onChange(e.target.value)}>
-        <option value="family">Cả nhà (người có quyền)</option><option value="admins">Chỉ quản trị viên</option><option value="private">Chỉ mình tôi</option>
-      </select>
-    </label>
+    <VisibilitySelect value={value} onChange={onChange} />
   );
 }
 

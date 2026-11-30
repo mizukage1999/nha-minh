@@ -197,3 +197,17 @@ Hàm **chỉ máy chủ** gọi được (giao diện bị chặn): `create_invi
 3. Viết RLS dựa trên `core.can(family, '<module>', '<action>')`.
 4. Thêm quyền vào `core.role_permissions`, bật `core.modules.enabled` khi đã duyệt.
 5. Thêm kiểm thử vào `tests/db/` → CI phải xanh → chạy workflow **deploy-db** (tự sao lưu trước).
+
+## Migration 0014 — phân quyền hiển thị
+
+| Đối tượng | Vai trò |
+|---|---|
+| `core.member_permissions` | Quyền riêng từng thành viên: `allow` / `deny` theo module × hành động (thêm hành động `summary` = xem tổng quan) |
+| `core.file_refs` | Cột nào của bảng nào chứa mã tệp — tệp đi theo quyền của bản ghi |
+| `core.shareable_tables` | Bảng hỗ trợ chia sẻ riêng (module, cột tên, đường dẫn) |
+| `core.can_user`, `core.can`, `core.child_locked`, `core.is_adult` | Kiểm tra quyền (vai trò + quyền riêng + khóa cứng trẻ em) |
+| `core.member_access`, `core.permission_audit`, `core.list_shares` | Màn hình Phân quyền |
+| `core.share_record`, `core.revoke_share`, `core.set_member_permission` | Thay đổi quyền (ghi nhật ký, báo người liên quan) |
+| `core.recent_auth`, `core.log_reauth` | Xác thực lại trong 10 phút |
+| `finance.overview` | Con số tổng tháng cho mức "Xem tổng quan" |
+| Mức hiển thị `adults` | Thêm vào ràng buộc `visibility` của mọi bảng |

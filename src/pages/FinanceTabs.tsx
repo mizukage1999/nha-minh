@@ -7,7 +7,7 @@ import { addMonths, monthEnd, monthLabel, monthStart, parseMoney, vnd } from '..
 import { core, finance } from '../lib/supabase';
 import type { Account, Asset, BudgetRow, BudgetStatus, Category, CategoryTotal, Debt, DebtPayment, GoalEntry, MonthCompare, NetWorth, Recurring, SavingsGoal, SummaryRow } from '../lib/types';
 import { HBar, IncomeExpenseBars } from '../ui/charts';
-import { Badge, Confirm, Empty, ErrorBox, Loading, Modal, Spinner, useAction, useLoad, useToast } from '../ui/kit';
+import { Badge, Confirm, Empty, ErrorBox, Loading, Modal, Spinner, useAction, useLoad, useToast , VisibilitySelect } from '../ui/kit';
 import { ACCOUNT_KIND, KIND_LABEL, type Refs } from './Finance';
 
 /** Ô nhập tiền dùng lại: gõ 45k, 1tr2… */
@@ -432,7 +432,7 @@ export function AccountsTab({ refs, onChanged }: { refs: Refs; onChanged: () => 
 }
 
 function AccountForm({ a, onClose, onSaved, onDelete, familyId, userId }: { a: Account | null; onClose: () => void; onSaved: () => void; onDelete: (a: Account) => void; familyId: string; userId: string }) {
-  const [f, setF] = useState({ name: a?.name ?? '', kind: a?.kind ?? 'cash', opening: a ? String(a.opening_balance) : '0', visibility: a?.visibility ?? 'family', archived: a?.archived ?? false });
+  const [f, setF] = useState({ name: a?.name ?? '', kind: a?.kind ?? 'cash', opening: a ? String(a.opening_balance) : '0', visibility: a?.visibility ?? 'adults', archived: a?.archived ?? false });
   const { busy, run } = useAction();
   return (
     <Modal title={a ? 'Sửa tài khoản' : 'Thêm tài khoản'} onClose={onClose}>
@@ -448,8 +448,7 @@ function AccountForm({ a, onClose, onSaved, onDelete, familyId, userId }: { a: A
         <label className="field">Loại<select value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value as Account['kind'] })}>
           {Object.entries(ACCOUNT_KIND).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
         <MoneyInput label="Số dư ban đầu (thẻ tín dụng đang nợ: gõ số âm)" value={f.opening} onChange={(v) => setF({ ...f, opening: v })} />
-        <label className="field">Ai được xem<select value={f.visibility} onChange={(e) => setF({ ...f, visibility: e.target.value as Account['visibility'] })}>
-          <option value="family">Cả nhà</option><option value="admins">Chỉ quản trị viên</option><option value="private">Riêng tư</option></select></label>
+        <VisibilitySelect value={f.visibility} onChange={(x) => setF({ ...f, visibility: x as Account['visibility'] })} />
         {a && <label className="check"><input type="checkbox" checked={f.archived} onChange={(e) => setF({ ...f, archived: e.target.checked })} /> Ẩn (ngừng dùng)</label>}
         <div className="form-actions">{a && <button type="button" className="btn ghost" onClick={() => onDelete(a)}>Xóa</button>}
           <button type="button" className="btn secondary" onClick={onClose}>Hủy</button><button className="btn" disabled={busy}>{busy ? <Spinner /> : 'Lưu'}</button></div>

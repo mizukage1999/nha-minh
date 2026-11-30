@@ -7,7 +7,7 @@ import { fileUrl } from '../lib/files';
 import { Link, currentSearch, replaceUrl, useRouter } from '../lib/router';
 import { people } from '../lib/supabase';
 import type { Person, Visibility } from '../lib/types';
-import { Avatar, Badge, Empty, ErrorBox, Loading, Modal, PageHead, Spinner, useAction, useLoad, VIS_LABEL } from '../ui/kit';
+import { Avatar, Badge, Empty, ErrorBox, Loading, Modal, PageHead, Spinner, useAction, useLoad, VIS_LABEL , VisibilitySelect } from '../ui/kit';
 
 export const SIDE_LABEL: Record<string, string> = { nha_minh: 'Nhà mình', noi: 'Bên nội', ngoai: 'Bên ngoại', khac: 'Khác' };
 export const GENDER_LABEL: Record<string, string> = { nam: 'Nam', nu: 'Nữ', khac: 'Khác' };
@@ -120,10 +120,7 @@ export function PersonForm({ person, onClose, onSaved }: { person?: Person; onCl
               {Object.entries(GENDER_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
             </select></label>
           <label className="field">Quê quán<input maxLength={200} value={f.hometown ?? ''} onChange={(e) => set('hometown', nul(e.target.value))} /></label>
-          <label className="field">Ai được xem hồ sơ này
-            <select value={f.visibility} onChange={(e) => set('visibility', e.target.value as Visibility)}>
-              <option value="family">Cả nhà</option><option value="admins">Chỉ quản trị viên</option><option value="private">Riêng tư (chỉ tôi)</option>
-            </select></label>
+          <VisibilitySelect label="Ai được xem hồ sơ này" value={f.visibility} onChange={(x) => set('visibility', x as Visibility)} />
         </div>
         <div className="stack" style={{ marginTop: 12 }}>
           {f.birth_date && <label className="check"><input type="checkbox" checked={f.birth_date_lunar} onChange={(e) => set('birth_date_lunar', e.target.checked)} />

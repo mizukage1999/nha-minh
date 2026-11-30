@@ -15,11 +15,61 @@ const today = new Date();
 const iso = (d: Date) => d.toISOString();
 const ymd = (offsetDays: number) => new Date(today.getTime() + offsetDays * 864e5).toISOString().slice(0, 10);
 
+// ---- Vai trò của bản xem thử: owner (mặc định) | adult | child — mô phỏng đúng quy tắc của database (docs/PHAN-QUYEN.md)
+const G = globalThis as any;
+const ROLE_OF: Record<string, { role: string; uid: string; name: string; mid: string; email: string }> = {
+  owner: { role: 'owner', uid: ME, name: 'Rose', mid: 'm1', email: 'rose@example.com' },
+  adult: { role: 'adult', uid: 'u2', name: 'Bố Nam', mid: 'm2', email: 'nam@example.com' },
+  child: { role: 'child', uid: 'u4', name: 'Na', mid: 'm4', email: 'na@example.com' },
+};
+const who = () => ROLE_OF[G.__NM_DEMO_ROLE__ ?? 'owner'] ?? ROLE_OF.owner;
+const ALL_MODULES = ['people', 'finance', 'bills', 'shopping', 'album', 'baby', 'family_tree', 'time_capsule', 'notifications', 'health', 'calendar', 'home', 'documents', 'vault', 'tasks', 'notebook', 'inbox', 'assistant'];
+const FULL = ['view', 'create', 'edit', 'delete', 'download', 'share'];
+const CHILD_PERMS: Record<string, string[]> = { people: ['view'], album: ['view'], calendar: ['view'], family_tree: ['view'], inbox: ['create', 'view'], notebook: ['view'],
+  shopping: ['view', 'edit'], tasks: ['view', 'create', 'edit'], time_capsule: ['view', 'create'] };
+const overrides: { user_id: string; module_key: string; action: string; effect: 'allow' | 'deny' }[] = [];
+function permsFor(role: string, uid: string): Record<string, string[]> {
+  const base: Record<string, string[]> = {};
+  for (const mod of ALL_MODULES) {
+    base[mod] = role === 'owner' || role === 'admin' ? [...FULL, ...(mod === 'finance' ? ['summary'] : [])]
+      : role === 'child' ? (CHILD_PERMS[mod] ?? [])
+      : mod === 'finance' ? ['summary', 'view', 'create'] : mod === 'assistant' ? ['view', 'create'] : FULL;
+  }
+  if (role !== 'owner' && role !== 'admin') for (const o of overrides.filter((x) => x.user_id === uid)) {
+    if (role === 'child' && LOCKED.includes(o.module_key)) continue;
+    base[o.module_key] = o.effect === 'allow' ? [...new Set([...base[o.module_key], o.action])] : base[o.module_key].filter((a) => a !== o.action);
+  }
+  if (base.finance.includes('view') && !base.finance.includes('summary')) base.finance.push('summary');
+  return base;
+}
+const LOCKED = ['finance', 'bills', 'documents', 'vault', 'health', 'assistant'];
+const SCHEMA_MODULE: Record<string, string> = { people: 'people', finance: 'finance', bills: 'bills', shopping: 'shopping', album: 'album', baby: 'baby', time_capsule: 'time_capsule',
+  health: 'health', calendar: 'calendar', home: 'home', documents: 'documents', family_vault: 'vault', tasks: 'tasks', notebook: 'notebook', inbox: 'inbox', ai: 'assistant' };
+/** Lọc như RLS: quyền module + mức hiển thị (Chỉ mình tôi / Quản trị / Người lớn / Cả nhà). */
+function visibleRows(table: string, rows: any[]): any[] {
+  const w = who(); if (w.role === 'owner') return rows;
+  const mod = SCHEMA_MODULE[table.split('.')[0]];
+  const p = permsFor(w.role, w.uid);
+  if (mod && !(p[mod] ?? []).includes('view') && !(mod === 'finance' && p.finance.includes('summary'))) return rows.filter((r) => r.owner_id === w.uid);
+  if (table === 'people.person_details' && w.role === 'child') return rows.filter((r) => r.id === 'p5');
+  if (mod === 'finance' && !p.finance.includes('view')) return table === 'finance.categories' || table === 'finance.budgets' ? rows : rows.filter((r) => r.owner_id === w.uid);
+  return rows.filter((r) => !('visibility' in r) || r.owner_id === w.uid || r.visibility === 'family' || (r.visibility === 'adults' && w.role !== 'child'));
+}
+// Phiên đăng nhập: JWT giả có "amr" để mô phỏng "xác thực lại trong 10 phút".
+let authAt = Math.floor(Date.now() / 1000) - 3600;
+const b64u = (o: unknown) => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/=+$/, '').replace(/\+/g, '-').replace(/\//g, '_');
+const freshAuth = () => Math.floor(Date.now() / 1000) - authAt < 600;
+const reauthErr = (msg: string) => ({ __error: { message: msg, hint: 'reauth', code: '42501' } });
+const shares: any[] = [];
+const audit: any[] = [];
+const logAudit = (action: string, module: string, detail: any) => audit.unshift({ at: new Date().toISOString(), actor_name: who().name, action, module, detail });
+
 const db: Record<string, any[]> = {
   'people.persons': [
     { id: 'p1', family_id: FAM, owner_id: ME, visibility: 'family', user_id: ME, full_name: 'Nguyễn Thị Hồng', nickname: 'Mẹ Rose', avatar_file_id: null, birth_date: '1999-03-12', birth_date_lunar: false, gender: 'nu', hometown: 'Nam Định', relation_label: 'Mẹ', side: 'nha_minh', is_deceased: false, death_date: null, sort_order: 0, is_protected: true, version: 3, created_at: iso(today), updated_at: iso(today), created_by: ME },
     { id: 'p2', family_id: FAM, owner_id: ME, visibility: 'family', user_id: null, full_name: 'Trần Minh Khang', nickname: 'Bé Bin', avatar_file_id: null, birth_date: '2026-02-10', birth_date_lunar: false, gender: 'nam', hometown: null, relation_label: 'Con trai', side: 'nha_minh', is_deceased: false, death_date: null, sort_order: 1, is_protected: false, version: 1, created_at: iso(today), updated_at: iso(today), created_by: ME },
     { id: 'p3', family_id: FAM, owner_id: ME, visibility: 'family', user_id: null, full_name: 'Lê Thị Bảy', nickname: null, avatar_file_id: null, birth_date: '1938-05-01', birth_date_lunar: true, gender: 'nu', hometown: 'Huế', relation_label: 'Bà ngoại', side: 'ngoai', is_deceased: true, death_date: '2019-04-16', sort_order: 2, is_protected: false, version: 1, created_at: iso(today), updated_at: iso(today), created_by: ME },
+    { id: 'p5', family_id: FAM, owner_id: ME, visibility: 'family', user_id: 'u4', full_name: 'Trần Gia Hân', nickname: 'Na', avatar_file_id: null, birth_date: '2018-06-01', birth_date_lunar: false, gender: 'nu', hometown: null, relation_label: 'Con gái', side: 'nha_minh', is_deceased: false, death_date: null, sort_order: 1, is_protected: false, version: 1, created_at: iso(today), updated_at: iso(today), created_by: ME },
     { id: 'p4', family_id: FAM, owner_id: ME, visibility: 'private', user_id: null, full_name: 'Trần Văn Nam', nickname: 'Bố', avatar_file_id: null, birth_date: '1996-11-30', birth_date_lunar: false, gender: 'nam', hometown: 'Hà Nội', relation_label: 'Bố', side: 'nha_minh', is_deceased: false, death_date: null, sort_order: 0, is_protected: false, version: 1, created_at: iso(today), updated_at: iso(today), created_by: ME },
   ],
   'people.person_details': [{ id: 'p4', family_id: FAM, visibility: 'family', birth_time: null, birth_place: null, phone: '0912345678', email: null, address: 'Q.7, TP.HCM', occupation: null, workplace: null, hobbies: null, notes: null, custom: {}, version: 1 }, { id: 'p2', family_id: FAM, visibility: 'family', birth_time: '08:15:00', birth_place: 'BV Từ Dũ, TP.HCM', phone: null, email: null, address: '12 Nguyễn Thị Thập, P. Tân Phú, Q.7, TP.HCM', occupation: null, workplace: null, hobbies: null, notes: null, custom: {}, version: 1 }, { id: 'p1', family_id: FAM, visibility: 'private', birth_time: '06:30:00', birth_place: 'BV Từ Dũ', phone: '0901234567', email: 'rose@example.com', address: 'Q.7, TP.HCM', occupation: 'Sales Admin', workplace: 'VNDC', hobbies: 'May vá, đọc sách', notes: null, custom: { size_ao: 'M' }, version: 2 }],
@@ -33,6 +83,7 @@ const db: Record<string, any[]> = {
     { id: 'm1', family_id: FAM, user_id: ME, role_key: 'owner', status: 'active', display_name: 'Rose', created_at: iso(today), accepted_at: iso(today) },
     { id: 'm2', family_id: FAM, user_id: 'u2', role_key: 'adult', status: 'active', display_name: 'Bố Nam', created_at: iso(today), accepted_at: iso(today) },
     { id: 'm3', family_id: FAM, user_id: 'u3', role_key: 'guest', status: 'invited', display_name: 'Bà nội', created_at: iso(today), accepted_at: null },
+    { id: 'm4', family_id: FAM, user_id: 'u4', role_key: 'child', status: 'active', display_name: 'Na', created_at: iso(today), accepted_at: iso(today) },
   ],
   'core.notifications': [
     { id: 'n1', kind: 'event_reminder', title: 'Còn 5 ngày: Giỗ bà ngoại', body: '01/12/2026 (12/10 âm lịch)', link: '/thanh-vien/p3', created_at: iso(today), read_at: null },
@@ -80,6 +131,7 @@ const db: Record<string, any[]> = {
     caption: i === 0 ? 'Bin bốc cây bút' : null, place: null, is_favorite: i === 1, duration_seconds: i === 2 ? 42 : null, created_at: iso(today) })),
   'album.albums': [{ id: 'al1', family_id: FAM, owner_id: ME, visibility: 'family', title: 'Thôi nôi Bin', event_date: ymd(-40), is_protected: false }],
   'album.item_people': [{ item_id: 'ai0', person_id: 'p2' }],
+  'baby.milestones': [{ id: 'ms1', family_id: FAM, owner_id: ME, visibility: 'family', person_id: 'p2', kind: 'di', title: 'Bước đi đầu tiên', occurred_on: ymd(-3), note: 'Đi được 3 bước tới chỗ mẹ', album_item_id: null }],
   'baby.growth': [{ id: 'g1', person_id: 'p2', measured_on: ymd(-200), weight_kg: 3.2, height_cm: 50, head_cm: 34, note: 'Lúc sinh', owner_id: ME }, { id: 'g2', person_id: 'p2', measured_on: ymd(-100), weight_kg: 6.8, height_cm: 63, head_cm: null, note: null, owner_id: ME }, { id: 'g3', person_id: 'p2', measured_on: ymd(-5), weight_kg: 9.1, height_cm: 72.5, head_cm: 45, note: null, owner_id: ME }],
   'time_capsule.entries': [{ id: 'te1', capsule_id: 'c1', author_id: ME, body: 'Bin ơi, hôm nay con tròn 9 tháng…', file_id: null, created_at: iso(today) }],
   'health.records_v': [{ id: 'hr0', owner_id: ME, visibility: 'private', person_id: 'p2', kind: 'di_ung', title: 'Dị ứng đạm sữa bò', occurred_on: ymd(-120), facility: null, doctor: null, notes: null, file_ids: [] }, { id: 'hr1', owner_id: ME, visibility: 'private', person_id: 'p2', kind: 'kham', title: 'Khám nhi định kỳ', occurred_on: ymd(-3), facility: 'BV Nhi Đồng 1', doctor: 'Lan', notes: 'Dặn uống nhiều nước', file_ids: ['fo0'] }],
@@ -118,8 +170,8 @@ const m = (n: number) => { const d = new Date(today); d.setDate(1); d.setMonth(d
 const rpcs: Record<string, (a: any) => any> = {
   'ai.status': () => [{ enabled: true, provider: 'openai', model: 'gpt-test', can_use: true, reason: null, month_spent_usd: 0.42, monthly_budget_usd: 2, per_request_max_usd: 0.05,
     my_requests_today: 1, daily_requests_per_user: 20, allow_images: true, price_in_per_mtok: 0.15, price_out_per_mtok: 0.6, max_output_tokens: 800, usd_vnd_rate: 25000, allowed_roles: ['owner', 'adult'] }],
-  whoami: () => ({ signed_in: true, user_id: ME, email: 'rose@example.com', aal: 'aal2', has_mfa: true, can_bootstrap: false, installation_ready: true, recovery_codes_left: 9,
-    membership: { id: 'm1', family_id: FAM, family_name: 'Nhà Mình', role: 'owner', status: 'active', display_name: 'Rose', auto_lock_minutes: 15 } }),
+  whoami: () => { const w = who(); return { signed_in: true, user_id: w.uid, email: w.email, aal: w.role === 'owner' ? 'aal2' : 'aal1', has_mfa: w.role === 'owner', can_bootstrap: false, installation_ready: true, recovery_codes_left: 9,
+    membership: { id: w.mid, family_id: FAM, family_name: 'Nhà Mình', role: w.role, status: 'active', display_name: w.name, auto_lock_minutes: 15 } }; },
   upcoming_events: () => [
     { event_id: 'e2', person_id: 'p3', person_name: 'Bà ngoại', kind: 'death_anniversary', title: 'Giỗ bà ngoại', next_date: ymd(5), days_left: 5, is_lunar: true, lunar_label: '12/10 âm lịch', occurrence: 7 },
     { event_id: 'e3', person_id: 'p4', person_name: 'Bố', kind: 'birthday', title: 'Sinh nhật Bố', next_date: ymd(4), days_left: 4, is_lunar: false, lunar_label: null, occurrence: 30 },
@@ -146,8 +198,45 @@ const rpcs: Record<string, (a: any) => any> = {
     { period_id: 'bp3', utility_id: 'u1', utility_name: 'Điện nhà', kind: 'dien', period_month: m(2), amount: 790000, usage: 281, due_date: ymd(-57), paid_on: ymd(-58), prev_amount: 760000, avg_prev3: null, change_pct: null, is_spike: false, status: 'paid' },
     { period_id: 'bp4', utility_id: 'u2', utility_name: 'Internet FPT', kind: 'internet', period_month: m(0), amount: 300000, usage: null, due_date: ymd(-2), paid_on: null, prev_amount: 300000, avg_prev3: 300000, change_pct: 0, is_spike: false, status: 'overdue' },
   ],
-  my_permissions: () => ['people', 'finance', 'bills', 'shopping', 'album', 'baby', 'family_tree', 'time_capsule', 'notifications', 'health', 'calendar', 'home', 'documents', 'vault', 'tasks', 'notebook', 'inbox', 'assistant']
-    .flatMap((m) => ['view', 'create', 'edit', 'delete', 'download', 'share'].map((a) => ({ module_key: m, action: a }))),
+  my_permissions: () => { const w = who(); const p = permsFor(w.role, w.uid); return Object.entries(p).flatMap(([m, acts]) => acts.map((a) => ({ module_key: m, action: a }))); },
+  'finance.overview': () => {
+    const w = who(); const p = permsFor(w.role, w.uid);
+    if (!p.finance.includes('summary')) return { __error: { message: 'Không có quyền xem tổng quan tài chính', code: '42501' } };
+    return { month: m(0), income: 15000000, expense: 9435000, by_category: [{ name: 'Ăn uống', total: 4200000 }, { name: 'Cho bé', total: 2890000 }, { name: 'Điện, nước, hóa đơn', total: 1545000 }, { name: 'Chưa phân loại', total: 800000 }],
+      budget: { budget: 9000000, spent: 9435000, overall: true } };
+  },
+  member_access: () => {
+    const mods: [string, string, number][] = [['people', 'Hồ sơ thành viên', 1], ['finance', 'Tài chính gia đình', 2], ['bills', 'Hóa đơn sinh hoạt', 3], ['album', 'Album và kỷ niệm', 4], ['baby', 'Hành trình của bé', 5],
+      ['health', 'Sức khỏe gia đình', 6], ['calendar', 'Lịch và kế hoạch', 7], ['documents', 'Giấy tờ và tài liệu', 11], ['vault', 'Family Vault', 12], ['tasks', 'Công việc gia đình', 13], ['shopping', 'Danh sách mua sắm', 14], ['assistant', 'Trợ lý AI', 18]];
+    return db['core.memberships'].filter((x: any) => x.status !== 'removed').flatMap((mb: any) => mods.map(([k, n, no]) => ({
+      user_id: mb.user_id, display_name: mb.display_name, role_key: mb.role_key, status: mb.status, module_key: k, module_name: n, module_no: no,
+      locked: (mb.role_key === 'child' || mb.role_key === 'guest') && LOCKED.includes(k),
+      actions: mb.role_key === 'guest' ? [] : permsFor(mb.role_key, mb.user_id)[k],
+      allows: overrides.filter((o) => o.user_id === mb.user_id && o.module_key === k && o.effect === 'allow').map((o) => o.action),
+      denies: overrides.filter((o) => o.user_id === mb.user_id && o.module_key === k && o.effect === 'deny').map((o) => o.action) })));
+  },
+  set_member_permission: (a: any) => {
+    const mb = db['core.memberships'].find((x: any) => x.user_id === a.p_user);
+    if (a.p_effect === 'allow' && (mb?.role_key === 'child' || mb?.role_key === 'guest') && LOCKED.includes(a.p_module)) return { __error: { message: 'Module này bị khóa với trẻ em và khách', code: '42501' } };
+    const i = overrides.findIndex((o) => o.user_id === a.p_user && o.module_key === a.p_module && o.action === a.p_action); if (i >= 0) overrides.splice(i, 1);
+    if (a.p_effect) overrides.push({ user_id: a.p_user, module_key: a.p_module, action: a.p_action, effect: a.p_effect });
+    logAudit('member_permission', 'core', { name: mb?.display_name, module: a.p_module, action: a.p_action, effect: a.p_effect ?? 'default' });
+    return null;
+  },
+  share_record: (a: any) => {
+    const mb = db['core.memberships'].find((x: any) => x.user_id === a.p_user);
+    const mod = SCHEMA_MODULE[String(a.p_table).split('.')[0]];
+    if ((mb?.role_key === 'child' || mb?.role_key === 'guest') && LOCKED.includes(mod)) return { __error: { message: 'Không chia sẻ dữ liệu này cho trẻ em hoặc khách', code: '42501' } };
+    shares.push({ id: 'sh' + (shares.length + 1), record_table: a.p_table, record_id: a.p_id, module_key: mod, module_name: mod, label: 'Mục được chia sẻ', owner_name: who().name,
+      grantee_user: a.p_user, grantee_name: mb?.display_name, expires_at: a.p_until, created_at: new Date().toISOString(), mine: true });
+    logAudit('share', mod, { to: a.p_user }); return 'sh' + shares.length;
+  },
+  revoke_share: (a: any) => { const i = shares.findIndex((x) => x.id === a.p_share); if (i >= 0) shares.splice(i, 1); logAudit('unshare', 'core', {}); return null; },
+  list_shares: (a: any) => shares.filter((x) => !a.p_table || (x.record_table === a.p_table && x.record_id === a.p_id)),
+  permission_audit: () => [...audit, { at: iso(today), actor_name: 'Rose', action: 'reveal', module: 'documents', detail: { title: 'Giấy khai sinh của Bin' } },
+    { at: iso(today), actor_name: 'Rose', action: 'grant', module: 'core', detail: { role: 'adult', module: 'finance', action: 'summary' } }],
+  log_reauth: () => { logAudit('reauth', 'core', {}); return null; },
+  set_push_privacy: () => null,
   album_summary: () => [{ album_id: 'al1', title: 'Thôi nôi Bin', event_date: ymd(-40), visibility: 'family', owner_id: ME, item_count: 3, cover_thumb: 'ft0', first_at: iso(today), last_at: iso(today), is_protected: false }],
   on_this_day: () => [{ item_id: 'ai3', years_ago: 1, taken_at: iso(today), thumb_file_id: 'ft3', caption: null, media_type: 'photo' }],
   set_people: () => null,
@@ -162,15 +251,15 @@ const rpcs: Record<string, (a: any) => any> = {
     { capsule_id: 'c1', title: 'Gửi Bin năm 18 tuổi', owner_id: ME, for_person_id: 'p2', recipients: [], open_on: '2044-02-10', sealed_at: null, entry_count: 2, my_entries: 1, is_open: false, can_read: false, days_left: 6280, is_protected: false },
     { capsule_id: 'c2', title: 'Nhà mình 5 năm nữa', owner_id: 'u2', for_person_id: null, recipients: [], open_on: ymd(40), sealed_at: iso(today), entry_count: 4, my_entries: 1, is_open: false, can_read: false, days_left: 40, is_protected: true },
   ],
-  agenda: () => [
+  agenda: () => (who().role === 'owner' ? (x: any[]) => x : (x: any[]) => x.filter((r) => !['vaccine', 'document', 'bill'].includes(r.source) || (r.source === 'bill' && who().role !== 'child')))([
     { source: 'event', ref_id: 'ev1', title: 'Đưa Bin đi bơi', starts_at: iso(today), ends_at: null, all_day: false, category: 'gia_dinh', link: '/lich', detail: 'Hồ bơi Q7' },
     { source: 'person_event', ref_id: 'e2', title: 'Giỗ bà ngoại', starts_at: ymd(5) + 'T00:00:00+07:00', ends_at: null, all_day: true, category: 'ky_niem', link: '/thanh-vien/p3', detail: '12/10 âm lịch' },
     { source: 'vaccine', ref_id: 'hv1', title: 'Tiêm: 6 trong 1 (mũi 3)', starts_at: ymd(5) + 'T00:00:00+07:00', ends_at: null, all_day: true, category: 'kham', link: '/suc-khoe', detail: null },
     { source: 'task', ref_id: 'tk1', title: 'Đổ rác', starts_at: ymd(0) + 'T00:00:00+07:00', ends_at: null, all_day: true, category: 'gia_dinh', link: '/cong-viec', detail: null },
-  ],
+  ]),
   points_board: () => [{ user_id: ME, display_name: 'Rose', done_count: 3, points: 9 }],
   status: () => [{ has_vault: false, item_count: 0, locked_until: null, auto_lock_minutes: null }],
-  reveal_number: (a: any) => ({ dc3: '079 2026 000 215', dc4: 'TE1 79 79 2600 4521', dc1: '0791 2345 6789' } as Record<string, string>)[a.p_id] ?? '0791 2345 6789',
+  reveal_number: (a: any) => !freshAuth() ? reauthErr('Cần xác thực lại để xem số giấy tờ') : ({ dc3: '079 2026 000 215', dc4: 'TE1 79 79 2600 4521', dc1: '0791 2345 6789' } as Record<string, string>)[a.p_id] ?? '0791 2345 6789',
   search: (a: any) => (String(a.p_q).length < 2 ? [] : [
     { module: 'finance', title: 'Phở sáng', snippet: '45.000 đ · hôm nay', link: '/tai-chinh?tab=transactions', at: iso(today) },
     { module: 'notebook', title: 'Cháo bí đỏ', snippet: 'Công thức', link: '/so-tay', at: iso(today) },
@@ -188,7 +277,7 @@ const rpcs: Record<string, (a: any) => any> = {
 };
 
 function query(table: string) {
-  let rows = [...(db[table] ?? [])];
+  let rows = visibleRows(table, [...(db[table] ?? [])]);
   let head = false; let single = false;
   const b: any = {
     select: (_c?: string, o?: any) => { head = !!o?.head; return b; },
@@ -204,24 +293,30 @@ function query(table: string) {
   return b;
 }
 
-const session = { access_token: 'x', user: { id: ME, email: 'rose@example.com' } };
+const session = () => ({ access_token: `${b64u({ alg: 'none' })}.${b64u({ sub: who().uid, amr: [{ method: 'password', timestamp: authAt }] })}.x`, user: { id: who().uid, email: who().email } });
+G.__NM_AUTH_CBS__ = G.__NM_AUTH_CBS__ ?? [];
+/** Bản xem thử: đổi vai trò đang đăng nhập (Quản trị / Người lớn / Trẻ em). */
+G.__NM_SWITCH_ROLE__ = (r: string) => { G.__NM_DEMO_ROLE__ = r; authAt = Math.floor(Date.now() / 1000) - 3600; for (const cb of G.__NM_AUTH_CBS__) cb('SIGNED_IN', session()); };
 
 export function createClient() {
   return {
     auth: {
-      getSession: async () => ({ data: { session: (globalThis as any).__signedOut ? null : session } }),
-      onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }),
-      signInWithPassword: async () => ({ error: null }), signOut: async () => { (globalThis as any).__signedOut = true; return { error: null }; },
+      getSession: async () => ({ data: { session: (globalThis as any).__signedOut ? null : session() } }),
+      onAuthStateChange: (cb: any) => { G.__NM_AUTH_CBS__.push(cb); return { data: { subscription: { unsubscribe() { G.__NM_AUTH_CBS__ = G.__NM_AUTH_CBS__.filter((x: any) => x !== cb); } } } }; },
+      signInWithPassword: async () => { authAt = Math.floor(Date.now() / 1000); return { error: null }; }, signOut: async () => { (globalThis as any).__signedOut = true; return { error: null }; },
       updateUser: async () => ({ error: null }), resetPasswordForEmail: async () => ({ error: null }), refreshSession: async () => ({}),
       mfa: {
-        getAuthenticatorAssuranceLevel: async () => ({ data: { currentLevel: 'aal2', nextLevel: 'aal2' } }),
-        listFactors: async () => ({ data: { totp: [{ id: 'f1' }], all: [] } }),
-        challengeAndVerify: async () => ({ error: null }), unenroll: async () => ({}),
+        getAuthenticatorAssuranceLevel: async () => ({ data: { currentLevel: who().role === 'owner' ? 'aal2' : 'aal1', nextLevel: who().role === 'owner' ? 'aal2' : 'aal1' } }),
+        listFactors: async () => ({ data: { totp: who().role === 'owner' ? [{ id: 'f1', status: 'verified' }] : [], all: [] } }),
+        challengeAndVerify: async () => { authAt = Math.floor(Date.now() / 1000); return { error: null }; }, unenroll: async () => ({}),
         enroll: async () => ({ data: { id: 'f2', totp: { qr_code: '/icon.svg', secret: 'JBSWY3DPEHPK3PXP' } }, error: null }),
       },
     },
     schema: (s: string) => ({
-      rpc: async (fn: string, a: any) => ({ data: rpcs[`${s}.${fn}`] ? rpcs[`${s}.${fn}`](a) : rpcs[fn] ? rpcs[fn](a) : null, error: null }),
+      rpc: async (fn: string, a: any) => {
+        const out = rpcs[`${s}.${fn}`] ? rpcs[`${s}.${fn}`](a) : rpcs[fn] ? rpcs[fn](a) : null;
+        return out && typeof out === 'object' && '__error' in out ? { data: null, error: out.__error } : { data: out, error: null };
+      },
       from: (t: string) => query(`${s}.${t}`),
     }),
     storage: { from: () => ({ createSignedUrl: async (p: string) => ({ data: { signedUrl: demoImg(p) }, error: null }), createSignedUrls: async (paths: string[]) => ({ data: paths.map((p) => ({ path: p, signedUrl: demoImg(p) })), error: null }), upload: async () => ({ error: null }), download: async () => ({ data: null }) }) },
