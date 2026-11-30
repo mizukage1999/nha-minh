@@ -1,13 +1,16 @@
 import { usePerms, useAuth } from '../lib/auth';
 import { unwrap } from '../lib/errors';
 import { fmtDate, fmtDateTime, relativeDays, todayVN } from '../lib/format';
-import { Link } from '../lib/router';
+import { currentSearch, Link } from '../lib/router';
 import { core, people } from '../lib/supabase';
 import type { BackupRow, NotificationRow, UpcomingEvent } from '../lib/types';
 import { Badge, Empty, ErrorBox, Loading, useLoad } from '../ui/kit';
 import { DashboardFinance } from './DashboardFinance';
 import { DashboardMemories } from './DashboardMemories';
-import { DashboardToday } from './DashboardToday';
+import { DashboardQuickCard, DashboardToday } from './DashboardToday';
+import { DEFAULT_HOME, HOME_BLOCKS, HomeCustomizer } from './HomeCustomizer';
+import { useUiPrefs } from '../lib/uiPrefs';
+import { useState, type ReactNode } from 'react';
 
 const EVENT_ICON: Record<string, string> = { birthday: '🎂', death_anniversary: '🕯️', wedding: '💍', anniversary: '🎉', other: '📌' };
 
@@ -18,6 +21,8 @@ function greeting() {
 
 export function Dashboard() {
   const { me } = useAuth();
+  const { prefs } = useUiPrefs();
+  const [customize, setCustomize] = useState(() => new URLSearchParams(currentSearch()).has('tuy-chinh'));
   const perms = usePerms();
   const events = useLoad(async () => (await unwrap(people().rpc('upcoming_events', { p_family: perms.familyId, p_days: 30 }))) as UpcomingEvent[], [perms.familyId]);
   const stats = useLoad(async () => {
@@ -36,8 +41,8 @@ export function Dashboard() {
   const sorted = [...(events.data ?? [])].sort((a, b) => a.days_left - b.days_left);
   const backupAgeH = backup.data ? (Date.now() - new Date(backup.data.finished_at).getTime()) / 3.6e6 : null;
 
-  return (
-    <div>
+  const blocks: Record<string, ReactNode> = {
+    loi_chao: (
       <section className="hero">
         <div><h1>{greeting()}, {me?.membership?.display_name ?? ''} 👋</h1><p>Hôm nay {fmtDate(todayVN())} · chúc cả nhà một ngày vui</p></div>
         <svg className="hero-art" viewBox="0 0 120 84" aria-hidden>
@@ -48,17 +53,12 @@ export function Dashboard() {
           <rect x="46" y="52" width="12" height="20" rx="2" fill="var(--accent)" /><rect x="35" y="45" width="8" height="8" rx="1.5" fill="#FFD36E" /><rect x="61" y="45" width="8" height="8" rx="1.5" fill="#FFD36E" />
         </svg>
       </section>
-      {perms.role && ['owner', 'admin'].includes(perms.role) && !perms.aal2 && (
-        <div className="alert warn" style={{ marginBottom: 14 }}>Phiên này chưa xác thực 2 lớp nên đang ở quyền thường.</div>
-      )}
-      {me && me.has_mfa && me.recovery_codes_left < 3 && (
-        <div className="alert warn" style={{ marginBottom: 14 }}>Bạn chỉ còn {me.recovery_codes_left} mã khôi phục. <Link to="/bao-mat">Tạo bộ mã mới</Link>.</div>
-      )}
-
-      <DashboardToday />
-      <DashboardFinance />
-      <DashboardMemories />
-      <div className="grid grid-2">
+    ),
+    the_thong_tin: <DashboardQuickCard />,
+    hom_nay: <DashboardToday />,
+    tai_chinh: <DashboardFinance />,
+    ky_niem: <DashboardMemories />,
+    su_kien: (
         <section className="card">
           <div className="card-head"><h2>Sinh nhật, ngày giỗ, kỷ niệm (30 ngày tới)</h2></div>
           {events.loading ? <Loading /> : events.error ? <ErrorBox error={events.error} onRetry={events.reload} /> :
@@ -80,7 +80,19 @@ export function Dashboard() {
             )}
         </section>
 
-        <div className="stack">
+    ),
+    thong_bao: (
+          <section className="card">
+            <div className="card-head"><h2>Thông báo mới</h2><Link to="/thong-bao">Xem tất cả</Link></div>
+            {notes.loading ? <Loading /> : (notes.data ?? []).length === 0 ? <p className="faint">Không có thông báo chưa đọc.</p> : (
+              <ul className="list">{notes.data!.map((n) => (
+                <li key={n.id}><div className="grow"><div className="title">{n.title}</div><div className="faint">{fmtDateTime(n.created_at)}</div></div></li>
+              ))}</ul>
+            )}
+          </section>
+
+    ),
+    thanh_vien: (
           <section className="card">
             <div className="grid grid-3">
               <div className="stat"><span className="faint">Hồ sơ thành viên</span><b>{stats.data?.persons ?? '…'}</b></div>
@@ -91,16 +103,9 @@ export function Dashboard() {
             </div>
           </section>
 
-          <section className="card">
-            <div className="card-head"><h2>Thông báo mới</h2><Link to="/thong-bao">Xem tất cả</Link></div>
-            {notes.loading ? <Loading /> : (notes.data ?? []).length === 0 ? <p className="faint">Không có thông báo chưa đọc.</p> : (
-              <ul className="list">{notes.data!.map((n) => (
-                <li key={n.id}><div className="grow"><div className="title">{n.title}</div><div className="faint">{fmtDateTime(n.created_at)}</div></div></li>
-              ))}</ul>
-            )}
-          </section>
+    ),
+    sao_luu: perms.isAdmin ? (
 
-          {perms.isAdmin && (
             <section className="card">
               <div className="card-head"><h2>Tình trạng sao lưu</h2><Link to="/sao-luu">Chi tiết</Link></div>
               {backup.loading ? <Loading /> : !backup.data ? (
@@ -111,9 +116,23 @@ export function Dashboard() {
                 <div className="alert error">Bản gần nhất {backup.data.status === 'success' ? 'đã cũ' : 'bị lỗi'} ({fmtDateTime(backup.data.finished_at)}). Kiểm tra mục Sao lưu.</div>
               )}
             </section>
-          )}
-        </div>
+    ) : null,
+  };
+  const order = (prefs.home_blocks ?? DEFAULT_HOME).filter((k) => k in blocks);
+  return (
+    <div>
+      {perms.role && ['owner', 'admin'].includes(perms.role) && !perms.aal2 && (
+        <div className="alert warn" style={{ marginBottom: 14 }}>Phiên này chưa xác thực 2 lớp nên đang ở quyền thường.</div>
+      )}
+      {me && me.has_mfa && me.recovery_codes_left < 3 && (
+        <div className="alert warn" style={{ marginBottom: 14 }}>Bạn chỉ còn {me.recovery_codes_left} mã khôi phục. <Link to="/bao-mat">Tạo bộ mã mới</Link>.</div>
+      )}
+
+      <div className="home-grid">
+        {order.map((k) => blocks[k] && <div key={k} className={`home-block ${HOME_BLOCKS.find((b) => b[0] === k)?.[2] ? 'half' : ''}`}>{blocks[k]}</div>)}
       </div>
+      <div className="center" style={{ marginTop: 18 }}><button className="btn ghost small" onClick={() => setCustomize(true)}>⚙️ Tùy chỉnh trang chính</button></div>
+      {customize && <HomeCustomizer onClose={() => setCustomize(false)} />}
     </div>
   );
 }

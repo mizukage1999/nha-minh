@@ -7,7 +7,7 @@ on:
 
 jobs:
   database:
-    name: Database + phân quyền (349 kiểm thử)
+    name: Database + phân quyền (354 kiểm thử)
     runs-on: ubuntu-latest
     services:
       postgres:

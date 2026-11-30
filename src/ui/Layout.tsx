@@ -1,4 +1,5 @@
 // Khung ứng dụng: thanh bên (máy tính), thanh trên + thanh dưới (điện thoại), tự khóa, báo mất mạng.
+import { useUiPrefs } from '../lib/uiPrefs';
 import { store } from '../lib/store';
 import { PalettePicker } from './PalettePicker';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
@@ -8,8 +9,8 @@ import { Link, useRouter } from '../lib/router';
 import { core, supabase } from '../lib/supabase';
 import { ROLE_LABEL, Spinner } from './kit';
 
-interface NavItem { to: string; label: string; icon: string; admin?: boolean; owner?: boolean; mobile?: boolean; short?: string; need?: string; group: string }
-const NAV: NavItem[] = [
+export interface NavItem { to: string; label: string; icon: string; admin?: boolean; owner?: boolean; mobile?: boolean; short?: string; need?: string; group: string }
+export const NAV: NavItem[] = [
   { to: '/', label: 'Tổng quan', icon: '🏠', mobile: true, group: 'Hằng ngày' },
   { to: '/hop-thu', label: 'Family Inbox', icon: '📥', need: 'inbox', short: 'Inbox', group: 'Hằng ngày' },
   { to: '/lich', label: 'Lịch', icon: '📅', need: 'calendar', group: 'Hằng ngày' },
@@ -120,7 +121,12 @@ export function Layout({ children }: { children: ReactNode }) {
   const unread = useUnread();
   const online = useOnline();
   const { locked, unlock } = useIdleLock(me?.membership?.auto_lock_minutes ?? 15);
+  const { prefs } = useUiPrefs();
   const items = NAV.filter((n) => navAllowed(n, perms));
+  // Thanh dưới điện thoại: Tổng quan + 4 mục người dùng chọn (hoặc mặc định) + Thêm
+  const chosen = (prefs.bottom_nav ?? NAV.filter((n) => n.mobile && n.to !== '/').map((n) => n.to))
+    .map((t) => items.find((n) => n.to === t)).filter((n): n is NavItem => !!n).slice(0, 4);
+  const bottomItems = [items.find((n) => n.to === '/')!, ...chosen];
   const isActive = (to: string) => (to === '/' ? path === '/' : path.startsWith(to));
 
   if (locked) return <LockScreen onUnlock={unlock} />;
@@ -155,7 +161,7 @@ export function Layout({ children }: { children: ReactNode }) {
         <main className="main">{children}</main>
       </div>
       <nav className="bottom-nav" aria-label="Điều hướng nhanh">
-        {items.filter((n) => n.mobile).map((n) => (
+        {bottomItems.map((n) => (
           <Link key={n.to} to={n.to} className={isActive(n.to) ? 'active' : ''}>
             <span className="ico" aria-hidden>{n.icon}</span>{n.short ?? n.label}
             {n.to === '/thong-bao' && unread > 0 ? ` (${unread})` : ''}
@@ -185,6 +191,7 @@ export function MenuPage() {
       <div className="card row">
         <div className="grow"><b>{me?.membership?.display_name}</b><div className="faint">{me?.email}</div></div>
         <PalettePicker />
+        <Link to="/?tuy-chinh=1" className="card row" style={{ color: 'inherit' }}>⚙️ Tùy chỉnh trang chính & thanh dưới</Link>
         <button className="btn secondary" onClick={signOut}>Đăng xuất</button>
       </div>
     </div>

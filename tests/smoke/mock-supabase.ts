@@ -197,7 +197,7 @@ function query(table: string) {
     in: (k: string, vs: any[]) => { rows = rows.filter((r) => vs.includes(r[k])); return b; },
     is: (k: string, v: any) => { rows = rows.filter((r) => r[k] === v); return b; },
     or: () => b, gte: () => b, lte: () => b, order: () => b, limit: () => b, range: () => b,
-    insert: () => b, update: () => b,
+    insert: () => b, update: () => b, upsert: () => b,
     single: () => { single = true; return b; }, maybeSingle: () => { single = true; return b; },
     then: (res: any) => res({ data: head ? null : single ? rows[0] ?? null : rows, count: rows.length, error: null }),
   };

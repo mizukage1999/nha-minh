@@ -30,6 +30,7 @@
 - **Hộp thời gian**: cả nhà viết thư / ghi âm cho tương lai → niêm phong → tới ngày mới mở được.
 
 **Mẹo chung**
+- **Tùy chỉnh trang chính**: cuối trang Tổng quan (hoặc Menu) → ⚙️ — bỏ chọn khối không cần, ↑ ↓ đổi thứ tự, chọn 4 mục cho thanh dưới điện thoại. Lưu theo tài khoản: đổi trên điện thoại thì máy tính cũng đổi theo.
 - Mỗi thứ bạn tạo đều chọn được **Ai được xem**: Cả nhà · Chỉ quản trị · **Chỉ mình tôi** (quản trị cũng không thấy).
 - Xóa nhầm? Vào **Thùng rác** khôi phục (90 ngày, ảnh/giấy tờ quan trọng lâu hơn).
 - Tìm nhanh: 🔍 gõ không dấu cũng ra.

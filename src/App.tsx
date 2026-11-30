@@ -1,4 +1,5 @@
 // Điều hướng + kiểm tra trạng thái tài khoản trước khi vào ứng dụng.
+import { UiPrefsProvider } from './lib/uiPrefs';
 import { AuthProvider, useAuth } from './lib/auth';
 import { configError } from './lib/supabase';
 import { matchPath, Redirect, RouterProvider, useRouter } from './lib/router';
@@ -68,7 +69,7 @@ function Gate() {
   // Quản trị bắt buộc có 2 lớp.
   if (['owner', 'admin', 'backup_admin'].includes(me.membership.role) && !me.has_mfa) return <MfaRequiredPage />;
   if (PUBLIC.includes(path) || path === '/chap-nhan-loi-moi') return <Redirect to="/" />;
-  return <Layout><Suspense fallback={<Loading />}><Routes path={path} /></Suspense></Layout>;
+  return <UiPrefsProvider><Layout><Suspense fallback={<Loading />}><Routes path={path} /></Suspense></Layout></UiPrefsProvider>;
 }
 
 function Routes({ path }: { path: string }) {

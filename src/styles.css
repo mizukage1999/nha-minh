@@ -390,3 +390,15 @@ code { background: var(--cream-2); padding: 1px 5px; border-radius: 5px; font-si
 .quick-title { font-weight: 700; font-size: 1.05rem; }
 .quick-sub { flex: 1 1 220px; }
 @media (max-width: 600px) { .info-line { grid-template-columns: 7.5em minmax(0, 1fr) auto; } }
+
+/* ---------- Trang chính tùy chỉnh ---------- */
+.home-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.home-block { grid-column: 1 / -1; min-width: 0; }
+.home-block.half { grid-column: auto; }
+.home-block > .card, .home-block > section, .home-block > .hero { margin: 0 !important; }
+.custom-list li { padding: 4px 0; }
+.custom-list .hidden-row { opacity: .6; }
+.bottom-preview { display: flex; justify-content: space-around; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 8px 4px; }
+.bottom-preview span { display: flex; flex-direction: column; align-items: center; font-size: 1.2rem; gap: 2px; min-width: 0; }
+.bottom-preview small { font-size: .66rem; color: var(--ink-2); white-space: nowrap; }
+@media (max-width: 860px) { .home-grid { grid-template-columns: minmax(0, 1fr); } .home-block.half { grid-column: 1 / -1; } }
