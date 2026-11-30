@@ -16,7 +16,10 @@ select test.ok((select number is null and number_enc is not null and number_last
 select test.ok((select position('079123456789' in encode(number_enc, 'escape')) = 0 from documents.documents where id = :'doc'), 'không đọc được số giấy tờ từ dữ liệu thô / bản sao lưu');
 select test.ok(not exists (select 1 from core.activity_log where detail::text like '%0791%'), 'nhật ký không chứa số giấy tờ');
 select test.act_as('bob', 'aal1'); set role authenticated;
-select test.ok(documents.reveal_number(:'doc') = '0791 2345 6789', 'chủ giấy tờ xem được số đầy đủ');
+select test.throws(format($$select documents.reveal_number(%L)$$, :'doc'), '42501', 'chưa xác thực lại thì chủ giấy tờ cũng không xem được số');
+select test.reauth('bob', 'aal1');
+select test.ok(documents.reveal_number(:'doc') = '0791 2345 6789', 'chủ giấy tờ vừa xác thực lại thì xem được số đầy đủ');
+select test.act_as('bob', 'aal1');
 select test.ok((select days_to_expiry from documents.documents_v where id = :'doc') = 30, 'tính số ngày còn hạn');
 select test.throws(format($$select core.trash_rows('documents.documents', array[%L]::uuid[])$$, :'doc'), '42501', 'giấy tờ mặc định được bảo vệ khỏi xóa nhầm');
 select test.act_as('chu', 'aal2');

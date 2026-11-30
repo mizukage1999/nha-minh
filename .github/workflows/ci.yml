@@ -27,7 +27,7 @@ jobs:
         run: |
           psql -q -d postgres -c "create database src" -c "create database dst"
           psql -q -d src -f tests/db/00_supabase_stub.sql
-          for f in supabase/migrations/*.sql tests/db/1[0124-9]*.sql; do psql -X -q -t -v ON_ERROR_STOP=1 -d src -f "$f" > /dev/null; done
+          for f in supabase/migrations/*.sql tests/db/1[0124-9]*.sql tests/db/2*.sql; do psql -X -q -t -v ON_ERROR_STOP=1 -d src -f "$f" > /dev/null; done
           scripts/verify-restore.sh "postgresql://postgres:postgres@localhost/src" "postgresql://postgres:postgres@localhost/dst" /tmp/vr
       - run: node scripts/backup-rotate.test.mjs
 
