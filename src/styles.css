@@ -374,3 +374,19 @@ code { background: var(--cream-2); padding: 1px 5px; border-radius: 5px; font-si
 .palette-pick .sw { display: flex; gap: 4px; } .palette-pick .sw i { width: 22px; height: 22px; border-radius: 50%; display: block; border: 1px solid rgba(0,0,0,.06); }
 @media (max-width: 600px) { .hero { padding: 16px 16px; flex-wrap: nowrap; align-items: flex-start; } .hero h1 { font-size: 1.3rem; } .hero-art { width: 70px; height: 50px; } }
 @media (prefers-reduced-motion: reduce) { .nav-link { transition: none; } .nav-link:hover { transform: none; } }
+
+/* ---------- Thẻ thông tin ---------- */
+.info-card h2 { margin-top: 0; }
+.info-line { display: grid; grid-template-columns: 9.5em minmax(0, 1fr) auto; gap: 8px; align-items: baseline; padding: 6px 0; border-bottom: 1px dashed var(--line); }
+.info-line:last-child { border-bottom: 0; }
+.info-label { color: var(--ink-3); font-size: .88rem; }
+.info-value { font-weight: 600; overflow-wrap: anywhere; display: flex; flex-wrap: wrap; gap: 4px; }
+.info-doc { padding: 8px 0 10px; border-bottom: 1px solid var(--line); }
+.info-doc:last-child { border-bottom: 0; }
+.info-big .info-value { font-size: 1.35rem; }
+.info-big .info-label { font-size: 1rem; }
+.info-big h2 { font-size: 1.5rem; }
+.quick-card { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; background: var(--hero); border: 0; }
+.quick-title { font-weight: 700; font-size: 1.05rem; }
+.quick-sub { flex: 1 1 220px; }
+@media (max-width: 600px) { .info-line { grid-template-columns: 7.5em minmax(0, 1fr) auto; } }

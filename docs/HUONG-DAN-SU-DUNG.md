@@ -17,6 +17,7 @@
 - **Mua sắm**: gõ `Sữa Meiji 2 hộp 900k` là đủ; đánh dấu đã mua → ghi chi.
 
 **Gia đình**
+- **Thẻ thông tin** 🪪 (lối tắt ngay trên Tổng quan, hoặc giữ biểu tượng app trên điện thoại → “Thẻ thông tin”): chọn người + chọn việc **Đi tiêm / Đi khám / Làm giấy tờ** → một màn hình có đủ họ tên, ngày sinh, số khai sinh / CCCD / BHYT (bấm “Hiện số đầy đủ”), dị ứng, thuốc đang dùng, lịch tiêm, cha mẹ + số điện thoại, ảnh giấy tờ. Bấm **Chép tất cả** để dán vào Zalo hay form khai báo; **Chữ to** để đưa nhân viên xem; tiêm xong bấm **Ghi mũi vừa tiêm**.
 - **Sức khỏe**: lần khám, thuốc theo đơn (nhắc giờ uống), lịch tiêm. Ứng dụng **không** chẩn đoán hay đổi liều — luôn hỏi bác sĩ.
 - **Giấy tờ**: chụp CCCD, khai sinh, bảo hiểm… ghi chỗ cất bản giấy; được nhắc trước khi hết hạn. Số giấy tờ được mã hóa.
 - **Family Vault** 🔐: kho riêng của **mỗi người**, mã hóa trên máy. **Chép mã khôi phục 24 tiếng ra giấy** — quên mật khẩu kho mà mất mã này thì không ai mở lại được. Không lưu mã PIN, OTP, mật khẩu Internet Banking.

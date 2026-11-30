@@ -48,6 +48,11 @@
   },
   "shortcuts": [
     {
+      "name": "Thẻ thông tin (đi tiêm, đi khám)",
+      "short_name": "Thẻ thông tin",
+      "url": "/the-thong-tin"
+    },
+    {
       "name": "Ghi vào Inbox",
       "short_name": "Inbox",
       "url": "/hop-thu"

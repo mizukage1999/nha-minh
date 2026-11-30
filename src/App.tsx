@@ -41,6 +41,7 @@ const HomePage = page(() => import('./pages/Home'), 'HomePage');
 const NotebookPage = page(() => import('./pages/Notebook'), 'NotebookPage');
 const InboxPage = page(() => import('./pages/Inbox'), 'InboxPage');
 const AssistantPage = page(() => import('./pages/Assistant'), 'AssistantPage');
+const InfoCardPage = page(() => import('./pages/InfoCard'), 'InfoCardPage');
 const SearchPage = page(() => import('./pages/SystemPages'), 'SearchPage');
 const PermissionsPage = page(() => import('./pages/SystemPages'), 'PermissionsPage');
 const SystemHealthPage = page(() => import('./pages/SystemPages'), 'SystemHealthPage');
@@ -99,6 +100,7 @@ function Routes({ path }: { path: string }) {
     case '/sao-luu': return <BackupPage />;
     case '/bao-mat': return <SecurityPage />;
     case '/cai-dat': return <SettingsPage />;
+    case '/the-thong-tin': return <InfoCardPage />;
     case '/tim-kiem': return <SearchPage />;
     case '/phan-quyen': return <PermissionsPage />;
     case '/tinh-trang': return <SystemHealthPage />;

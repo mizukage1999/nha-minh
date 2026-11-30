@@ -19,6 +19,7 @@ const NAV: NavItem[] = [
   { to: '/tai-chinh', label: 'Tài chính', icon: '💰', mobile: true, need: 'finance', group: 'Tiền bạc' },
   { to: '/hoa-don', label: 'Hóa đơn', icon: '🧾', need: 'finance', group: 'Tiền bạc' },
   { to: '/mua-sam', label: 'Mua sắm', icon: '🛒', mobile: true, need: 'shopping', group: 'Tiền bạc' },
+  { to: '/the-thong-tin', label: 'Thẻ thông tin', icon: '🪪', group: 'Gia đình' },
   { to: '/thanh-vien', label: 'Hồ sơ thành viên', icon: '👨‍👩‍👧', mobile: true, short: 'Thành viên', group: 'Gia đình' },
   { to: '/cay-gia-dinh', label: 'Cây gia đình', icon: '🌳', need: 'family_tree', group: 'Gia đình' },
   { to: '/suc-khoe', label: 'Sức khỏe', icon: '🩺', need: 'health', group: 'Gia đình' },

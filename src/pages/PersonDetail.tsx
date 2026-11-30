@@ -58,6 +58,7 @@ export function PersonDetailPage({ id }: { id: string }) {
               {age && !p.is_deceased && <Badge>{age.years} tuổi · {age.totalMonths} tháng · {age.totalDays.toLocaleString('vi-VN')} ngày</Badge>}
               {p.is_deceased && <Badge>Đã mất{p.death_date ? ` ${fmtDate(p.death_date)}` : ''}{age ? ` · hưởng thọ ${age.years}` : ''}</Badge>}
               <Badge>{VIS_LABEL[p.visibility]}</Badge>
+              {!p.is_deceased && <Link to={`/the-thong-tin?nguoi=${p.id}`} className="btn small">🪪 Thẻ thông tin</Link>}
               {p.is_protected && <Badge tone="green">Được bảo vệ</Badge>}
               {upload.busy && <Spinner />}
             </div>
