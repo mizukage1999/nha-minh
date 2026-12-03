@@ -57,3 +57,4 @@
 - Xem số giấy tờ đầy đủ hoặc ảnh giấy tờ được bảo vệ cần xác thực lại (có hiệu lực 10 phút).
 - Quản trị viên: **Hệ thống → Phân quyền** để xem bảng *Ai xem được gì*, cấp/chặn quyền cho từng người, xem danh sách chia sẻ và lịch sử.
 - Tài khoản trẻ em có giao diện riêng; tài chính, hóa đơn, giấy tờ, Family Vault, sức khỏe và Trợ lý AI **không bao giờ** mở được cho trẻ em.
+- Tạo tài khoản cho con: **Tài khoản & vai trò → Mời** với vai trò *Con*, rồi mở hồ sơ của con → **Tài khoản đăng nhập** → chọn tài khoản vừa mời → *Liên kết* (quản trị viên, đăng nhập 2 lớp).

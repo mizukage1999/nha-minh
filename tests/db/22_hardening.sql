@@ -82,3 +82,34 @@ select test.act_as('alice', 'aal1');
 select test.ok(not core.is_admin(:'fam'), 'nhớ tạm phân biệt mức đăng nhập: quản trị chưa 2 lớp không có quyền quản trị');
 select test.act_as('alice', 'aal2');
 select test.ok(core.is_admin(:'fam'), 'cùng người, đăng nhập 2 lớp: có quyền quản trị');
+
+-- ---------- Liên kết tài khoản ↔ hồ sơ (0018) ----------
+select id as u_be from test.users where name = 'be' \gset
+reset role;
+update people.person_details set visibility = 'private', phone = '0909 111 222' where id = :'an';
+update people.persons set user_id = null where id = :'an';
+select test.act_as('em', 'aal1'); set role authenticated;
+select test.throws(format($$update people.persons set user_id = auth.uid() where id = %L$$, :'an'), '42501',
+  'người lớn KHÔNG tự nhận hồ sơ người khác để đọc thông tin riêng');
+select test.ok(not exists (select 1 from people.person_details where id = :'an'), 'thông tin chi tiết riêng tư vẫn không đọc được');
+insert into people.persons (family_id, full_name, owner_id, created_by, user_id) values (:'fam', 'Hồ sơ của Em', auth.uid(), auth.uid(), auth.uid()) returning id as p_em \gset
+select test.ok((select user_id from people.persons where id = :'p_em') = :'u_em', 'mỗi người vẫn tự tạo được hồ sơ của chính mình');
+update people.persons set user_id = null where id = :'p_em';
+select test.ok((select user_id from people.persons where id = :'p_em') is null, 'tự gỡ liên kết của mình được');
+select test.act_as('alice', 'aal1');
+select test.ok(not exists (select 1 from people.persons where id = :'p_em' and user_id = :'u_be'), 'trước khi liên kết');
+do $$ begin
+  update people.persons set user_id = (select id from test.users where name = 'be') where full_name = 'Hồ sơ của Em';
+exception when insufficient_privilege then null; end $$;
+reset role;
+select test.ok((select user_id from people.persons where id = :'p_em') is null, 'quản trị chưa đăng nhập 2 lớp: không liên kết được');
+select test.act_as('alice', 'aal1'); set role authenticated;
+select test.act_as('alice', 'aal2');
+select test.ok(exists (select 1 from people.unlinked_accounts(:'fam') where user_id = :'u_be'), 'quản trị thấy tài khoản trẻ em chưa có hồ sơ');
+update people.persons set user_id = :'u_be' where id = :'p_em';
+select test.ok((select user_id from people.persons where id = :'p_em') = :'u_be', 'quản trị viên liên kết tài khoản trẻ em với hồ sơ');
+select test.throws(format($$update people.persons set user_id = (select id from test.users where name = 'nguoila') where id = %L$$, :'an'), '22023',
+  'không liên kết với tài khoản ngoài gia đình');
+reset role;
+select test.ok(exists (select 1 from core.notifications where user_id = :'u_be' and title like 'Tài khoản của bạn được liên kết%'), 'người được liên kết nhận thông báo');
+select test.ok(exists (select 1 from core.activity_log where action = 'link_account'), 'liên kết được ghi nhật ký');

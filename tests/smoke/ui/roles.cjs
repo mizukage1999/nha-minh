@@ -67,6 +67,10 @@ const { chromium } = require('/opt/npm-tools/node_modules/playwright');
         await shot('permissions');
         await page.getByRole('tab', { name: 'Lịch sử' }).click(); await page.waitForTimeout(300);
         await has(/Rose[\s\S]*đổi quyền riêng[\s\S]*Bố Nam · finance · edit → cho phép/, 'lịch sử ghi lại việc đổi quyền');
+        await go('/thanh-vien/p5'); await has(/Tài khoản đăng nhập[\s\S]*Liên kết với[\s\S]*Na/, 'hồ sơ của con hiện tài khoản đã liên kết');
+        await go('/thanh-vien/p3'); await page.waitForTimeout(300);
+        const sel = page.getByLabel('Chọn tài khoản để liên kết');
+        ok(await sel.count() === 1 && /Bà nội/.test(await sel.innerText()), 'quản trị: chọn được tài khoản chưa có hồ sơ để liên kết');
         // Chia sẻ riêng: không chọn được trẻ em cho dữ liệu tài chính
         await go('/tai-chinh?tab=list'); await page.locator('.list li', { hasText: 'Phở' }).first().click(); await page.waitForTimeout(300);
         await page.getByRole('button', { name: /Chia sẻ riêng/ }).click(); await page.waitForTimeout(400);

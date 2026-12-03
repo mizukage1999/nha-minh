@@ -145,3 +145,10 @@ Ngoài ra:
 - Lệnh `revoke … from authenticated` ở các migration cũ **không có tác dụng** vì PUBLIC vẫn được gọi; nay tác vụ định kỳ (nhắc thuốc, mở hộp thời gian, tạo danh mục mặc định) chỉ lịch hệ thống gọi được.
 - **Hàm tạo mới sau 0015 mặc định không ai gọi được** — migration sau phải `grant execute … to authenticated` rõ ràng.
 - Kiểm thử lint chạy mỗi lần CI: mọi bảng bật RLS, anon không có quyền gì, mọi hàm SECURITY DEFINER cố định `search_path`, không đọc được cột mã hóa.
+
+## Liên kết tài khoản ↔ hồ sơ (migration 0018)
+
+Vá: người có quyền sửa hồ sơ tự gán `persons.user_id` = mình để thành "chính chủ" và đọc thông tin chi tiết riêng tư
+của người khác. Nay trigger `people.guard_user_link` chỉ cho **quản trị viên đăng nhập 2 lớp** liên kết / đổi liên kết
+(với tài khoản trong gia đình); mỗi người chỉ tự tạo hồ sơ của chính mình hoặc tự gỡ liên kết của mình. Ghi nhật ký
+`link_account`, báo cho người được liên kết. Giao diện: Hồ sơ thành viên → Thông tin chung → **Tài khoản đăng nhập**.

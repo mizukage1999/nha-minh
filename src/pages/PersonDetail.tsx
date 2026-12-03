@@ -123,6 +123,7 @@ function InfoTab({ p, canEdit }: { p: Person; canEdit: boolean }) {
           <dt>Quê quán</dt><dd>{p.hometown ?? '—'}</dd>
           <dt>Cập nhật</dt><dd>{fmtDateTime(p.updated_at)} · phiên bản {p.version}</dd>
         </dl>
+        {(perms.isAdmin || p.user_id === perms.userId) && <AccountLink p={p} />}
       </section>
       <section className="card">
         <div className="card-head"><h2>Thông tin cá nhân</h2>
@@ -419,5 +420,41 @@ function HistoryTab({ p, canEdit, onRestored }: { p: Person; canEdit: boolean; o
         </Confirm>
       )}
     </section>
+  );
+}
+
+/** Liên kết tài khoản đăng nhập với hồ sơ (quản trị viên, đăng nhập 2 lớp). Database chặn mọi đường khác (people.guard_user_link). */
+function AccountLink({ p }: { p: Person }) {
+  const perms = usePerms();
+  const act = useAction();
+  const [pick, setPick] = useState('');
+  const [linked, setLinked] = useState<string | null>(p.user_id);
+  const accounts = useLoad(async () => {
+    const members = await unwrap(core().from('memberships').select('user_id, display_name, role_key')) as { user_id: string; display_name: string; role_key: string }[];
+    const free = perms.isAdmin ? await unwrap(people().rpc('unlinked_accounts', { p_family: perms.familyId })) as { user_id: string; display_name: string; role_key: string }[] : [];
+    return { members, free };
+  }, [p.id, linked]);
+  const name = (u: string | null) => accounts.data?.members.find((m) => m.user_id === u)?.display_name ?? 'một tài khoản';
+  const save = (to: string | null) => act.run(async () => {
+    await unwrap(people().from('persons').update({ user_id: to }).eq('id', p.id));
+    setLinked(to); setPick('');
+  }, to ? 'Đã liên kết tài khoản' : 'Đã gỡ liên kết');
+  return (
+    <div className="account-link">
+      <h3>Tài khoản đăng nhập</h3>
+      {linked ? (
+        <div className="row"><span className="grow">Liên kết với <b>{linked === perms.userId ? 'bạn' : name(linked)}</b> — người này xem và sửa được hồ sơ của chính mình.</span>
+          <button className="btn small secondary" disabled={act.busy} onClick={() => void save(null)}>Gỡ liên kết</button></div>
+      ) : perms.isAdmin ? (
+        <div className="row">
+          <select value={pick} onChange={(e) => setPick(e.target.value)} aria-label="Chọn tài khoản để liên kết">
+            <option value="">— Chọn tài khoản chưa có hồ sơ —</option>
+            {accounts.data?.free.map((m) => <option key={m.user_id} value={m.user_id}>{m.display_name} · {m.role_key === 'child' ? 'Con' : m.role_key === 'adult' ? 'Người lớn' : m.role_key}</option>)}
+          </select>
+          <button className="btn small" disabled={!pick || act.busy} onClick={() => void save(pick)}>Liên kết</button>
+        </div>
+      ) : null}
+      <p className="faint" style={{ fontSize: '.8rem', margin: '6px 0 0' }}>Ví dụ: tài khoản của con liên kết với hồ sơ của con — con xem được thông tin của chính mình, không xem được của người khác.</p>
+    </div>
   );
 }

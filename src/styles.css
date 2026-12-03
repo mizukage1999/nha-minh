@@ -709,3 +709,7 @@ a { color: var(--brown-dark); }
   .matrix th:first-child, .matrix td:first-child { white-space: normal; min-width: 108px; max-width: 120px; font-size: .82rem; box-shadow: 1px 0 0 var(--line); }
   .matrix .pm { min-width: 30px; height: 30px; }
 }
+
+.account-link { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.account-link h3 { font-size: .9rem; margin: 0 0 8px; }
+.account-link select { flex: 1; min-width: 0; }

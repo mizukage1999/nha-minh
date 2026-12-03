@@ -235,6 +235,7 @@ const rpcs: Record<string, (a: any) => any> = {
   list_shares: (a: any) => shares.filter((x) => !a.p_table || (x.record_table === a.p_table && x.record_id === a.p_id)),
   permission_audit: () => [...audit, { at: iso(today), actor_name: 'Rose', action: 'reveal', module: 'documents', detail: { title: 'Giấy khai sinh của Bin' } },
     { at: iso(today), actor_name: 'Rose', action: 'grant', module: 'core', detail: { role: 'adult', module: 'finance', action: 'summary' } }],
+  unlinked_accounts: () => db['core.memberships'].filter((m: any) => !db['people.persons'].some((p: any) => p.user_id === m.user_id)).map((m: any) => ({ user_id: m.user_id, display_name: m.display_name, role_key: m.role_key })),
   log_reauth: () => { logAudit('reauth', 'core', {}); return null; },
   set_push_privacy: () => null,
   album_summary: () => [{ album_id: 'al1', title: 'Thôi nôi Bin', event_date: ymd(-40), visibility: 'family', owner_id: ME, item_count: 3, cover_thumb: 'ft0', first_at: iso(today), last_at: iso(today), is_protected: false }],
