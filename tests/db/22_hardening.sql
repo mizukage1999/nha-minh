@@ -61,3 +61,24 @@ with t as (update documents.documents set storage_place = 'Tủ hồ sơ' where 
 select test.reauth('me', 'aal1');
 select test.ok(documents.reveal_number(:'doc_me') is not distinct from documents.reveal_number(:'doc_me'), 'xem số giấy tờ qua đường chính thức vẫn chạy');
 reset role;
+
+-- ---------- Bộ nhớ tạm kiểm tra quyền (0017) không được trả kết quả cũ ----------
+begin;
+select test.act_as('em', 'aal1'); set role authenticated;
+select test.ok(core.can(:'fam', 'finance', 'view'), 'trước khi chặn: người lớn có quyền xem chi tiết tài chính');
+reset role;
+insert into core.member_permissions (family_id, user_id, module_key, action, effect, created_by)
+  values (:'fam', :'u_em', 'finance', 'view', 'deny', :'u_em');
+set role authenticated;
+select test.ok(not core.can(:'fam', 'finance', 'view'), 'chặn quyền giữa chừng giao dịch: kết quả nhớ tạm bị hủy ngay, quyền mới có hiệu lực');
+reset role;
+update core.memberships set status = 'suspended' where user_id = :'u_em';
+set role authenticated;
+select test.ok(core.my_role(:'fam') is null and not core.is_member(:'fam'), 'tạm khóa tài khoản giữa chừng: mất quyền thành viên ngay');
+rollback;
+select test.act_as('em', 'aal1');
+select test.ok(core.my_role(:'fam') = 'adult', 'giao dịch mới: dữ liệu quyền đọc lại từ đầu');
+select test.act_as('alice', 'aal1');
+select test.ok(not core.is_admin(:'fam'), 'nhớ tạm phân biệt mức đăng nhập: quản trị chưa 2 lớp không có quyền quản trị');
+select test.act_as('alice', 'aal2');
+select test.ok(core.is_admin(:'fam'), 'cùng người, đăng nhập 2 lớp: có quyền quản trị');

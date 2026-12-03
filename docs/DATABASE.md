@@ -211,3 +211,14 @@ Hàm **chỉ máy chủ** gọi được (giao diện bị chặn): `create_invi
 | `core.recent_auth`, `core.log_reauth` | Xác thực lại trong 10 phút |
 | `finance.overview` | Con số tổng tháng cho mức "Xem tổng quan" |
 | Mức hiển thị `adults` | Thêm vào ràng buộc `visibility` của mọi bảng |
+
+## Migration 0016–0017 — tốc độ RLS
+
+| Thay đổi | Tác dụng |
+|---|---|
+| `core.file_ref_index` (tệp → bản ghi chứa nó), cập nhật bằng trigger `file_refs_sync` | Kiểm tra quyền tệp chỉ đọc đúng bản ghi chứa tệp, không dò 15 bảng |
+| `core.file_locked` trả lời ngay cho tệp không thuộc giấy tờ / hộp thời gian | Bỏ 2 truy vấn mỗi tệp ảnh |
+| `core.my_role`, `core.can`, `core.is_shared` nhớ kết quả trong **một giao dịch** (khóa = JWT claims + thế hệ quyền) | Bỏ ~10 truy vấn nhỏ mỗi dòng; thay đổi vai trò / quyền / chia sẻ / module tăng thế hệ → hết hiệu lực ngay |
+
+Đo trên 3.000 ảnh album, người lớn xem: liệt kê tệp **4,0 s → 0,58 s**; lấy 50 tệp theo mã (một trang album) **90 ms → 12 ms**.
+Kiểm thử `22_hardening.sql` chứng minh bộ nhớ tạm không trả kết quả cũ khi quyền đổi giữa chừng giao dịch.

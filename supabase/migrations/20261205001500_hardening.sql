@@ -87,6 +87,8 @@ begin
   foreach s in array schemas loop
     execute format('revoke usage on schema %I from anon', s);
     execute format('revoke all on all tables in schema %I from anon', s);
-    execute format('alter default privileges in schema %I revoke execute on functions from public', s);
   end loop;
 end $$;
+-- Mặc định toàn cục (PostgreSQL không cho thu hồi theo từng schema): hàm do vai trò chạy migration tạo ra
+-- từ nay KHÔNG ai gọi được cho đến khi grant rõ ràng.
+alter default privileges revoke execute on functions from public;
