@@ -129,3 +129,19 @@ Chi tiết đầy đủ: [PHAN-QUYEN.md](PHAN-QUYEN.md). Tóm tắt các lớp b
 - Thông báo đẩy: `core.claim_push_batch` thay nội dung các loại nhạy cảm (hóa đơn, khoản định kỳ, giấy tờ, thuốc, tiêm, chia sẻ) bằng câu chung; người dùng có thể ẩn nội dung mọi thông báo (`hide_preview`).
 - Lịch sử: `core.permission_audit` (quản trị) — cấp/thu quyền, chia sẻ, xem số giấy tờ, mở Vault, xác thực lại. Tiêu đề giấy tờ người khác đã xem không hiện cho quản trị.
 - Kiểm thử: `tests/db/21_privacy.sql` đóng vai quản trị / 2 người lớn / trẻ em / khách gọi thẳng bảng và hàm (74 kiểm tra).
+
+## Rà soát bảo mật (migration 0015)
+
+Vá 3 lỗ phát hiện khi rà soát, mỗi lỗ có kiểm thử chứng minh (`tests/db/22_hardening.sql`):
+
+| Lỗ | Hậu quả trước khi vá | Cách vá |
+|---|---|---|
+| Người đăng nhập tự gọi `core.dec()` trên cột `number_enc` / `notes_enc` | Đọc được số giấy tờ, ghi chú khám **không cần xác thực lại, không ghi nhật ký** | Cột `*_enc` không SELECT được; `core.enc/dec` chỉ dùng nội bộ; ghi chú khám giải mã qua `health.record_notes(id)` có kiểm tra quyền |
+| `people.person_by_id()` không kiểm tra quyền, ai cũng gọi được | Biết mã hồ sơ là đọc được hồ sơ, kể cả chưa đăng nhập | Chỉ trả hồ sơ người gọi được xem/sửa |
+| `core.storage_used_bytes()` | Biết dung lượng của gia đình khác | Chỉ thành viên |
+
+Ngoài ra:
+- **Người chưa đăng nhập (anon)** không gọi được hàm nào và không vào được schema nào của ứng dụng.
+- Lệnh `revoke … from authenticated` ở các migration cũ **không có tác dụng** vì PUBLIC vẫn được gọi; nay tác vụ định kỳ (nhắc thuốc, mở hộp thời gian, tạo danh mục mặc định) chỉ lịch hệ thống gọi được.
+- **Hàm tạo mới sau 0015 mặc định không ai gọi được** — migration sau phải `grant execute … to authenticated` rõ ràng.
+- Kiểm thử lint chạy mỗi lần CI: mọi bảng bật RLS, anon không có quyền gì, mọi hàm SECURITY DEFINER cố định `search_path`, không đọc được cột mã hóa.
