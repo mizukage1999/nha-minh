@@ -5,6 +5,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { usePerms } from '../lib/auth';
 import { imageForAi, parseAiJson, useAiConfirm } from '../lib/ai';
 import { classify, KIND_LABEL, type InboxKind } from '../lib/classify';
+import { parseTxMessage, type ParsedTx } from '../lib/txparse';
 import { unwrap } from '../lib/errors';
 import { fileUrl, uploadDocument } from '../lib/files';
 import { fmtDate, fmtDateTime, todayVN } from '../lib/format';
@@ -134,8 +135,10 @@ function InboxCard({ item, refs, onChanged }: { item: Item; refs: ReturnType<typ
     } catch (e) { toast.error(e); }
   };
   const hasImage = item.file_ids.length > 0;
+  const tx = editable && (item.status === 'moi' || item.status === 'dang_xu_ly') && perms.can('finance', 'create') ? parseTxMessage(item.body ?? '') : null;
   return (
     <div className="card inbox-card">
+      {tx && <TxConfirm tx={tx} item={item} onDone={onChanged} />}
       <div className="row" style={{ alignItems: 'flex-start' }}>
         <span style={{ fontSize: '1.2rem' }}>{SOURCE_ICON[item.source]}</span>
         <div className="grow stack" style={{ gap: 4 }}>
@@ -227,4 +230,62 @@ function ExpenseForm({ prefill, fileId, onClose, onSaved }: { prefill: Record<st
 export function useInboxCount() {
   const perms = usePerms();
   return useLoad(async () => (perms.can('inbox') ? ((await unwrap(inbox().rpc('counts', { p_family: perms.familyId })) as { status: string; n: number }[]).find((c) => c.status === 'moi')?.n ?? 0) : 0), [perms.familyId]);
+}
+
+/** Tin MoMo / ngân hàng được chia sẻ vào: đọc sẵn số tiền, thu hay chi, ngày, nơi — người dùng kiểm tra rồi bấm ✓ mới lưu. */
+function TxConfirm({ tx, item, onDone }: { tx: ParsedTx; item: Item; onDone: () => void }) {
+  const perms = usePerms();
+  const act = useAction();
+  const [kind, setKind] = useState(tx.kind);
+  const [amount, setAmount] = useState(String(tx.amount));
+  const [date, setDate] = useState(tx.date ?? todayVN());
+  const [note, setNote] = useState(tx.note);
+  const [cat, setCat] = useState('');
+  const data = useLoad(async () => {
+    const [cats, sug, dup] = await Promise.all([
+      unwrap(finance().from('categories').select('id, name, icon, kind').eq('archived', false).order('sort_order')) as Promise<{ id: string; name: string; icon: string; kind: string }[]>,
+      unwrap(finance().rpc('suggest_category', { p_family: perms.familyId, p_note: tx.counterparty ?? tx.note, p_kind: tx.kind })).catch(() => []) as Promise<{ category_id: string }[]>,
+      // Có thể đã ghi rồi (ví dụ đã nhập sao kê): cùng số tiền, cùng ngày
+      tx.date ? unwrap(finance().from('transactions').select('id, note').eq('amount', tx.amount).eq('occurred_on', tx.date).limit(1)).catch(() => []) as Promise<{ id: string; note: string | null }[]> : Promise.resolve([]),
+    ]);
+    return { cats, sug: sug[0]?.category_id ?? '', dup: dup[0] ?? null };
+  }, [item.id]);
+  useEffect(() => { if (data.data && !cat) setCat(data.data.sug); }, [data.data]);  // eslint-disable-line react-hooks/exhaustive-deps
+  const value = parseMoney(amount);
+  const save = () => act.run(async () => {
+    if (!value || value <= 0) throw new Error('Số tiền chưa đúng');
+    const r = await unwrap(finance().from('transactions').insert({ family_id: perms.familyId, owner_id: perms.userId, created_by: perms.userId,
+      kind, amount: value, occurred_on: date, note: note.trim() || null, category_id: cat || null }).select('id').single()) as { id: string };
+    await unwrap(inbox().from('items').update({ status: 'xong', converted_table: 'finance.transactions', converted_id: r.id }).eq('id', item.id));
+    onDone();
+  }, kind === 'income' ? 'Đã ghi khoản thu' : 'Đã ghi khoản chi');
+  const skip = () => act.run(async () => { await unwrap(inbox().from('items').update({ status: 'luu_tru' }).eq('id', item.id)); onDone(); }, 'Đã bỏ qua');
+  const cats = (data.data?.cats ?? []).filter((c) => c.kind === kind);
+  return (
+    <div className="tx-confirm">
+      <div className="tx-head">
+        <span className={`tx-kind ${kind}`}>{kind === 'income' ? '+' : '−'}</span>
+        <div className="grow">
+          <b>{kind === 'income' ? 'Khoản thu' : 'Khoản chi'} {value ? vnd(value) : ''}</b>
+          <span className="faint">Đọc từ tin {tx.source === 'Tin nhắn' ? 'bạn gửi vào' : tx.source}{tx.time ? ` · ${tx.time}` : ''} — kiểm tra rồi bấm ✓ để ghi</span>
+        </div>
+      </div>
+      {data.data?.dup && <div className="alert warn" style={{ margin: '8px 0 0' }}>Có thể đã ghi rồi: một khoản {vnd(tx.amount)} cùng ngày{data.data.dup.note ? ` (“${data.data.dup.note.slice(0, 40)}”)` : ''}.</div>}
+      <div className="tx-fields">
+        <div className="seg" role="group" aria-label="Thu hay chi">
+          <button type="button" className={kind === 'expense' ? 'on' : ''} onClick={() => { setKind('expense'); setCat(''); }}>Chi</button>
+          <button type="button" className={kind === 'income' ? 'on' : ''} onClick={() => { setKind('income'); setCat(''); }}>Thu</button>
+        </div>
+        <label className="field">Số tiền<input inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value)} aria-label="Số tiền" /></label>
+        <label className="field">Ngày<input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></label>
+        <label className="field">Danh mục<select value={cat} onChange={(e) => setCat(e.target.value)}>
+          <option value="">— Chưa phân loại —</option>{cats.map((c) => <option key={c.id} value={c.id}>{c.icon} {c.name}</option>)}</select></label>
+        <label className="field wide">Ghi chú<input value={note} maxLength={300} onChange={(e) => setNote(e.target.value)} /></label>
+      </div>
+      <div className="row" style={{ justifyContent: 'flex-end', gap: 8 }}>
+        <button className="btn ghost small" disabled={act.busy} onClick={() => void skip()}>Bỏ qua</button>
+        <button className="btn small" disabled={act.busy || !value} onClick={() => void save()}>{act.busy ? <Spinner /> : '✓ Đúng, ghi vào'}</button>
+      </div>
+    </div>
+  );
 }

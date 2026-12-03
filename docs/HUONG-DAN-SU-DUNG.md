@@ -58,3 +58,14 @@
 - Quản trị viên: **Hệ thống → Phân quyền** để xem bảng *Ai xem được gì*, cấp/chặn quyền cho từng người, xem danh sách chia sẻ và lịch sử.
 - Tài khoản trẻ em có giao diện riêng; tài chính, hóa đơn, giấy tờ, Family Vault, sức khỏe và Trợ lý AI **không bao giờ** mở được cho trẻ em.
 - Tạo tài khoản cho con: **Tài khoản & vai trò → Mời** với vai trò *Con*, rồi mở hồ sơ của con → **Tài khoản đăng nhập** → chọn tài khoản vừa mời → *Liên kết* (quản trị viên, đăng nhập 2 lớp).
+
+## Ghi thu chi từ tin MoMo / ngân hàng
+
+Ứng dụng **không** tự đọc tin nhắn, Zalo, Messenger hay MoMo (các ứng dụng đó không cho phép, và trang web không đọc được thông báo của ứng dụng khác). Cách làm:
+
+- **Android:** mở tin nhắn ngân hàng / MoMo → giữ tay → **Chia sẻ → Nhà Mình**. Hoặc chép nội dung rồi dán vào ô Ghi nhanh trong Family Inbox.
+- **iPhone:** chép nội dung tin (giữ tay → Sao chép) rồi dán vào ô Ghi nhanh (iPhone chưa cho trang web nhận "Chia sẻ").
+- Family Inbox tự đọc **số tiền, thu hay chi, ngày giờ, nơi thanh toán** và hiện thẻ xác nhận: sửa nếu cần → **✓ Đúng, ghi vào**, hoặc **Bỏ qua**. Không có gì được ghi khi chưa bấm ✓.
+- Nếu cùng ngày đã có khoản cùng số tiền (ví dụ đã nhập sao kê), thẻ sẽ cảnh báo "Có thể đã ghi rồi".
+- Số dư tài khoản và số tài khoản trong tin **không** được lưu.
+- Đọc được: MoMo, ZaloPay, ShopeePay, VNPay và tin biến động số dư của các ngân hàng phổ biến (Vietcombank, Techcombank, MB, ACB, BIDV…). Mẫu tin lạ thì dùng nút → Khoản chi như cũ.

@@ -1,0 +1,11 @@
+import { run } from 'vitest';
+import '/home/claude/nha-minh/src/lib/format.test';
+import '/home/claude/nha-minh/src/lib/security.test';
+import '/home/claude/nha-minh/src/lib/zip.test';
+import '/home/claude/nha-minh/src/lib/money.test';
+import '/home/claude/nha-minh/src/lib/media.test';
+import '/home/claude/nha-minh/src/lib/vaultCrypto.test';
+import '/home/claude/nha-minh/src/lib/classify.test';
+import '/home/claude/nha-minh/src/lib/statement.test';
+import '/home/claude/nha-minh/src/lib/txparse.test';
+await run();

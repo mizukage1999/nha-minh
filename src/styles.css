@@ -713,3 +713,15 @@ a { color: var(--brown-dark); }
 .account-link { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
 .account-link h3 { font-size: .9rem; margin: 0 0 8px; }
 .account-link select { flex: 1; min-width: 0; }
+
+/* Xác nhận giao dịch đọc từ tin MoMo / ngân hàng */
+.tx-confirm { margin: -4px -4px 12px; padding: 14px; border-radius: 16px; background: var(--sage-bg); border: 1px solid #D3E0D3; }
+.tx-head { display: flex; align-items: center; gap: 10px; }
+.tx-head .grow { display: flex; flex-direction: column; min-width: 0; }
+.tx-head b { font-size: 1.05rem; } .tx-head .faint { font-size: .8rem; }
+.tx-kind { width: 34px; height: 34px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.2rem; color: #fff; flex-shrink: 0; }
+.tx-kind.expense { background: var(--accent); } .tx-kind.income { background: var(--green); }
+.tx-fields { display: grid; grid-template-columns: auto 1fr 1fr 1fr; gap: 8px 10px; align-items: end; margin: 12px 0 10px; }
+.tx-fields .wide { grid-column: 1 / -1; }
+.tx-fields .field { margin: 0; }
+@media (max-width: 600px) { .tx-fields { grid-template-columns: 1fr 1fr; } .tx-fields .seg { grid-column: 1 / -1; } }
