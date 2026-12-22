@@ -21,4 +21,4 @@ jobs:
         run: |
           test -n "$SUPABASE_ACCESS_TOKEN" || { echo "::error::Missing SUPABASE_ACCESS_TOKEN"; exit 1; }
           test -n "$SUPABASE_PROJECT_REF" || { echo "::error::Missing SUPABASE_PROJECT_REF"; exit 1; }
-          supabase functions deploy invite-member --project-ref "$SUPABASE_PROJECT_REF"
+          supabase functions deploy invite-member --remote="$SUPABASE_PROJECT_REF" --yes
