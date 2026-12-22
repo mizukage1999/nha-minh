@@ -103,7 +103,14 @@ Thêm 2 secrets nữa vào kho `nha-minh`:
 
 Trong Supabase → **Edge Functions → Secrets**, thêm: `APP_URL` = `https://nha-minh.pages.dev`, `APP_ORIGIN` = `https://nha-minh.pages.dev`.
 
-Chạy Actions → **Nâng cấp database (có sao lưu trước)** → gõ `NANG CAP`. Workflow sao lưu trước, rồi triển khai 3 Edge Functions (migration đã áp ở bước 4 nên không thay đổi gì thêm).
+Nếu dùng Vercel, thay hai URL trên bằng URL production của Vercel (không có dấu `/` cuối).
+
+**Nếu migration đã được chạy thủ công trong SQL Editor**, không chạy workflow **Nâng cấp database** vì CLI có thể coi migration chưa được ghi nhận và thử áp dụng lại. Để triển khai riêng hàm mời thành viên:
+
+1. Thêm `SUPABASE_ACCESS_TOKEN` và `SUPABASE_PROJECT_REF` vào GitHub → kho `nha-minh` → **Settings → Secrets and variables → Actions**.
+2. Vào **Actions → Deploy invite-member → Run workflow**. Workflow này chỉ triển khai Edge Function, không chạy migration.
+
+Nếu migrations được quản lý bằng Supabase CLI từ đầu, có thể dùng workflow **Nâng cấp database (có sao lưu trước)** như bình thường.
 
 ## Bước 9 — Đăng nhập lần đầu
 
